@@ -26,4 +26,4 @@ jobs:
         cache: 'npm'
     - run: npm ci
     - run: npm run build
-    - run: npm test -- --watch=false --browsers=ChromeHeadless
+    - run: npm run test-nowatch
