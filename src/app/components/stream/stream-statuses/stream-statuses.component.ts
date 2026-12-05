@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -19,6 +19,7 @@ import { SettingsService } from '../../../services/settings.service';
     standalone: false,
     selector: 'app-stream-statuses',
     templateUrl: './stream-statuses.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./stream-statuses.component.scss']
 })
 export class StreamStatusesComponent extends TimelineBase {   

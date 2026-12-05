@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
 import { faLock } from "@fortawesome/free-solid-svg-icons";
@@ -14,6 +14,7 @@ import { StatusWrapper } from '../../../../models/common.model';
     standalone: false,
     selector: 'app-poll',
     templateUrl: './poll.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./poll.component.scss']
 })
 export class PollComponent implements OnInit {

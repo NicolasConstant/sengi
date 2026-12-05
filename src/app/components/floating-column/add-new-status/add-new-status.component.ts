@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { StatusWrapper } from '../../../models/common.model';
@@ -7,6 +7,7 @@ import { StatusWrapper } from '../../../models/common.model';
     standalone: false,
     selector: 'app-add-new-status',
     templateUrl: './add-new-status.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./add-new-status.component.scss']
 })
 export class AddNewStatusComponent implements OnInit {

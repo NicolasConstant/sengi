@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { StatusWrapper } from '../../../../models/common.model';
 import { ToolsService } from '../../../../services/tools.service';
@@ -13,6 +13,7 @@ import { TimelineBase } from '../../../../components/common/timeline-base';
     standalone: false,
     selector: 'app-favorites',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './favorites.component.scss']
 })
 export class FavoritesComponent extends TimelineBase {

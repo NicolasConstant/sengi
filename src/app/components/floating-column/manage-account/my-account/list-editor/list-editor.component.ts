@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 
 import { StreamWrapper } from '../my-account.component';
@@ -12,6 +12,7 @@ import { SettingsService } from '../../../../../services/settings.service';
     standalone: false,
     selector: 'app-list-editor',
     templateUrl: './list-editor.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./list-editor.component.scss']
 })
 export class ListEditorComponent implements OnInit {

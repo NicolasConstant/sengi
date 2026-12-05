@@ -1,9 +1,10 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     standalone: false,
     selector: 'app-tutorial-enhanced',
     templateUrl: './tutorial-enhanced.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./tutorial-enhanced.component.scss']
 })
 export class TutorialEnhancedComponent implements OnInit {

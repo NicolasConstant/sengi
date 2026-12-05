@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -15,6 +15,7 @@ import { TimelineBase } from '../../../../components/common/timeline-base';
     standalone: false,
     selector: 'app-mentions',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './mentions.component.scss']
 })
 export class MentionsComponent extends TimelineBase {

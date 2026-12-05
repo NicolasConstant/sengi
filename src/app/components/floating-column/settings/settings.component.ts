@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Howl } from 'howler';
 import { Subscription } from 'rxjs';
@@ -19,6 +19,7 @@ import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
     standalone: false,
     selector: 'app-settings',
     templateUrl: './settings.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./settings.component.scss']
 })
 

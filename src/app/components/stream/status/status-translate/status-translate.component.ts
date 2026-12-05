@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { StatusWrapper } from '../../../../models/common.model';
@@ -14,6 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
     standalone: false,
     selector: 'app-status-translate',
     templateUrl: './status-translate.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./status-translate.component.scss']
 })
 export class StatusTranslateComponent implements OnInit, OnDestroy {

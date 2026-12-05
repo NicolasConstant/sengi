@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from "@angular/core";
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
 import { Subscription, Observable } from "rxjs";
 import { Store } from "@ngxs/store";
@@ -18,6 +18,7 @@ import { SettingsService } from '../../services/settings.service';
     standalone: false,
     selector: "app-left-side-bar",
     templateUrl: "./left-side-bar.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./left-side-bar.component.scss"]
 })
 export class LeftSideBarComponent implements OnInit, OnDestroy {

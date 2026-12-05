@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, Output, Renderer2, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, Renderer2, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 
@@ -6,6 +6,7 @@ import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
     standalone: false,
     selector: 'app-databinded-text',
     templateUrl: './databinded-text.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./databinded-text.component.scss']
 })
 export class DatabindedTextComponent implements OnInit {

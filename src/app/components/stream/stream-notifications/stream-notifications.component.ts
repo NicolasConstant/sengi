@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 
 import { Notification } from '../../../services/models/mastodon.interfaces';
@@ -17,6 +17,7 @@ import { scrollToTopAnimated } from '../../../tools/scroll.tools';
     standalone: false,
     selector: 'app-stream-notifications',
     templateUrl: './stream-notifications.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./stream-notifications.component.scss']
 })
 export class StreamNotificationsComponent extends BrowseBase {

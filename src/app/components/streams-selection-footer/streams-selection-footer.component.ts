@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
@@ -11,6 +11,7 @@ import { SettingsService } from '../../services/settings.service';
     standalone: false,
     selector: 'app-streams-selection-footer',
     templateUrl: './streams-selection-footer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./streams-selection-footer.component.scss']
 })
 export class StreamsSelectionFooterComponent implements OnInit {

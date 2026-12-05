@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { Store, Select } from '@ngxs/store';
 import { faCheckSquare } from "@fortawesome/free-regular-svg-icons";
@@ -17,6 +17,7 @@ import { SettingsService } from '../../../../services/settings.service';
     standalone: false,
     selector: 'app-my-account',
     templateUrl: './my-account.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./my-account.component.scss']
 })
 export class MyAccountComponent implements OnInit, OnDestroy {

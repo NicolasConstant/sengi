@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import { Subscription, Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -11,6 +11,7 @@ import { AccountInfo } from '../../../states/accounts.state';
     standalone: false,
     selector: 'app-media',
     templateUrl: './media.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./media.component.scss']
 })
 export class MediaComponent implements OnInit, OnDestroy {

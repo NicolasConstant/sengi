@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { ContextMenuItemDirective } from './context-menu-item.directive';
@@ -15,6 +15,7 @@ import { ContextMenuItemDirective } from './context-menu-item.directive';
             white-space: nowrap;
         }
     `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <div class="dropdown open show ngx-contextmenu" [ngClass]="menuClass" tabindex="0">
             <ul #menu class="dropdown-menu show" style="position: static; float: none;" tabindex="0">

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
@@ -17,6 +17,7 @@ import { StatusesStateService, StatusState } from '../../../../services/statuses
     standalone: false,
     selector: 'app-action-bar',
     templateUrl: './action-bar.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./action-bar.component.scss']
 })
 export class ActionBarComponent implements OnInit, OnDestroy {

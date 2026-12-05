@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -16,6 +16,7 @@ import { scrollToTopAnimated } from '../../../../tools/scroll.tools';
     standalone: false,
     selector: 'app-notifications',
     templateUrl: './notifications.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./notifications.component.scss']
 })
 export class NotificationsComponent extends BrowseBase {

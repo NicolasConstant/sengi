@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 
 @Component({
     standalone: false,
     selector: 'app-poll-entry',
     templateUrl: './poll-entry.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./poll-entry.component.scss']
 })
 export class PollEntryComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Select } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
 
@@ -9,6 +9,7 @@ import { StreamElement } from '../../states/streams.state';
     standalone: false,
     selector: 'app-tutorial',
     templateUrl: './tutorial.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./tutorial.component.scss']
 })
 export class TutorialComponent implements OnInit, OnDestroy {   

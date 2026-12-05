@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, Subscription, Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
 
@@ -12,6 +12,7 @@ import { MastodonWrapperService } from '../../../services/mastodon-wrapper.servi
     standalone: false,
     selector: 'app-hashtag',
     templateUrl: './hashtag.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./hashtag.component.scss']
 })
 export class HashtagComponent implements OnInit, OnDestroy {

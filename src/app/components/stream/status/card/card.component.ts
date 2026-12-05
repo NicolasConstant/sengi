@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { faPlay, faExpand, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
 import { faFileAlt } from "@fortawesome/free-regular-svg-icons";
@@ -12,6 +12,7 @@ import { OpenMediaEvent } from '../../../../models/common.model';
     standalone: false,
     selector: 'app-card',
     templateUrl: './card.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./card.component.scss']
 })
 export class CardComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, ContentChildren, EventEmitter, Input, OnDestroy, Output, QueryList } from '@angular/core';
+import { Component, ContentChildren, EventEmitter, Input, OnDestroy, Output, QueryList, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { ContextMenuItemDirective } from './context-menu-item.directive';
@@ -7,6 +7,7 @@ import { ContextMenuService, ContextMenuShowEvent } from './context-menu.service
 @Component({
     standalone: false,
     selector: 'context-menu',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: ' '
 })
 export class ContextMenuComponent implements OnDestroy {

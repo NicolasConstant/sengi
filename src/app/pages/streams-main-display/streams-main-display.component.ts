@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, QueryList, ViewChildren, ElementRef } from "@angular/core";
+import { Component, OnInit, OnDestroy, QueryList, ViewChildren, ElementRef, ChangeDetectionStrategy } from "@angular/core";
 import { Observable, Subscription } from "rxjs";
 import { Select } from "@ngxs/store";
 import scrollIntoView from "smooth-scroll-into-view-if-needed";
@@ -11,6 +11,7 @@ import { StreamComponent } from '../../components/stream/stream.component';
     standalone: false,
     selector: "app-streams-main-display",
     templateUrl: "./streams-main-display.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./streams-main-display.component.scss"]
 })
 export class StreamsMainDisplayComponent implements OnInit, OnDestroy {

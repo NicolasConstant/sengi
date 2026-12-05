@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ApplicationRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ApplicationRef, ChangeDetectionStrategy } from '@angular/core';
 import { faCircle } from '@fortawesome/free-solid-svg-icons';
 
 import { Status, Account, Quote, ShallowQuote } from '../../../../services/models/mastodon.interfaces';
@@ -13,6 +13,7 @@ import { StatusWrapper } from '../../../../models/common.model';
     standalone: false,
   selector: 'app-quote',
   templateUrl: './quote.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./quote.component.scss']
 })
 export class QuoteComponent implements OnInit {

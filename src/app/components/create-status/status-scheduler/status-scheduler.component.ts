@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { faCalendarAlt } from "@fortawesome/free-regular-svg-icons";
 
 @Component({
     standalone: false,
     selector: 'app-status-scheduler',
     templateUrl: './status-scheduler.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./status-scheduler.component.scss']
 })
 export class StatusSchedulerComponent implements OnInit {

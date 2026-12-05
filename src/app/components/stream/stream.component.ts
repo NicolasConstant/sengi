@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { Subject } from "rxjs";
 import { faHome, faGlobe, faUser, faHashtag, faListUl, faBars, IconDefinition, faBell } from "@fortawesome/free-solid-svg-icons";
 
@@ -14,6 +14,7 @@ import { SettingsService } from '../../services/settings.service';
     standalone: false,
     selector: "app-stream",
     templateUrl: "./stream.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./stream.component.scss"]
 })
 export class StreamComponent implements OnInit {

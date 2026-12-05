@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ToolsService } from '../../../services/tools.service';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
@@ -8,6 +8,7 @@ import { NotificationService } from '../../../services/notification.service';
     standalone: false,
     selector: 'app-thankyou-tutorial',
     templateUrl: './thankyou-tutorial.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['../tutorial-enhanced.component.scss', './thankyou-tutorial.component.scss']
 })
 export class ThankyouTutorialComponent implements OnInit {

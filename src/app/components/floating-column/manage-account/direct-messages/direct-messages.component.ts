@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { faUserFriends } from "@fortawesome/free-solid-svg-icons";
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -15,6 +15,7 @@ import { scrollToTopAnimated } from '../../../../tools/scroll.tools';
     standalone: false,
     selector: 'app-direct-messages',
     templateUrl: './direct-messages.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './direct-messages.component.scss']
 })
 export class DirectMessagesComponent extends BrowseBase {   

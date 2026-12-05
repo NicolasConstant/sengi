@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { faEllipsisH } from "@fortawesome/free-solid-svg-icons";
 import { ContextMenuComponent } from '../../../../common/context-menu/context-menu.component';
 import { ContextMenuService } from '../../../../common/context-menu/context-menu.service';
@@ -18,6 +18,7 @@ import { NotificationService } from '../../../../../services/notification.servic
     standalone: false,
     selector: 'app-status-user-context-menu',
     templateUrl: './status-user-context-menu.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./status-user-context-menu.component.scss']
 })
 export class StatusUserContextMenuComponent implements OnInit, OnDestroy {

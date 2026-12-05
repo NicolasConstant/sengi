@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { faUserPlus, faUserClock, faCheck, faTimes, faTruckMoving } from "@fortawesome/free-solid-svg-icons";
 
 import { NotificationWrapper } from '../notifications.component';
@@ -12,6 +12,7 @@ import { NotificationService } from '../../../../../services/notification.servic
     standalone: false,
     selector: 'app-notification',
     templateUrl: './notification.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./notification.component.scss']
 })
 export class NotificationComponent extends BrowseBase {

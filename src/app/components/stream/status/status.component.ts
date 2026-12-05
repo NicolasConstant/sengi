@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from "@angular/core";
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy } from "@angular/core";
 import { faStar, faRetweet, faList, faThumbtack, faEdit } from "@fortawesome/free-solid-svg-icons";
 import { Subscription } from "rxjs";
 
@@ -16,6 +16,7 @@ import { SettingsService } from "../../../services/settings.service";
     standalone: false,
     selector: "app-status",
     templateUrl: "./status.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ["./status.component.scss"]
 })
 export class StatusComponent implements OnInit {

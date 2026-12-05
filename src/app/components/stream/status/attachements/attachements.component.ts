@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { faPlay, faPause, faExpand, faVolumeUp, faVolumeMute } from "@fortawesome/free-solid-svg-icons";
 
 import { Attachment, PleromaAttachment } from '../../../../services/models/mastodon.interfaces';
@@ -9,6 +9,7 @@ import { OpenMediaEvent } from '../../../../models/common.model';
     standalone: false,
     selector: 'app-attachements',
     templateUrl: './attachements.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./attachements.component.scss']
 })
 export class AttachementsComponent implements OnInit {    

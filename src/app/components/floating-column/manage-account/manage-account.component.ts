@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { faAt, faUserPlus } from "@fortawesome/free-solid-svg-icons";
 import { faBell, faEnvelope, faUser, faStar, faBookmark } from "@fortawesome/free-regular-svg-icons";
 import { Subscription } from 'rxjs';
@@ -23,6 +23,7 @@ import { SettingsService } from '../../../services/settings.service';
     standalone: false,
     selector: 'app-manage-account',
     templateUrl: './manage-account.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./manage-account.component.scss']
 })
 export class ManageAccountComponent extends BrowseBase {

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 import { ToolsService } from '../../../services/tools.service';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
     standalone: false,
     selector: 'app-autosuggest',
     templateUrl: './autosuggest.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./autosuggest.component.scss']
 })
 export class AutosuggestComponent implements OnInit, OnDestroy {

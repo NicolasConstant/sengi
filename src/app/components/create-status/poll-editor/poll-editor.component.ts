@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 
 import { PollEntry } from './poll-entry/poll-entry.component';
@@ -9,6 +9,7 @@ import { Poll } from '../../../services/models/mastodon.interfaces';
     standalone: false,
     selector: 'app-poll-editor',
     templateUrl: './poll-editor.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./poll-editor.component.scss']
 })
 export class PollEditorComponent implements OnInit {

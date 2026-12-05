@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngxs/store';
 
@@ -12,6 +12,7 @@ import { ToolsService } from '../../../services/tools.service';
     standalone: false,
     selector: 'app-add-new-account',
     templateUrl: './add-new-account.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./add-new-account.component.scss']
 })
 export class AddNewAccountComponent implements OnInit {    

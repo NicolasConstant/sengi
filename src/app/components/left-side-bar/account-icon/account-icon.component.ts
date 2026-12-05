@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { AccountWrapper } from '../../../models/account.models';
 import { Account } from "../../../services/models/mastodon.interfaces";
@@ -10,6 +10,7 @@ import { NotificationService } from '../../../services/notification.service';
     standalone: false,
     selector: 'app-account-icon',
     templateUrl: './account-icon.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account-icon.component.scss']
 })
 export class AccountIconComponent implements OnInit {

@@ -1,6 +1,6 @@
 # AGENTS.md - Sengi Development Guide
 
-Sengi is a multi-account Mastodon/Pleroma desktop client built with Angular 7, TypeScript 3.2, and NGXS state management.
+Sengi is a multi-account Mastodon/Pleroma desktop client built with Angular 22, TypeScript 6.0, and NGXS state management.
 
 ## Colors and Themes
 
@@ -29,7 +29,7 @@ ng test --filter='ToolsService'                  # Filter by suite/test name
 
 ### Notes on the toolchain
 
-- **Angular 21** with the esbuild-based `@angular/build:application` builder; output lands in `dist/browser/`.
+- **Angular 22** with the esbuild-based `@angular/build:application` builder; output lands in `dist/browser/`.
 - **Tests run with Vitest** (jsdom environment) — Jasmine/Karma/protractor/tslint are gone.
 - Tests run zoneless: `fakeAsync`/`tick`/`waitForAsync` are not available; use native async.
 - Jasmine-specific globals are renamed in specs: `xdescribe` → `describe.skip`, `spyOn` → `vi.spyOn`.
@@ -174,13 +174,13 @@ sass/                 # Global SCSS styles
 
 ## Key Technologies
 
-- **Angular 7** - Framework
-- **TypeScript 3.2** - Language
+- **Angular 22** - Framework
+- **TypeScript 6.0** - Language
 - **NGXS** - State management
-- **RxJS 6** - Reactive programming
+- **RxJS 7** - Reactive programming
 - **Bootstrap 4** - CSS framework
 - **FontAwesome 5** - Icons
-- **Karma + Jasmine** - Testing
+- **Vitest** - Testing
 
 ## License
 

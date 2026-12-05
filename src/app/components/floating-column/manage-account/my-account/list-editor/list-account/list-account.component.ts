@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { faTimes, faPlus } from "@fortawesome/free-solid-svg-icons";
 
 import { Account } from "../../../../../../services/models/mastodon.interfaces";
@@ -9,6 +9,7 @@ import { isUndefined } from 'util';
     standalone: false,
     selector: 'app-list-account',
     templateUrl: './list-account.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./list-account.component.scss']
 })
 export class ListAccountComponent implements OnInit {

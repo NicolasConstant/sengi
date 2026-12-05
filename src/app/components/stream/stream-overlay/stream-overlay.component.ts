@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Output, EventEmitter, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { faAngleLeft, faAngleRight, faTimes, faRedoAlt } from "@fortawesome/free-solid-svg-icons";
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -12,6 +12,7 @@ import { AccountInfo } from '../../../states/accounts.state';
     standalone: false,
     selector: 'app-stream-overlay',
     templateUrl: './stream-overlay.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./stream-overlay.component.scss']
 })
 export class StreamOverlayComponent implements OnInit, OnDestroy {

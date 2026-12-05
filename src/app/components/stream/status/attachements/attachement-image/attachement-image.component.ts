@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { faLink, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
 
 import { SettingsService } from '../../../../../services/settings.service';
@@ -10,6 +10,7 @@ import { OpenThreadEvent } from '../../../../../services/tools.service';
     standalone: false,
     selector: 'app-attachement-image',
     templateUrl: './attachement-image.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./attachement-image.component.scss']
 })
 export class AttachementImageComponent implements OnInit {

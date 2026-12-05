@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -13,6 +13,7 @@ import { scrollToTopAnimated } from '../../../tools/scroll.tools';
     standalone: false,
     selector: 'app-user-follows',
     templateUrl: './user-follows.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./user-follows.component.scss']
 })
 export class UserFollowsComponent implements OnInit, OnDestroy {

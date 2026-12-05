@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, ElementRef, ViewChild, HostListener, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, ElementRef, ViewChild, HostListener, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SafeHtml } from '@angular/platform-browser';
 import { faTimes, faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import { Subject } from 'rxjs';
@@ -12,6 +12,7 @@ import { Attachment, PleromaAttachment } from '../../services/models/mastodon.in
     standalone: false,
     selector: 'app-media-viewer',
     templateUrl: './media-viewer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./media-viewer.component.scss']
 })
 export class MediaViewerComponent implements OnInit, OnDestroy {

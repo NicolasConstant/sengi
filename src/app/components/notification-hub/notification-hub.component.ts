@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NotificationService, NotificationData } from '../../services/notification.service';
 
 @Component({
     standalone: false,
     selector: 'app-notification-hub',
     templateUrl: './notification-hub.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./notification-hub.component.scss']
 })
 export class NotificationHubComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { ScheduledStatusService, ScheduledStatusNotification } from '../../../services/scheduled-status.service';
@@ -9,6 +9,7 @@ import { AccountInfo } from '../../../states/accounts.state';
     standalone: false,
     selector: 'app-scheduled-statuses',
     templateUrl: './scheduled-statuses.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./scheduled-statuses.component.scss']
 })
 export class ScheduledStatusesComponent implements OnInit, OnDestroy {

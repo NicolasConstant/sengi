@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, HostListener, ElementRef, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 import { ToolsService } from '../../../services/tools.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -8,6 +8,7 @@ import { Emoji } from '../../../services/models/mastodon.interfaces';
     standalone: false,
     selector: 'app-emoji-picker',
     templateUrl: './emoji-picker.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./emoji-picker.component.scss']
 })
 export class EmojiPickerComponent implements OnInit {

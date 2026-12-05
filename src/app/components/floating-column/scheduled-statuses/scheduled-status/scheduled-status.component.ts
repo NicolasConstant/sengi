@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 import { AccountInfo } from '../../../../states/accounts.state';
 import { ScheduledStatus } from '../../../../services/models/mastodon.interfaces';
@@ -12,6 +12,7 @@ import { StatusSchedulerComponent } from '../../../../components/create-status/s
     standalone: false,
     selector: 'app-scheduled-status',
     templateUrl: './scheduled-status.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./scheduled-status.component.scss']
 })
 export class ScheduledStatusComponent implements OnInit {

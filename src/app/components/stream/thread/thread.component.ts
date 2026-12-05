@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse, HttpClient, HttpHeaders } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 
@@ -20,6 +20,7 @@ import { scrollToTopAnimated } from '../../../tools/scroll.tools';
     standalone: false,
     selector: 'app-thread',
     templateUrl: '../stream-statuses/stream-statuses.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['../stream-statuses/stream-statuses.component.scss']
 })
 export class ThreadComponent extends BrowseBase {

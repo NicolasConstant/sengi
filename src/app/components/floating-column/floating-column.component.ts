@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import { Subscription } from 'rxjs';
 
@@ -11,6 +11,7 @@ import { StatusWrapper } from '../../models/common.model';
     standalone: false,
     selector: 'app-floating-column',
     templateUrl: './floating-column.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./floating-column.component.scss']
 })
 export class FloatingColumnComponent implements OnInit, OnDestroy {

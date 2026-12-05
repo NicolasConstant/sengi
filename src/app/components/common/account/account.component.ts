@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { Account } from '../../../services/models/mastodon.interfaces';
 
@@ -6,6 +6,7 @@ import { Account } from '../../../services/models/mastodon.interfaces';
     standalone: false,
     selector: 'app-account',
     templateUrl: './account.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account.component.scss']
 })
 export class AccountComponent implements OnInit {

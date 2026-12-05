@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, HostListener, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, HostListener, ElementRef, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngxs/store';
 import { faChevronLeft, faChevronRight, faTimes } from "@fortawesome/free-solid-svg-icons";
 
@@ -8,6 +8,7 @@ import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream
     standalone: false,
     selector: 'app-stream-edition',
     templateUrl: './stream-edition.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./stream-edition.component.scss']
 })
 export class StreamEditionComponent implements OnInit {
