@@ -10,6 +10,7 @@ import { ToolsService, OpenThreadEvent } from '../../services/tools.service';
 import { StatusWrapper } from '../../models/common.model';
 import { Status } from '../../services/models/mastodon.interfaces';
 import { TimeLineModeEnum } from '../../states/settings.state';
+import { scrollToTopAnimated } from '../../tools/scroll.tools';
 import { BrowseBase } from './browse-base';
 
 @Directive()
@@ -114,10 +115,7 @@ export abstract class TimelineBase extends BrowseBase {
 
         const stream = this.statustream.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
         return false;
     }

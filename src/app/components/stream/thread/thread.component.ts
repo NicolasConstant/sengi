@@ -14,6 +14,7 @@ import { UserNotificationService, UserNotification } from '../../../services/use
 import { TimeLineModeEnum } from '../../../states/settings.state';
 import { BrowseBase } from '../../common/browse-base';
 import { SettingsService } from '../../../services/settings.service';
+import { scrollToTopAnimated } from '../../../tools/scroll.tools';
 
 @Component({
     standalone: false,
@@ -142,10 +143,7 @@ export class ThreadComponent extends BrowseBase {
     goToTop(): any {
         const stream = this.statustream.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
     }
 

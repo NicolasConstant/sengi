@@ -9,6 +9,7 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { Conversation } from '../../../../services/models/mastodon.interfaces';
 import { AccountInfo } from '../../../../states/accounts.state';
 import { BrowseBase } from '../../../common/browse-base';
+import { scrollToTopAnimated } from '../../../../tools/scroll.tools';
 
 @Component({
     standalone: false,
@@ -126,10 +127,7 @@ export class DirectMessagesComponent extends BrowseBase {
     applyGoToTop(): boolean {
         const stream = this.statustream.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
         return false;
     }

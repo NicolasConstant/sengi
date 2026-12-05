@@ -12,6 +12,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { AccountInfo } from '../../../states/accounts.state';
 import { StatusWrapper, OpenMediaEvent } from '../../../models/common.model';
 import { EmojiConverter, EmojiTypeEnum } from '../../../tools/emoji.tools';
+import { scrollToTopAnimated } from '../../../tools/scroll.tools';
 import { NavigationService } from '../../../services/navigation.service';
 import { BrowseBase } from '../../common/browse-base';
 
@@ -140,10 +141,7 @@ export class UserProfileComponent extends BrowseBase {
     goToTop(): any {
         const stream = this.statustream.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
     }
 

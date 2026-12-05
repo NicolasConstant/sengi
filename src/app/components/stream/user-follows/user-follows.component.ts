@@ -7,6 +7,7 @@ import { ToolsService } from '../../../services/tools.service';
 import { Account } from "../../../services/models/mastodon.interfaces";
 import { NotificationService } from '../../../services/notification.service';
 import { FollowingResult } from '../../../services/mastodon.service';
+import { scrollToTopAnimated } from '../../../tools/scroll.tools';
 
 @Component({
     standalone: false,
@@ -166,10 +167,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
     goToTop(): any {
         const stream = this.accountslist.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
     }
 
