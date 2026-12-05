@@ -12,6 +12,7 @@ import { ToolsService } from '../../../../services/tools.service';
 import { BrowseBase } from '../../../../components/common/browse-base';
 
 @Component({
+    standalone: false,
     selector: 'app-notifications',
     templateUrl: './notifications.component.html',
     styleUrls: ['./notifications.component.scss']

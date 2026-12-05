@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 
 import { NotificationService } from './notification.service';
 
-xdescribe('NotificationService', () => {
+describe.skip('NotificationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [NotificationService]

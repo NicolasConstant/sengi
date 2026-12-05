@@ -1,4 +1,4 @@
-import { OnInit, Input, OnDestroy, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Directive, OnInit, Input, OnDestroy, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -12,6 +12,7 @@ import { Status } from '../../services/models/mastodon.interfaces';
 import { TimeLineModeEnum } from '../../states/settings.state';
 import { BrowseBase } from './browse-base';
 
+@Directive()
 export abstract class TimelineBase extends BrowseBase {
     isLoading = true;
     protected maxReached = false;

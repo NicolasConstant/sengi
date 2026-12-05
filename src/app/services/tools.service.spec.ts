@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 
 import { ToolsService } from './tools.service';
 
-xdescribe('ToolsService', () => {
+describe.skip('ToolsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ToolsService]

@@ -9,6 +9,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { FollowingResult } from '../../../services/mastodon.service';
 
 @Component({
+    standalone: false,
     selector: 'app-user-follows',
     templateUrl: './user-follows.component.html',
     styleUrls: ['./user-follows.component.scss']

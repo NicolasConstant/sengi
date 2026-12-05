@@ -16,6 +16,7 @@ import { BrowseBase } from '../../common/browse-base';
 import { SettingsService } from '../../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: 'app-thread',
     templateUrl: '../stream-statuses/stream-statuses.component.html',
     styleUrls: ['../stream-statuses/stream-statuses.component.scss']

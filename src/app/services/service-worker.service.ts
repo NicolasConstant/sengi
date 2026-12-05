@@ -1,6 +1,6 @@
 import { Injectable, ApplicationRef } from '@angular/core';
-import { SwUpdate } from '@angular/service-worker';
-import { interval, concat, BehaviorSubject } from 'rxjs';
+import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
+import { interval, concat, BehaviorSubject, filter, tap } from 'rxjs';
 
 import { NotificationService } from './notification.service';
 
@@ -17,9 +17,18 @@ export class ServiceWorkerService {
 
         //https://angular.io/guide/service-worker-communications
 
-        updates.available.subscribe(event => {
-            console.log('current version is', event.current);
-            console.log('available version is', event.available);
+        const updateAvailable$ = this.updates.versionUpdates.pipe(
+            tap((event): void => {
+                if (event.type === 'VERSION_DETECTED') {
+                    console.log('new version detected', event);
+                }
+            }),
+            filter((event): event is VersionReadyEvent => event.type === 'VERSION_READY')
+        );
+
+        updateAvailable$.subscribe(event => {
+            console.log('current version is', event.currentVersion);
+            console.log('available version is', event.latestVersion);
 
             this.notificationService.notifyRestartNotification('A new version is available!');
         });
@@ -48,7 +57,7 @@ export class ServiceWorkerService {
         document.location.reload();
     }
 
-    checkForUpdates(): Promise<void> {
+    checkForUpdates(): Promise<boolean> {
         return this.updates.checkForUpdate();
     }
 }

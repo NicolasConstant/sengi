@@ -3,6 +3,7 @@ import { Component, OnInit, Input, EventEmitter, Output, Renderer2, ViewChild, E
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 
 @Component({
+    standalone: false,
     selector: 'app-databinded-text',
     templateUrl: './databinded-text.component.html',
     styleUrls: ['./databinded-text.component.scss']
@@ -21,7 +22,7 @@ export class DatabindedTextComponent implements OnInit {
 
     @Output() accountSelected = new EventEmitter<string>();
     @Output() hashtagSelected = new EventEmitter<string>();
-    @Output() textSelected = new EventEmitter();
+    @Output() textSelected = new EventEmitter<void>();
 
     @Input() textIsSelectable: boolean = true;
     @Input() selected: boolean;

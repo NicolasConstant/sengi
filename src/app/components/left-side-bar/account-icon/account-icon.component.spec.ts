@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AccountIconComponent } from './account-icon.component';
 
-xdescribe('AccountIconComponent', () => {
+describe.skip('AccountIconComponent', () => {
   let component: AccountIconComponent;
   let fixture: ComponentFixture<AccountIconComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ AccountIconComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AccountIconComponent);

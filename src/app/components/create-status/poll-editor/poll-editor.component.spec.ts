@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PollEditorComponent } from './poll-editor.component';
 
-xdescribe('PollEditorComponent', () => {
+describe.skip('PollEditorComponent', () => {
   let component: PollEditorComponent;
   let fixture: ComponentFixture<PollEditorComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ PollEditorComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PollEditorComponent);

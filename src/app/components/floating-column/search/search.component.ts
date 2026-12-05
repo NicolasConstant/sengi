@@ -9,6 +9,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { StatusWrapper } from '../../../models/common.model';
 
 @Component({
+    standalone: false,
     selector: 'app-search',
     templateUrl: './search.component.html',
     styleUrls: ['./search.component.scss']

@@ -16,6 +16,7 @@ import { NavigationService } from '../../../services/navigation.service';
 import { BrowseBase } from '../../common/browse-base';
 
 @Component({
+    standalone: false,
     selector: 'app-user-profile',
     templateUrl: './user-profile.component.html',
     styleUrls: ['./user-profile.component.scss']

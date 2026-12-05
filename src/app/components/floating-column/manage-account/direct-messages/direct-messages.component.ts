@@ -11,6 +11,7 @@ import { AccountInfo } from '../../../../states/accounts.state';
 import { BrowseBase } from '../../../common/browse-base';
 
 @Component({
+    standalone: false,
     selector: 'app-direct-messages',
     templateUrl: './direct-messages.component.html',
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './direct-messages.component.scss']

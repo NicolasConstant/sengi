@@ -8,6 +8,7 @@ import { Actions } from '@ngxs/store';
 import { Subscription } from 'rxjs';
 
 @Component({
+    standalone: false,
     selector: 'app-autosuggest',
     templateUrl: './autosuggest.component.html',
     styleUrls: ['./autosuggest.component.scss']

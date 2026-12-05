@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddNewAccountComponent } from '../add-new-account/add-new-account.component';
 
 
-xdescribe('AddNewAccountComponent', () => {
+describe.skip('AddNewAccountComponent', () => {
   let component: AddNewAccountComponent;
   let fixture: ComponentFixture<AddNewAccountComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ AddNewAccountComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddNewAccountComponent);

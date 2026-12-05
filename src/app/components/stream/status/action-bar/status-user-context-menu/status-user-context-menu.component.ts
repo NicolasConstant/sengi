@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { faEllipsisH } from "@fortawesome/free-solid-svg-icons";
-import { ContextMenuComponent, ContextMenuService } from 'ngx-contextmenu';
+import { ContextMenuComponent } from '../../../../common/context-menu/context-menu.component';
+import { ContextMenuService } from '../../../../common/context-menu/context-menu.service';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 
@@ -14,6 +15,7 @@ import { NotificationService } from '../../../../../services/notification.servic
 
 
 @Component({
+    standalone: false,
     selector: 'app-status-user-context-menu',
     templateUrl: './status-user-context-menu.component.html',
     styleUrls: ['./status-user-context-menu.component.scss']

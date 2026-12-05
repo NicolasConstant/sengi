@@ -15,6 +15,7 @@ import { ScheduledStatusService, ScheduledStatusNotification } from '../../servi
 import { SettingsService } from '../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: "app-left-side-bar",
     templateUrl: "./left-side-bar.component.html",
     styleUrls: ["./left-side-bar.component.scss"]

@@ -8,6 +8,7 @@ import { OpenThreadEvent } from '../../services/tools.service';
 import { StatusWrapper } from '../../models/common.model';
 
 @Component({
+    standalone: false,
     selector: 'app-floating-column',
     templateUrl: './floating-column.component.html',
     styleUrls: ['./floating-column.component.scss']

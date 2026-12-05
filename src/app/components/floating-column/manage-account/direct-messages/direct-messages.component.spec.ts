@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectMessagesComponent } from './direct-messages.component';
 
-xdescribe('DirectMessagesComponent', () => {
+describe.skip('DirectMessagesComponent', () => {
   let component: DirectMessagesComponent;
   let fixture: ComponentFixture<DirectMessagesComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ DirectMessagesComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DirectMessagesComponent);

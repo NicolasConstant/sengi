@@ -1,9 +1,9 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { NgxsModule } from '@ngxs/store';
 import { HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContextMenuModule } from 'ngx-contextmenu';
+import { ContextMenuModule } from '../common/context-menu/context-menu.module';
 
 import { CreateStatusComponent } from './create-status.component';
 import { WaitingAnimationComponent } from '../waiting-animation/waiting-animation.component';
@@ -21,7 +21,7 @@ describe('CreateStatusComponent', () => {
     let component: CreateStatusComponent;
     let fixture: ComponentFixture<CreateStatusComponent>;
 
-    beforeEach(async(() => {
+    beforeEach(async () => {
         //this.component = new CreateStatusComponent(null, null, null, null, null);
 
         TestBed.configureTestingModule({
@@ -40,7 +40,7 @@ describe('CreateStatusComponent', () => {
            providers: [NavigationService, NotificationService, MastodonService, AuthService], 
            schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(CreateStatusComponent);

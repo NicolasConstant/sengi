@@ -9,6 +9,7 @@ interface processOutput {
 }
 
 @Pipe({
+    standalone: false,
     name: 'timeAgo',
     pure: true
 })

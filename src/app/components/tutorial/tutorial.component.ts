@@ -6,6 +6,7 @@ import { AccountInfo } from '../../states/accounts.state';
 import { StreamElement } from '../../states/streams.state';
 
 @Component({
+    standalone: false,
     selector: 'app-tutorial',
     templateUrl: './tutorial.component.html',
     styleUrls: ['./tutorial.component.scss']

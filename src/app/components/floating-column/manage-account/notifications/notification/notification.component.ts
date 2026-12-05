@@ -9,6 +9,7 @@ import { MastodonWrapperService } from '../../../../../services/mastodon-wrapper
 import { NotificationService } from '../../../../../services/notification.service';
 
 @Component({
+    standalone: false,
     selector: 'app-notification',
     templateUrl: './notification.component.html',
     styleUrls: ['./notification.component.scss']

@@ -11,6 +11,7 @@ import { AccountInfo } from '../../states/accounts.state';
 import { SettingsService } from '../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: "app-stream",
     templateUrl: "./stream.component.html",
     styleUrls: ["./stream.component.scss"]

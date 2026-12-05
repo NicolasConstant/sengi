@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ScheduledStatusesComponent } from './scheduled-statuses.component';
 
-xdescribe('ScheduledStatusesComponent', () => {
+describe.skip('ScheduledStatusesComponent', () => {
   let component: ScheduledStatusesComponent;
   let fixture: ComponentFixture<ScheduledStatusesComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ ScheduledStatusesComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ScheduledStatusesComponent);

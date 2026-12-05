@@ -8,6 +8,7 @@ import { NavigationService } from '../../services/navigation.service';
 import { SettingsService } from '../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: 'app-streams-selection-footer',
     templateUrl: './streams-selection-footer.component.html',
     styleUrls: ['./streams-selection-footer.component.scss']

@@ -16,6 +16,7 @@ import { TimelineBase } from '../../common/timeline-base';
 import { SettingsService } from '../../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: 'app-stream-statuses',
     templateUrl: './stream-statuses.component.html',
     styleUrls: ['./stream-statuses.component.scss']

@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StatusUserContextMenuComponent } from './status-user-context-menu.component';
 
-xdescribe('StatusUserContextMenuComponent', () => {
+describe.skip('StatusUserContextMenuComponent', () => {
   let component: StatusUserContextMenuComponent;
   let fixture: ComponentFixture<StatusUserContextMenuComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ StatusUserContextMenuComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(StatusUserContextMenuComponent);

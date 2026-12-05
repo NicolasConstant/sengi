@@ -8,6 +8,7 @@ import { ToolsService } from '../../../services/tools.service';
 import { AccountInfo } from '../../../states/accounts.state';
 
 @Component({
+    standalone: false,
     selector: 'app-media',
     templateUrl: './media.component.html',
     styleUrls: ['./media.component.scss']

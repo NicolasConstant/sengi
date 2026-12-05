@@ -6,6 +6,7 @@ import { NavigationService } from '../../../../services/navigation.service';
 import { OpenMediaEvent } from '../../../../models/common.model';
 
 @Component({
+    standalone: false,
     selector: 'app-attachements',
     templateUrl: './attachements.component.html',
     styleUrls: ['./attachements.component.scss']

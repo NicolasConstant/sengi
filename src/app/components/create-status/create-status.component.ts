@@ -7,7 +7,8 @@ import { Subscription, Observable } from 'rxjs';
 import { UP_ARROW, DOWN_ARROW, ENTER, ESCAPE } from '@angular/cdk/keycodes';
 import { faPaperclip, faGlobe, faGlobeAmericas, faLock, faLockOpen, faEnvelope, faPollH } from "@fortawesome/free-solid-svg-icons";
 import { faClock, faWindowClose as faWindowCloseRegular } from "@fortawesome/free-regular-svg-icons";
-import { ContextMenuService, ContextMenuComponent } from 'ngx-contextmenu';
+import { ContextMenuService } from '../common/context-menu/context-menu.service';
+import { ContextMenuComponent } from '../common/context-menu/context-menu.component';
 
 import { VisibilityEnum, PollParameters } from '../../services/mastodon.service';
 import { MastodonWrapperService } from '../../services/mastodon-wrapper.service';
@@ -30,6 +31,7 @@ import { ILanguage } from '../../states/settings.state';
 import { LeftPanelType, NavigationService } from '../../services/navigation.service';
 
 @Component({
+    standalone: false,
     selector: 'app-create-status',
     templateUrl: './create-status.component.html',
     styleUrls: ['./create-status.component.scss']

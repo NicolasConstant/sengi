@@ -4,6 +4,7 @@ import { NavigationService } from '../../../services/navigation.service';
 import { StatusWrapper } from '../../../models/common.model';
 
 @Component({
+    standalone: false,
     selector: 'app-add-new-status',
     templateUrl: './add-new-status.component.html',
     styleUrls: ['./add-new-status.component.scss']

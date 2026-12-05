@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DatabindedTextComponent } from './databinded-text.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -7,12 +7,12 @@ describe('DatabindedTextComponent', () => {
     let component: DatabindedTextComponent;
     let fixture: ComponentFixture<DatabindedTextComponent>;
 
-    beforeEach(async(() => {
+    beforeEach(async () => {
         TestBed.configureTestingModule({
             declarations: [DatabindedTextComponent],
             schemas:  [CUSTOM_ELEMENTS_SCHEMA]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(DatabindedTextComponent);

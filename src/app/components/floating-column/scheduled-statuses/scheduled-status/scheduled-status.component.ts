@@ -9,6 +9,7 @@ import { ScheduledStatusService } from '../../../../services/scheduled-status.se
 import { StatusSchedulerComponent } from '../../../../components/create-status/status-scheduler/status-scheduler.component';
 
 @Component({
+    standalone: false,
     selector: 'app-scheduled-status',
     templateUrl: './scheduled-status.component.html',
     styleUrls: ['./scheduled-status.component.scss']
@@ -23,7 +24,7 @@ export class ScheduledStatusComponent implements OnInit {
     avatar: string;
     @Input() account: AccountInfo;
     @Input() status: ScheduledStatus;
-    @Output() rescheduledEvent = new EventEmitter();
+    @Output() rescheduledEvent = new EventEmitter<void>();
 
     constructor(
         private readonly scheduledStatusService: ScheduledStatusService,

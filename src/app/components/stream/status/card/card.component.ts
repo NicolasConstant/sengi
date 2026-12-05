@@ -9,6 +9,7 @@ import { OpenMediaEvent } from '../../../../models/common.model';
 
 
 @Component({
+    standalone: false,
     selector: 'app-card',
     templateUrl: './card.component.html',
     styleUrls: ['./card.component.scss']

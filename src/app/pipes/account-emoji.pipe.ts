@@ -4,6 +4,7 @@ import { EmojiConverter, EmojiTypeEnum } from '../tools/emoji.tools';
 import { Account } from '../services/models/mastodon.interfaces';
 
 @Pipe({
+    standalone: false,
     name: "accountEmoji"
 })
 export class AccountEmojiPipe implements PipeTransform {

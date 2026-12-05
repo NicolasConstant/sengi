@@ -13,6 +13,7 @@ import { StreamingService, StatusUpdate, EventEnum } from '../../../services/str
 import { BrowseBase } from '../../common/browse-base';
 
 @Component({
+    standalone: false,
     selector: 'app-stream-notifications',
     templateUrl: './stream-notifications.component.html',
     styleUrls: ['./stream-notifications.component.scss']

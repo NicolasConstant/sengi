@@ -14,6 +14,7 @@ import { AccountSettings } from '../../../../states/settings.state';
 import { SettingsService } from '../../../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: 'app-my-account',
     templateUrl: './my-account.component.html',
     styleUrls: ['./my-account.component.scss']

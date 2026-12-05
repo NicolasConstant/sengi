@@ -8,6 +8,7 @@ import { NavigationService } from "../../services/navigation.service";
 import { StreamComponent } from '../../components/stream/stream.component';
 
 @Component({
+    standalone: false,
     selector: "app-streams-main-display",
     templateUrl: "./streams-main-display.component.html",
     styleUrls: ["./streams-main-display.component.scss"]

@@ -12,6 +12,7 @@ import { TimelineBase } from '../../../../components/common/timeline-base';
 
 
 @Component({
+    standalone: false,
     selector: 'app-mentions',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './mentions.component.scss']

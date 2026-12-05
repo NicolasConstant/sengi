@@ -9,6 +9,7 @@ import { AccountInfo } from '../../../states/accounts.state';
 
 
 @Component({
+    standalone: false,
     selector: 'app-stream-overlay',
     templateUrl: './stream-overlay.component.html',
     styleUrls: ['./stream-overlay.component.scss']
@@ -26,7 +27,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     loadedElements: OverlayBrowsing[] = [];
     visibleElementIndex: number = -1;
 
-    @Output() closeOverlay = new EventEmitter();
+    @Output() closeOverlay = new EventEmitter<void>();
 
     @Input('browseAccountData')
     set browseAccountData(accountName: string) {
@@ -177,8 +178,8 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
 }
 
 class OverlayBrowsing {   
-    refreshEventEmitter = new EventEmitter();
-    goToTopEventEmitter = new EventEmitter();
+    refreshEventEmitter = new EventEmitter<void>();
+    goToTopEventEmitter = new EventEmitter<void>();
 
     constructor(
         public readonly type: 'hashtag' | 'account' | 'thread' | 'follows' | 'followers',

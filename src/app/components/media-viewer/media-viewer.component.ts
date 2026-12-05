@@ -9,6 +9,7 @@ import { Attachment, PleromaAttachment } from '../../services/models/mastodon.in
 
 
 @Component({
+    standalone: false,
     selector: 'app-media-viewer',
     templateUrl: './media-viewer.component.html',
     styleUrls: ['./media-viewer.component.scss']

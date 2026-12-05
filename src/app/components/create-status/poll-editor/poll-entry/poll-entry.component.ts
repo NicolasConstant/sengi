@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 
 @Component({
+    standalone: false,
     selector: 'app-poll-entry',
     templateUrl: './poll-entry.component.html',
     styleUrls: ['./poll-entry.component.scss']
@@ -11,8 +12,8 @@ export class PollEntryComponent implements OnInit {
 
     @Input() entry: PollEntry;
 
-    @Output() removeEvent = new EventEmitter();
-    @Output() toogleMultiEvent = new EventEmitter();
+    @Output() removeEvent = new EventEmitter<void>();
+    @Output() toogleMultiEvent = new EventEmitter<void>();
 
     constructor() { }
 

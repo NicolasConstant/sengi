@@ -1,7 +1,8 @@
-import { Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Directive, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 
 import { OpenThreadEvent } from '../../services/tools.service';
 
+@Directive()
 export abstract class BrowseBase implements OnInit, OnDestroy {
 
     @Output() browseAccountEvent = new EventEmitter<string>();

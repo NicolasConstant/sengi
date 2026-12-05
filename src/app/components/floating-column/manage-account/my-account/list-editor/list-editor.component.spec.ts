@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ListEditorComponent } from './list-editor.component';
 
-xdescribe('ListEditorComponent', () => {
+describe.skip('ListEditorComponent', () => {
   let component: ListEditorComponent;
   let fixture: ComponentFixture<ListEditorComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ ListEditorComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ListEditorComponent);

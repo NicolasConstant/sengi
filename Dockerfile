@@ -3,7 +3,7 @@ FROM alpine:latest
 RUN apk add --update --no-cache lighttpd
 
 ADD lighttpd.conf /etc/lighttpd/lighttpd.conf
-COPY /dist /app
+COPY /dist/browser /app
 COPY /assets/docker_init /app/start
 
 EXPOSE 80

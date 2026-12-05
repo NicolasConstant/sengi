@@ -9,6 +9,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { ToolsService } from '../../../services/tools.service';
 
 @Component({
+    standalone: false,
     selector: 'app-add-new-account',
     templateUrl: './add-new-account.component.html',
     styleUrls: ['./add-new-account.component.scss']
