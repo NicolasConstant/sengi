@@ -47,13 +47,12 @@ $header-content-height: 40px;
     }
 
     &__button {
-        // outline: 1px dotted orange;
-
-        width: 25px;
-        height: 25px;
-
         width: $header-content-height;
         height: $header-content-height;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
         color: var(--stream-navigation-button);
         transition: all .2s;
@@ -70,38 +69,19 @@ $header-content-height: 40px;
         }
     }
     &-previous {
-        display: block;
         float: left;
-        font-size: 18px;
-
-        &__icon {
-            position: relative;
-            left: 17px;
-            top: 7px
-        }
+        font-size: 16px;
+        transform: translateX(4px);
     }
     &-refresh {
-        display: block;
         float: left;
-        font-size: 14px;
-
-        &__icon {
-            position: relative;
-            left: 13px;
-            top: 9px
-        }
-    }   
+        font-size: 13px;
+    }
     &-next {
-        display: block;
         float: left;
-        font-size: 18px;
-
-        &__icon {
-            position: relative;
-            left: 13px;
-            top: 7px
-        }
-    }   
+        font-size: 16px;
+        transform: translateX(-4px);
+    }
     &-gototop {
         // outline: 1px dotted orange;
 
@@ -111,15 +91,8 @@ $header-content-height: 40px;
         height: $header-content-height;
     }
     &-close {
-        display: block;
-        font-size: 13px;
+        font-size: 12px;
         color: var(--stream-navigation-close);
-
-        &__icon {
-            position: relative;
-            left: 15px;
-            top: 9px
-        }
     }    
 }
 
