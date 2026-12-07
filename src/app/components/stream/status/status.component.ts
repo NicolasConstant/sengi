@@ -1,4 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy } from "@angular/core";
+import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from "@angular/core";
+import { NgClass, AsyncPipe, DatePipe } from "@angular/common";
+import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { faStar, faRetweet, faList, faThumbtack, faEdit } from "@fortawesome/free-solid-svg-icons";
 import { Subscription } from "rxjs";
 
@@ -11,15 +13,29 @@ import { ContentWarningPolicyEnum } from '../../../states/settings.state';
 import { StatusesStateService, StatusState } from "../../../services/statuses-state.service";
 import { DatabindedTextComponent } from "./databinded-text/databinded-text.component";
 import { SettingsService } from "../../../services/settings.service";
+import { StatusTranslateComponent } from "./status-translate/status-translate.component";
+import { PollComponent } from "./poll/poll.component";
+import { CardComponent } from "./card/card.component";
+import { AttachementsComponent } from "./attachements/attachements.component";
+import { QuoteComponent } from "./quote/quote.component";
+import { CreateStatusComponent } from "../../create-status/create-status.component";
+import { TimeAgoPipe } from "../../../pipes/time-ago.pipe";
+import { AccountEmojiPipe } from "../../../pipes/account-emoji.pipe";
+import { EnsureHttpsPipe } from "../../../pipes/ensure-https.pipe";
 
 @Component({
-    standalone: false,
     selector: "app-status",
     templateUrl: "./status.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ["./status.component.scss"]
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ["./status.component.scss"],
+    imports: [FaIconComponent, NgClass, DatabindedTextComponent, StatusTranslateComponent, PollComponent, CardComponent, AttachementsComponent, QuoteComponent, ActionBarComponent, CreateStatusComponent, AsyncPipe, DatePipe, TimeAgoPipe, AccountEmojiPipe, EnsureHttpsPipe]
 })
 export class StatusComponent implements OnInit {
+    elem = inject(ElementRef);
+    private readonly toolsService = inject(ToolsService);
+    private readonly settingsService = inject(SettingsService);
+    private readonly statusesStateService = inject(StatusesStateService);
+
     private emojiConverter = new EmojiConverter();
 
     faStar = faStar;
@@ -28,43 +44,43 @@ export class StatusComponent implements OnInit {
     faThumbtack = faThumbtack;
     faEdit = faEdit;
 
-    displayedStatus: Status;
-    displayedStatusWrapper: StatusWrapper;
+    readonly displayedStatus = signal<Status | undefined>(undefined);
+    readonly displayedStatusWrapper = signal<StatusWrapper | undefined>(undefined);
 
     // statusAccountName: string;
-    statusContent: string;
+    readonly statusContent = signal<string | undefined>(undefined);
 
-    reblog: boolean;
-    hasAttachments: boolean;
+    readonly reblog = signal<boolean>(false);
+    readonly hasAttachments = signal<boolean>(false);
     replyingToStatus: boolean;
-    isCrossPoster: boolean;
-    isThread: boolean;
-    isOld: boolean;
-    isContentWarned: boolean;
-    hasReply: boolean;
-    contentWarningText: string;
-    isDirectMessage: boolean;
-    isSelected: boolean;
-    isRemote: boolean;
+    readonly isCrossPoster= signal<boolean>(false);
+    readonly isThread = signal<boolean>(false);
+    readonly isOld = signal<boolean>(false);
+    readonly isContentWarned = signal<boolean>(false);
+    readonly hasReply = signal<boolean>(false);
+    readonly contentWarningText = signal<string | undefined>(undefined);
+    readonly isDirectMessage = signal<boolean>(false);
+    readonly isSelected = signal<boolean>(false);
+    readonly isRemote = signal<boolean>(false);
 
     private freezeAvatarEnabled: boolean;
 
-    hideStatus: boolean = false;
+    readonly hideStatus = signal<boolean>(false);
 
-    @Output() browseAccountEvent = new EventEmitter<string>();
-    @Output() browseHashtagEvent = new EventEmitter<string>();
-    @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
-    @ViewChild('appActionBar') appActionBar: ActionBarComponent;
+    readonly browseAccountEvent = output<string>();
+    readonly browseHashtagEvent = output<string>();
+    readonly browseThreadEvent = output<OpenThreadEvent>();
+    readonly appActionBar = viewChild<ActionBarComponent>('appActionBar');
 
-    @Input() isThreadDisplay: boolean;
+    readonly isThreadDisplay = input<boolean>();
 
-    @Input() notificationType: 'mention' | 'reblog' | 'favourite' | 'poll' | 'update';
+    readonly notificationType = input<'mention' | 'reblog' | 'favourite' | 'poll' | 'update'>();
     @Input() notificationAccount: Account;
 
-    @Input() context: 'home' | 'notifications' | 'public' | 'thread' | 'account';
+    readonly context = input<'home' | 'notifications' | 'public' | 'thread' | 'account'>();
 
-    private _statusWrapper: StatusWrapper;
-    status: Status;
+    private readonly _statusWrapper = signal<StatusWrapper | undefined>(undefined);
+    readonly status = signal<Status | undefined>(undefined);
 
     private statusesStateServiceSub: Subscription;
 
@@ -72,58 +88,52 @@ export class StatusComponent implements OnInit {
     set statusWrapper(value: StatusWrapper) {
         if(!value || !value.status) {
             console.error('null status provided');
-            this.hideStatus = true;
+            this.hideStatus.set(true);
             return;
         }
 
-        this._statusWrapper = value;
-        this.status = value.status;
-        this.isSelected = value.isSelected;
-        this.isRemote = value.isRemote;
+        this._statusWrapper.set(value);
+        this.status.set(value.status);
+        this.isSelected.set(value.isSelected);
+        this.isRemote.set(value.isRemote);
 
-        if (this.status.reblog) {
-            this.reblog = true;
-            this.displayedStatus = this.status.reblog;
+        if (this.status()!.reblog) {
+            this.reblog.set(true);
+            this.displayedStatus.set(this.status()!.reblog);
         } else {
-            this.displayedStatus = this.status;
+            this.displayedStatus.set(this.status()!);
         }
 
-        this.isDirectMessage = this.displayedStatus.visibility === 'direct';
-        let cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus);
-        this.displayedStatusWrapper = new StatusWrapper(cwPolicy.status, value.provider, cwPolicy.applyCw, cwPolicy.hide);
-        this.displayedStatusWrapper.isRemote = value.isRemote;
+        this.isDirectMessage.set(this.displayedStatus()!.visibility === 'direct');
+        let cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus()!);
+        this.displayedStatusWrapper.set(new StatusWrapper(cwPolicy.status, value.provider, cwPolicy.applyCw, cwPolicy.hide));
+        this.displayedStatusWrapper()!.isRemote = value.isRemote;
 
-        this.checkLabels(this.displayedStatus);
-        this.setContentWarning(this.displayedStatusWrapper);
+        this.checkLabels(this.displayedStatus()!);
+        this.setContentWarning(this.displayedStatusWrapper()!);
 
-        if (!this.displayedStatus.account.display_name) {
-            this.displayedStatus.account.display_name = this.displayedStatus.account.username;
+        if (!this.displayedStatus()!.account.display_name) {
+            this.displayedStatus()!.account.display_name = this.displayedStatus()!.account.username;
         }
 
-        if (this.displayedStatus.media_attachments && this.displayedStatus.media_attachments.length > 0) {
-            this.hasAttachments = true;
+        if (this.displayedStatus()!.media_attachments && this.displayedStatus()!.media_attachments.length > 0) {
+            this.hasAttachments.set(true);
         }
 
         // const instanceUrl = 'https://' + this.status.uri.split('https://')[1].split('/')[0];
         // this.statusAccountName = this.emojiConverter.applyEmojis(this.displayedStatus.account.emojis, this.displayedStatus.account.display_name, EmojiTypeEnum.small);
-        let statusContent = this.emojiConverter.applyEmojis(this.displayedStatus.emojis, this.displayedStatus.content, EmojiTypeEnum.medium);
-        this.statusContent = this.ensureMentionAreDisplayed(statusContent);
+        let statusContent = this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, this.displayedStatus()!.content, EmojiTypeEnum.medium);
+        this.statusContent.set(this.ensureMentionAreDisplayed(statusContent));
 
         this.validateFilteringStatus();
     }
     get statusWrapper(): StatusWrapper {
-        return this._statusWrapper;
+        return this._statusWrapper();
     }
-
-    constructor(
-        public elem: ElementRef,
-        private readonly toolsService: ToolsService,
-        private readonly settingsService: SettingsService,
-        private readonly statusesStateService: StatusesStateService) { }
 
     ngOnInit() {
         this.statusesStateServiceSub = this.statusesStateService.stateNotification.subscribe(notification => {
-            if (this._statusWrapper.status.url === notification.statusId && notification.isEdited) {
+            if (this._statusWrapper()!.status.url === notification.statusId && notification.isEdited) {
                 this.statusWrapper = notification.editedStatus;
             }
         });
@@ -136,7 +146,7 @@ export class StatusComponent implements OnInit {
     }
 
     private validateFilteringStatus(){
-        const filterStatus = this.displayedStatus.filtered;
+        const filterStatus = this.displayedStatus()!.filtered;
 
         if(!filterStatus || filterStatus.length === 0) return;
 
@@ -146,21 +156,22 @@ export class StatusComponent implements OnInit {
         // }
 
         for (let filter of filterStatus) {
-            if(this.context && filter.filter.context && filter.filter.context.length > 0){
-                if(!filter.filter.context.includes(this.context)) continue;
-            } 
-            
+            const context = this.context();
+            if(context && filter.filter.context && filter.filter.context.length > 0){
+                if(!filter.filter.context.includes(context)) continue;
+            }
+
             if(filter.filter.filter_action === 'warn'){
-                this.isContentWarned = true;
+                this.isContentWarned.set(true);
 
                 let filterTxt = `FILTERED:`;
                 for(let w of filter.keyword_matches){
                     filterTxt += ` ${w}`;
                 }
 
-                this.contentWarningText = filterTxt;
+                this.contentWarningText.set(filterTxt);
             } else if (filter.filter.filter_action === 'hide'){
-                this.hideStatus = true;
+                this.hideStatus.set(true);
             }
         }
     }
@@ -174,7 +185,7 @@ export class StatusComponent implements OnInit {
     }
 
     private ensureMentionAreDisplayed(data: string): string {
-        const mentions = this.displayedStatus.mentions;
+        const mentions = this.displayedStatus()!.mentions;
         if (!mentions || mentions.length === 0) return data;
 
         let textMentions = '';
@@ -190,11 +201,11 @@ export class StatusComponent implements OnInit {
     }
 
     private setContentWarning(status: StatusWrapper) {
-        this.hideStatus = status.hide;
-        this.isContentWarned = status.applyCw;
+        this.hideStatus.set(status.hide);
+        this.isContentWarned.set(status.applyCw);
 
         let spoiler = this.htmlEncode(status.status.spoiler_text);
-        this.contentWarningText = this.emojiConverter.applyEmojis(this.displayedStatus.emojis, spoiler, EmojiTypeEnum.medium);
+        this.contentWarningText.set(this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, spoiler, EmojiTypeEnum.medium));
     }
 
     private htmlEncode(str: string): string {
@@ -205,17 +216,17 @@ export class StatusComponent implements OnInit {
     }
 
     removeContentWarning(): boolean {
-        this.isContentWarned = false;
-        this.appActionBar.showContent();
+        this.isContentWarned.set(false);
+        this.appActionBar().showContent();
         return false;
     }
 
     changeCw(cwIsActive: boolean) {
-        this.isContentWarned = cwIsActive;
+        this.isContentWarned.set(cwIsActive);
     }
    
 
-    @ViewChild('databindedtext') public databindedText: DatabindedTextComponent;
+    public readonly databindedText = viewChild<DatabindedTextComponent>('databindedtext');
 
     onTranslation(translation: Translation) {
         let statusContent = translation.content;
@@ -231,11 +242,11 @@ export class StatusComponent implements OnInit {
             statusContent = statusContent.replace('<span>#', '#<span>');
         }
 
-        statusContent = this.emojiConverter.applyEmojis(this.displayedStatus.emojis, statusContent, EmojiTypeEnum.medium);
-        this.statusContent = this.ensureMentionAreDisplayed(statusContent);
+        statusContent = this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, statusContent, EmojiTypeEnum.medium);
+        this.statusContent.set(this.ensureMentionAreDisplayed(statusContent));
 
         setTimeout(x => {
-            this.databindedText.processEventBindings();
+            this.databindedText().processEventBindings();
         }, 500);        
     }
 
@@ -243,35 +254,35 @@ export class StatusComponent implements OnInit {
         //since API is limited with federated status...
         if (!status.account.bot) {
             if (status.uri.includes('birdsite.link')) {
-                this.isCrossPoster = true;
+                this.isCrossPoster.set(true);
             }
             else if (status.application) {
                 const usedApp = status.application.name.toLowerCase();
                 if (usedApp && (usedApp.includes('moa') || usedApp.includes('birdsite') || usedApp.includes('twitter'))) {
-                    this.isCrossPoster = true;
+                    this.isCrossPoster.set(true);
                 }
             }
         }
 
-        if (this.isThreadDisplay) return;
+        if (this.isThreadDisplay()) return;
 
         if (status.in_reply_to_account_id && status.in_reply_to_account_id === status.account.id) {
-            this.isThread = true;
+            this.isThread.set(true);
         }
 
-        this.hasReply = status.replies_count > 0;
+        this.hasReply.set(status.replies_count > 0);
 
         let createdAt = new Date(status.created_at);
         let now = new Date();
         now.setMonth(now.getMonth() - 3);
         if (now > createdAt) {
-            this.isOld = true;
+            this.isOld.set(true);
         }
     }
 
     openAccount(account: Account): boolean {
         let accountName = this.toolsService.getAccountFullHandle(account);
-        this.browseAccountEvent.next(accountName);
+        this.browseAccountEvent.emit(accountName);
         return false;
     }
 
@@ -287,18 +298,18 @@ export class StatusComponent implements OnInit {
     }
 
     accountSelected(accountName: string): void {
-        this.browseAccountEvent.next(accountName);
+        this.browseAccountEvent.emit(accountName);
     }
 
     hashtagSelected(hashtag: string): void {
-        this.browseHashtagEvent.next(hashtag);
+        this.browseHashtagEvent.emit(hashtag);
     }
 
     textSelected(): boolean {
-        if (this.isSelected) return false;
+        if (this.isSelected()) return false;
 
-        const status = this._statusWrapper.status;
-        const accountInfo = this._statusWrapper.provider;
+        const status = this._statusWrapper()!.status;
+        const accountInfo = this._statusWrapper()!.provider;
 
         let openThread: OpenThreadEvent;
         if (status.reblog) {
@@ -307,12 +318,12 @@ export class StatusComponent implements OnInit {
             openThread = new OpenThreadEvent(status, accountInfo);
         }
 
-        this.browseThreadEvent.next(openThread);
+        this.browseThreadEvent.emit(openThread);
         return false;
     }
 
     browseThread(event: OpenThreadEvent): void {
-        this.browseThreadEvent.next(event);
+        this.browseThreadEvent.emit(event);
     }
 
     openUrl(url: string): boolean {

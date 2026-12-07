@@ -1,34 +1,35 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { ScheduledStatusService, ScheduledStatusNotification } from '../../../services/scheduled-status.service';
 import { ScheduledStatus } from '../../../services/models/mastodon.interfaces';
 import { AccountInfo } from '../../../states/accounts.state';
+import { ScheduledStatusComponent } from './scheduled-status/scheduled-status.component';
 
 @Component({
-    standalone: false,
     selector: 'app-scheduled-statuses',
     templateUrl: './scheduled-statuses.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./scheduled-statuses.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./scheduled-statuses.component.scss'],
+    imports: [ScheduledStatusComponent]
 })
 export class ScheduledStatusesComponent implements OnInit, OnDestroy {
-    private statusSub: Subscription;
-    scheduledStatuses: ScheduledStatusWrapper[] = [];
+    private readonly scheduledStatusService = inject(ScheduledStatusService);
 
-    constructor(
-        private readonly scheduledStatusService: ScheduledStatusService) {
-    }
+    private statusSub: Subscription;
+    readonly scheduledStatuses = signal<ScheduledStatusWrapper[]>([]);
 
     ngOnInit() {
         this.statusSub = this.scheduledStatusService.scheduledStatuses.subscribe((value: ScheduledStatusNotification[]) => {
-            this.scheduledStatuses.length = 0;
-
-            value.forEach(notification => {
-                notification.statuses.forEach(status => {
-                    let wrapper = new ScheduledStatusWrapper(notification.account, status);
-                    this.scheduledStatuses.push(wrapper);
+            this.scheduledStatuses.update(arr => {
+                const wrappers = [];
+                value.forEach(notification => {
+                    notification.statuses.forEach(status => {
+                        let wrapper = new ScheduledStatusWrapper(notification.account, status);
+                        wrappers.push(wrapper);
+                    });
                 });
+                return wrappers;
             });
 
             this.sortStatuses();
@@ -40,7 +41,11 @@ export class ScheduledStatusesComponent implements OnInit, OnDestroy {
     }
 
     private sortStatuses() {
-        this.scheduledStatuses.sort((x, y) => new Date(x.status.scheduled_at).getTime() - new Date(y.status.scheduled_at).getTime());
+        this.scheduledStatuses.update(arr => {
+            const copy = [...arr];
+            copy.sort((x, y) => new Date(x.status.scheduled_at).getTime() - new Date(y.status.scheduled_at).getTime());
+            return copy;
+        });
     }
 
     statusRescheduled() {

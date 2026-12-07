@@ -1,4 +1,6 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAt, faUserPlus } from "@fortawesome/free-solid-svg-icons";
 import { faBell, faEnvelope, faUser, faStar, faBookmark } from "@fortawesome/free-regular-svg-icons";
 import { Subscription } from 'rxjs';
@@ -17,16 +19,23 @@ import { DirectMessagesComponent } from './direct-messages/direct-messages.compo
 import { FavoritesComponent } from './favorites/favorites.component';
 import { BrowseBase } from '../../common/browse-base';
 import { SettingsService } from '../../../services/settings.service';
+import { MyAccountComponent } from './my-account/my-account.component';
 
 
 @Component({
-    standalone: false,
     selector: 'app-manage-account',
     templateUrl: './manage-account.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./manage-account.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./manage-account.component.scss'],
+    imports: [NgClass, FaIconComponent, BookmarksComponent, DirectMessagesComponent, FavoritesComponent, MentionsComponent, MyAccountComponent, NotificationsComponent]
 })
 export class ManageAccountComponent extends BrowseBase {
+    private readonly settingsService = inject(SettingsService);
+    private readonly toolsService = inject(ToolsService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly userNotificationService = inject(UserNotificationService);
+
     faAt = faAt;
     faBell = faBell;
     faEnvelope = faEnvelope;
@@ -35,10 +44,10 @@ export class ManageAccountComponent extends BrowseBase {
     faUserPlus = faUserPlus;
     faBookmark = faBookmark;
 
-    subPanel: 'account' | 'notifications' | 'mentions' | 'dm' | 'favorites' | 'bookmarks' = 'account';
-    hasNotifications = false;
-    hasMentions = false;
-    isBookmarksAvailable = false;
+    readonly subPanel = signal<'account' | 'notifications' | 'mentions' | 'dm' | 'favorites' | 'bookmarks'>('account');
+    readonly hasNotifications = signal<boolean>(false);
+    readonly hasMentions = signal<boolean>(false);
+    readonly isBookmarksAvailable = signal<boolean>(false);
 
     userAccount: Account;
 
@@ -56,15 +65,6 @@ export class ManageAccountComponent extends BrowseBase {
     private userNotificationServiceSub: Subscription;
     private _account: AccountWrapper;
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly toolsService: ToolsService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly notificationService: NotificationService,
-        private readonly userNotificationService: UserNotificationService) {
-        super();
-    }
-
     ngOnInit() {
     }
 
@@ -75,10 +75,10 @@ export class ManageAccountComponent extends BrowseBase {
     private checkIfBookmarksAreAvailable() {
         this.toolsService.isBookmarksAreAvailable(this.account.info)
             .then((isAvailable: boolean) => {
-                this.isBookmarksAvailable = isAvailable;
+                this.isBookmarksAvailable.set(isAvailable);
             })
             .catch(err => {
-                this.isBookmarksAvailable = false;
+                this.isBookmarksAvailable.set(false);
             });
     }
 
@@ -104,8 +104,8 @@ export class ManageAccountComponent extends BrowseBase {
                 let accSettings = this.settingsService.getAccountSettings(this.account.info);
 
                 if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
-                    this.hasNotifications = userNotification.hasNewNotifications;
-                    this.hasMentions = userNotification.hasNewMentions;
+                    this.hasNotifications.set(userNotification.hasNewNotifications);
+                    this.hasMentions.set(userNotification.hasNewMentions);
                 }
             }
         });
@@ -126,41 +126,41 @@ export class ManageAccountComponent extends BrowseBase {
         }
     }
 
-    @ViewChild('bookmarks') bookmarksComp: BookmarksComponent;
-    @ViewChild('notifications') notificationsComp: NotificationsComponent;
-    @ViewChild('mentions') mentionsComp: MentionsComponent;
-    @ViewChild('dm') dmComp: DirectMessagesComponent;
-    @ViewChild('favorites') favoritesComp: FavoritesComponent;
+    readonly bookmarksComp = viewChild<BookmarksComponent>('bookmarks');
+    readonly notificationsComp = viewChild<NotificationsComponent>('notifications');
+    readonly mentionsComp = viewChild<MentionsComponent>('mentions');
+    readonly dmComp = viewChild<DirectMessagesComponent>('dm');
+    readonly favoritesComp = viewChild<FavoritesComponent>('favorites');
 
     loadSubPanel(subpanel: 'account' | 'notifications' | 'mentions' | 'dm' | 'favorites' | 'bookmarks'): boolean {
-        if (this.subPanel === subpanel) {
+        if (this.subPanel() === subpanel) {
             switch (subpanel) {
                 case 'bookmarks':
-                    this.bookmarksComp.applyGoToTop();
+                    this.bookmarksComp().applyGoToTop();
                     break;
                 case 'notifications':
-                    this.notificationsComp.applyGoToTop();
+                    this.notificationsComp().applyGoToTop();
                     break;
                 case 'mentions':
-                    this.mentionsComp.applyGoToTop();
+                    this.mentionsComp().applyGoToTop();
                     break;
                 case 'dm':
-                    this.dmComp.applyGoToTop();
+                    this.dmComp().applyGoToTop();
                     break;
                 case 'favorites':
-                    this.favoritesComp.applyGoToTop();
+                    this.favoritesComp().applyGoToTop();
                     break;
             }
         }
 
-        this.subPanel = subpanel;
+        this.subPanel.set(subpanel);
 
         return false;
     }
 
     browseLocalAccount(): boolean {
         var accountName = `@${this.account.info.username}@${this.account.info.instance}`;
-        this.browseAccountEvent.next(accountName);
+        this.browseAccountEvent.emit(accountName);
         return false;
     }
 

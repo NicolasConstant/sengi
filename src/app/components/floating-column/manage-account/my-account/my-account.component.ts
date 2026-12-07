@@ -1,6 +1,8 @@
-import { Component, OnInit, OnDestroy, Input, ChangeDetectionStrategy } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Component, OnInit, OnDestroy, Input, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Observable, Subscription, lastValueFrom } from 'rxjs';
 import { Store, Select } from '@ngxs/store';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheckSquare } from "@fortawesome/free-regular-svg-icons";
 import { faPenAlt, faTrash, faPlus, faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
 
@@ -13,14 +15,22 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { AccountSettings } from '../../../../states/settings.state';
 import { SettingsService } from '../../../../services/settings.service';
 
+import { ListEditorComponent } from './list-editor/list-editor.component';
+
 @Component({
-    standalone: false,
     selector: 'app-my-account',
     templateUrl: './my-account.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./my-account.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./my-account.component.scss'],
+    imports: [FaIconComponent, ListEditorComponent, FormsModule]
 })
 export class MyAccountComponent implements OnInit, OnDestroy {
+    private readonly settingsService = inject(SettingsService);
+    private readonly store = inject(Store);
+    private readonly navigationService = inject(NavigationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly notificationService = inject(NotificationService);
+
     faPlus = faPlus;
     faTrash = faTrash;
     faPenAlt = faPenAlt;
@@ -28,13 +38,13 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     faCheck = faCheck;
     faTimes = faTimes;
 
-    avatarNotificationDisabled: boolean;
-    customStatusLengthEnabled: boolean;
-    customStatusLength: number;
+    readonly avatarNotificationDisabled = signal<boolean>(false);
+    readonly customStatusLengthEnabled = signal<boolean>(false);
+    readonly customStatusLength = signal<number | undefined>(undefined);
     private accountSettings: AccountSettings;
     
-    availableStreams: StreamWrapper[] = [];
-    availableLists: StreamWrapper[] = [];
+    readonly availableStreams = signal<StreamWrapper[]>([]);
+    readonly availableLists = signal<StreamWrapper[]>([]);
 
     private _account: AccountWrapper;
     @Input('account')
@@ -49,13 +59,6 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     
     @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
     private streamChangedSub: Subscription;
-
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly store: Store,
-        private readonly navigationService: NavigationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly notificationService: NotificationService) { }
 
     ngOnInit() {
         this.streamChangedSub = this.streamElements$.subscribe((streams: StreamElement[]) => {
@@ -72,38 +75,41 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     private loadAccountSettings(){
         this.accountSettings = this.settingsService.getAccountSettings(this.account.info);
 
-        this.customStatusLengthEnabled = this.accountSettings.customStatusCharLengthEnabled;          
-        this.customStatusLength = this.accountSettings.customStatusCharLength;
-        this.avatarNotificationDisabled = this.accountSettings.disableAvatarNotifications;
+        this.customStatusLengthEnabled.set(this.accountSettings.customStatusCharLengthEnabled);          
+        this.customStatusLength.set(this.accountSettings.customStatusCharLength);
+        this.avatarNotificationDisabled.set(this.accountSettings.disableAvatarNotifications);
     }
 
     onCustomLengthEnabledChanged(): boolean {
-        this.accountSettings.customStatusCharLengthEnabled = this.customStatusLengthEnabled;
+        this.accountSettings.customStatusCharLengthEnabled = this.customStatusLengthEnabled();
         this.settingsService.saveAccountSettings(this.accountSettings);
         return false;
     }
 
     customStatusLengthChanged(event): boolean{
-        this.accountSettings.customStatusCharLength = this.customStatusLength;
+        this.accountSettings.customStatusCharLength = this.customStatusLength();
         this.settingsService.saveAccountSettings(this.accountSettings);
         return false;
     }
 
     private loadStreams(account: AccountWrapper){
         const instance = account.info.instance;
-        this.availableStreams.length = 0;
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance)));
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)));
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)));
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance)));
-
         const loadedStreams = <StreamElement[]>this.store.snapshot().streamsstatemodel.streams;
-        this.availableStreams.forEach(s => {
-            if(loadedStreams.find(x => x.id === s.id)){
-                s.isAdded = true;
-            } else {
-                s.isAdded = false;
-            }
+        this.availableStreams.update(arr => {
+            const copy = [];
+            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance)));
+            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)));
+            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)));
+            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance)));
+
+            copy.forEach(s => {
+                if(loadedStreams.find(x => x.id === s.id)){
+                    s.isAdded = true;
+                } else {
+                    s.isAdded = false;
+                }
+            });
+            return copy;
         });
 
         // this.availableLists.length = 0;
@@ -111,10 +117,10 @@ export class MyAccountComponent implements OnInit, OnDestroy {
             .then((streams: StreamElement[]) => {
                 // this.availableLists.length = 0;
                 for (let stream of streams) {
-                    let wrappedStream =  this.availableLists.find(x => x.id === stream.id);
+                    let wrappedStream =  this.availableLists().find(x => x.id === stream.id);
                     if(!wrappedStream){
                         wrappedStream = new StreamWrapper(stream);
-                        this.availableLists.push(wrappedStream);
+                        this.availableLists.update(arr => [...arr, wrappedStream!]);
                     }
                     
                     if(loadedStreams.find(x => x.id == stream.id)){
@@ -125,14 +131,18 @@ export class MyAccountComponent implements OnInit, OnDestroy {
                 }                
             })
             .then(_ => {
-                this.availableLists.sort((a,b) => {
-                    if (a.name < b.name) {
-                        return -1;
-                      }
-                      if (a.name > b.name) {
-                        return 1;
-                      }
-                      return 0;
+                this.availableLists.update(arr => {
+                    const copy = [...arr];
+                    copy.sort((a,b) => {
+                        if (a.name < b.name) {
+                            return -1;
+                          }
+                          if (a.name > b.name) {
+                            return 1;
+                          }
+                          return 0;
+                    });
+                    return copy;
                 });
             })
             .catch(err => {
@@ -142,7 +152,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
 
     addStream(stream: StreamWrapper): boolean {
         if (stream && !stream.isAdded) {
-            this.store.dispatch([new AddStream(stream)]).toPromise()
+            lastValueFrom(this.store.dispatch([new AddStream(stream)]))
                 .then(() => {
                     stream.isAdded = true;
                 });            
@@ -152,7 +162,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
 
     removeStream(stream: StreamWrapper): boolean {
         if (stream && stream.isAdded) {
-            this.store.dispatch([new RemoveStream(stream.id)]).toPromise()
+            lastValueFrom(this.store.dispatch([new RemoveStream(stream.id)]))
                 .then(() => {
                     stream.isAdded = false;
                 });            
@@ -167,23 +177,23 @@ export class MyAccountComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    listTitle: string;
-    creationLoading: boolean;
+    readonly listTitle = signal<string | undefined>(undefined);
+    readonly creationLoading = signal<boolean>(false);
     createList(): boolean {
-        if(this.creationLoading || !this.listTitle || this.listTitle == '') return false;
+        if(this.creationLoading() || !this.listTitle() || this.listTitle() == '') return false;
                 
-        this.creationLoading = true;
-        this.mastodonService.createList(this.account.info, this.listTitle)
+        this.creationLoading.set(true);
+        this.mastodonService.createList(this.account.info, this.listTitle()!)
             .then((stream: StreamElement) => {
-                this.listTitle = null;
+                this.listTitle.set(null);
                 let wrappedStream = new StreamWrapper(stream);
-                this.availableLists.push(wrappedStream);
+                this.availableLists.update(arr => [...arr, wrappedStream]);
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
-                this.creationLoading = false;
+                this.creationLoading.set(false);
             });
 
         return false;
@@ -202,11 +212,11 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     deleteList(list: StreamWrapper): boolean {
         this.mastodonService.deleteList(this.account.info, list.listId)
             .then(() => {
-                const isAdded = this.availableLists.find(x => x.id === list.id).isAdded;
+                const isAdded = this.availableLists().find(x => x.id === list.id)!.isAdded;
                 if(isAdded){
                     this.store.dispatch([new RemoveStream(list.id)]);
                 }
-                this.availableLists = this.availableLists.filter(x => x.id !== list.id);
+                this.availableLists.set(this.availableLists().filter(x => x.id !== list.id));
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, this.account.info);
@@ -217,7 +227,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
 
     onDisableAvatarNotificationChanged() {
         let settings = this.settingsService.getAccountSettings(this.account.info);
-        settings.disableAvatarNotifications = this.avatarNotificationDisabled;
+        settings.disableAvatarNotifications = this.avatarNotificationDisabled();
         this.settingsService.saveAccountSettings(settings);
     }
 }

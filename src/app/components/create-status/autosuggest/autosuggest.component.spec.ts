@@ -8,8 +8,8 @@ describe.skip('AutosuggestComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ AutosuggestComponent ]
-    })
+    imports: [AutosuggestComponent]
+})
     .compileComponents();
   });
 

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { NgxsModule } from '@ngxs/store';
 import { HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContextMenuModule } from '../common/context-menu/context-menu.module';
+import { ContextMenuService } from '../common/context-menu/context-menu.service';
 
 import { CreateStatusComponent } from './create-status.component';
 import { WaitingAnimationComponent } from '../waiting-animation/waiting-animation.component';
@@ -25,21 +25,20 @@ describe('CreateStatusComponent', () => {
         //this.component = new CreateStatusComponent(null, null, null, null, null);
 
         TestBed.configureTestingModule({
-            declarations: [CreateStatusComponent, WaitingAnimationComponent, MediaComponent],
-            imports: [
-                FormsModule,
-                HttpClientModule,
-                ContextMenuModule.forRoot(),
-                NgxsModule.forRoot([
-                    RegisteredAppsState,
-                    AccountsState,
-                    StreamsState,
-                    SettingsState
-                  ]),                  
-           ],
-           providers: [NavigationService, NotificationService, MastodonService, AuthService], 
-           schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
-        }).compileComponents();
+    imports: [
+        FormsModule,
+        HttpClientModule,
+        NgxsModule.forRoot([
+            RegisteredAppsState,
+            AccountsState,
+            StreamsState,
+            SettingsState
+        ]),
+        CreateStatusComponent, WaitingAnimationComponent, MediaComponent,
+    ],
+    providers: [NavigationService, NotificationService, MastodonService, AuthService, ContextMenuService],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+}).compileComponents();
     });
 
     beforeEach(() => {
@@ -56,7 +55,7 @@ describe('CreateStatusComponent', () => {
         const status = '😃 😍 👌 👇 😱 😶 status with 😱 😶 emojis 😏 👍 ';
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(461);
+        expect((<any>component).charCountLeft()).toBe(461);
     });
 
     it('should not count emoji in CW as multiple chars', () => {
@@ -64,35 +63,35 @@ describe('CreateStatusComponent', () => {
         (<any>component).title = '🙂 test';
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(490);
+        expect((<any>component).charCountLeft()).toBe(490);
     });
 
     it('should not count domain chars in username', () => {
         const status = 'dsqdqs @NicolasConstant@mastodon.partipirate.org dsqdqsdqsd';
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(466);
+        expect((<any>component).charCountLeft()).toBe(466);
     });
 
     it('should not count https link more than the minimum', () => {
         const status = "https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/";
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(477);
+        expect((<any>component).charCountLeft()).toBe(477);
     });
 
     it('should not count http link more than the minimum', () => {
         const status = "http://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/";
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(477);
+        expect((<any>component).charCountLeft()).toBe(477);
     });
     
     it('should not count links more than the minimum', () => {
         const status = "http://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/ http://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/ http://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/";
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(429);
+        expect((<any>component).charCountLeft()).toBe(429);
     });
 
     it('should count correctly complex status', () => {
@@ -100,7 +99,7 @@ describe('CreateStatusComponent', () => {
         (<any>component).title = '🙂 test';
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(373);
+        expect((<any>component).charCountLeft()).toBe(373);
     });    
 
     it('should not parse small status', () => {
@@ -171,7 +170,7 @@ describe('CreateStatusComponent', () => {
 
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(0);
+        expect((<any>component).charCountLeft()).toBe(0);
     });
 
     it('should cound URL correctly - new lines', () => {
@@ -179,7 +178,7 @@ describe('CreateStatusComponent', () => {
 
         (<any>component).maxCharLength = 500;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(0);
+        expect((<any>component).charCountLeft()).toBe(0);
     });
 
     it('should cound URL correctly - dual post', () => {
@@ -187,8 +186,8 @@ describe('CreateStatusComponent', () => {
 
         (<any>component).maxCharLength = 512;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(0);
-        expect((<any>component).postCounts).toBe(2);
+        expect((<any>component).charCountLeft()).toBe(0);
+        expect((<any>component).postCounts()).toBe(2);
     });
 
     it('should cound URL correctly - triple post', () => {
@@ -196,8 +195,8 @@ describe('CreateStatusComponent', () => {
 
         (<any>component).maxCharLength = 512;
         (<any>component).countStatusChar(status);
-        expect((<any>component).charCountLeft).toBe(0);
-        expect((<any>component).postCounts).toBe(3);
+        expect((<any>component).charCountLeft()).toBe(0);
+        expect((<any>component).postCounts()).toBe(3);
     });
 
     it('should add alias in multiposting replies', () => {

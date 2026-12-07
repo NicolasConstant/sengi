@@ -1,148 +1,184 @@
-<div *ngIf="!hideStatus" class="status-wrapper" [class.direct-message]="isDirectMessage" [class.status-selected]="isSelected">
-    <div class="reblog" *ngIf="reblog">
-        <a class="reblog__profile-link" href title="{{ status.account.acct }}" 
-            (click)="openAccount(status.account)"
-            (auxclick)="openUrl(status.account.url)"><span innerHTML="{{ status.account | accountEmoji }}"></span> <img *ngIf="reblog" class="reblog__avatar" src="{{ getAvatar(status.account) | ensureHttps }}" /></a> boosted
-    </div>
-    <div *ngIf="statusWrapper.status.pinned && !notificationType" class="pinned">
+@if (!hideStatus()) {
+  <div class="status-wrapper" [class.direct-message]="isDirectMessage()" [class.status-selected]="isSelected()">
+    @if (reblog()) {
+      <div class="reblog">
+        <a class="reblog__profile-link" href title="{{ status()!.account.acct }}"
+          (click)="openAccount(status()!.account)"
+          (auxclick)="openUrl(status()!.account.url)"><span innerHTML="{{ status()!.account | accountEmoji }}"></span> @if (reblog()) {
+          <img class="reblog__avatar" src="{{ getAvatar(status()!.account) | ensureHttps }}" />
+        }</a> boosted
+      </div>
+    }
+    @if (statusWrapper.status.pinned && !notificationType()) {
+      <div class="pinned">
         <div class="notification--icon">
-            <fa-icon class="pinned__icon" [icon]="faThumbtack"></fa-icon>
+          <fa-icon class="pinned__icon" [icon]="faThumbtack"></fa-icon>
         </div>
         <div class="notification--label pinned__label">
-            Pinned
+          Pinned
         </div>
-    </div>
-    <div *ngIf="notificationType === 'favourite'">
+      </div>
+    }
+    @if (notificationType() === 'favourite') {
+      <div>
         <div class="notification--icon">
-            <fa-icon class="favorite" [icon]="faStar"></fa-icon>
+          <fa-icon class="favorite" [icon]="faStar"></fa-icon>
         </div>
         <div class="notification--label">
-            <a href class="notification--link" title="{{ notificationAccount.acct }}" 
-                (click)="openAccount(notificationAccount)"
-                (auxclick)="openUrl(notificationAccount.url)" innerHTML="{{ notificationAccount  | accountEmoji }}"></a>
-            favorited your status
+          <a href class="notification--link" title="{{ notificationAccount.acct }}"
+            (click)="openAccount(notificationAccount)"
+          (auxclick)="openUrl(notificationAccount.url)" innerHTML="{{ notificationAccount  | accountEmoji }}"></a>
+          favorited your status
         </div>
-    </div>
-    <div *ngIf="notificationType === 'reblog'">
+      </div>
+    }
+    @if (notificationType() === 'reblog') {
+      <div>
         <div class="notification--icon">
-            <fa-icon class="boost" [icon]="faRetweet"></fa-icon>
+          <fa-icon class="boost" [icon]="faRetweet"></fa-icon>
         </div>
         <div class="notification--label">
-            <a href class="notification--link" title="{{ notificationAccount.acct }}" 
-                (click)="openAccount(notificationAccount)"
-                (auxclick)="openUrl(notificationAccount.url)" innerHTML="{{ notificationAccount | accountEmoji }}"></a>
-            boosted your status
+          <a href class="notification--link" title="{{ notificationAccount.acct }}"
+            (click)="openAccount(notificationAccount)"
+          (auxclick)="openUrl(notificationAccount.url)" innerHTML="{{ notificationAccount | accountEmoji }}"></a>
+          boosted your status
         </div>
-    </div>
-    <div *ngIf="notificationType === 'update'">
+      </div>
+    }
+    @if (notificationType() === 'update') {
+      <div>
         <div class="notification--icon">
-            <fa-icon class="update" [icon]="faEdit"></fa-icon>
+          <fa-icon class="update" [icon]="faEdit"></fa-icon>
         </div>
         <div class="notification--label">
-            <a href class="notification--link" title="{{ notificationAccount.acct }}" 
-                (click)="openAccount(notificationAccount)"
-                (auxclick)="openUrl(notificationAccount.url)" innerHTML="{{ notificationAccount | accountEmoji }}"></a>
-            edited the status you boosted
+          <a href class="notification--link" title="{{ notificationAccount.acct }}"
+            (click)="openAccount(notificationAccount)"
+          (auxclick)="openUrl(notificationAccount.url)" innerHTML="{{ notificationAccount | accountEmoji }}"></a>
+          edited the status you boosted
         </div>
-    </div>
-    <div *ngIf="notificationType === 'poll'">
+      </div>
+    }
+    @if (notificationType() === 'poll') {
+      <div>
         <div class="notification--icon">
-            <fa-icon class="boost" [icon]="faList"></fa-icon>
+          <fa-icon class="boost" [icon]="faList"></fa-icon>
         </div>
         <div class="notification--label">
-            A poll you have voted in has ended
+          A poll you have voted in has ended
         </div>
-    </div>
+      </div>
+    }
     <div class="status">
-        <a href class="status__navigation" title="open status" (click)="textSelected()">
-
+      <a href class="status__navigation" title="open status" (click)="textSelected()">
+      </a>
+      <div [ngClass]="{'notification--status': notificationAccount }">
+        <a href class="status__profile-link" title="{{displayedStatus()!.account.acct}}"
+          (click)="openAccount(displayedStatus()!.account)" (auxclick)="openUrl(displayedStatus()!.account.url)">
+          <img [class.status__avatar--boosted]="reblog() || notificationAccount" class="status__avatar" src="{{ getAvatar(displayedStatus()!.account) | ensureHttps }}" />
+          <!-- <img *ngIf="reblog" class="status__avatar--reblog" src="{{ status.account.avatar }}" /> -->
+          @if (notificationAccount) {
+            <img class="notification--avatar" src="{{ getAvatar(notificationAccount) | ensureHttps }}" />
+          }
+          <span class="status__name">
+            <span class="status__name--displayname"
+            innerHTML="{{displayedStatus()!.account | accountEmoji}}"></span><span
+          class="status__name--username">{{displayedStatus()!.account.acct}}</span>
+        </span>
+      </a>
+      <div class="status__created-at" title="{{ displayedStatus()!.created_at | date: 'full' }}">
+        <a href class="status__created-at--link" (click)="textSelected()"
+          (auxclick)="openUrl(displayedStatus()!.url)">
+          {{ displayedStatus()!.created_at | timeAgo | async }}
         </a>
-        <div [ngClass]="{'notification--status': notificationAccount }">
-            <a href class="status__profile-link" title="{{displayedStatus.account.acct}}"
-                (click)="openAccount(displayedStatus.account)" (auxclick)="openUrl(displayedStatus.account.url)">
-                <img [class.status__avatar--boosted]="reblog || notificationAccount" class="status__avatar" src="{{ getAvatar(displayedStatus.account) | ensureHttps }}" />
-                <!-- <img *ngIf="reblog" class="status__avatar--reblog" src="{{ status.account.avatar }}" /> -->
-                <img *ngIf="notificationAccount" class="notification--avatar" src="{{ getAvatar(notificationAccount) | ensureHttps }}" />
-                <span class="status__name">
-                    <span class="status__name--displayname"
-                        innerHTML="{{displayedStatus.account | accountEmoji}}"></span><span
-                        class="status__name--username">{{displayedStatus.account.acct}}</span>
-                </span>
-            </a>
-            <div class="status__created-at" title="{{ displayedStatus.created_at | date: 'full' }}">
-                <a href class="status__created-at--link" (click)="textSelected()"
-                    (auxclick)="openUrl(displayedStatus.url)">
-                    {{ displayedStatus.created_at | timeAgo | async }}
-                </a>
-            </div>
-            <div class="status__labels">
-                <div class="status__labels--label status__labels--bot" title="bot" *ngIf="displayedStatus.account.bot">
-                    bot
-                </div>
-                <div class="status__labels--label status__labels--xpost" title="this status was cross-posted"
-                    *ngIf="isCrossPoster">
-                    x-post
-                </div>
-                <div class="status__labels--label status__labels--thread" title="thread" *ngIf="isThread">
-                    thread
-                </div>
-                <div class="status__labels--label status__labels--discuss" title="this status has a discussion"
-                    *ngIf="hasReply">
-                    replies
-                </div>
-                <div class="status__labels--label status__labels--old" title="this status is old" *ngIf="isOld && !statusWrapper.status.pinned">
-                    old
-                </div>
-                <div class="status__labels--label status__labels--remote" title="this status isn't federated with this instance" *ngIf="isRemote">
-                    remote
-                </div>
-                <div class="status__labels--label status__labels--edited" title="this status was edited" *ngIf="statusWrapper.status.edited_at">
-                    edited
-                </div>
-            </div>
-
-
-            <!-- <div #content class="status__content" innerHTML="{{displayedStatus.content}}"></div> -->
-
-            <a href class="status__content-warning" *ngIf="isContentWarned" title="show content"
-                (click)="removeContentWarning()">
-                <span class="status__content-warning--title">sensitive content</span>
-                <span innerHTML="{{ contentWarningText }}"></span>
-            </a>
-
-            <div class="status__content-warning__closed" *ngIf="!isContentWarned && contentWarningText" title="content warning">
-                <span innerHTML="{{ contentWarningText }}"></span>
-            </div>
-
-            <app-databinded-text #databindedtext class="status__content" *ngIf="!isContentWarned" [text]="statusContent" [selected]="isSelected"
-                (accountSelected)="accountSelected($event)" (hashtagSelected)="hashtagSelected($event)"
-                (textSelected)="textSelected()"></app-databinded-text>
-
-            <app-status-translate [status]="displayedStatusWrapper" (translation)="onTranslation($event)"></app-status-translate>
-
-            <app-poll class="status__poll" *ngIf="!isContentWarned && displayedStatus.poll"
-                [poll]="displayedStatus.poll" [statusWrapper]="displayedStatusWrapper"></app-poll>
-
-            <app-card class="status__card" *ngIf="!isContentWarned && displayedStatus.card && !hasAttachments"
-                [card]="displayedStatus.card"></app-card>
-
-            <app-attachements *ngIf="!isContentWarned && hasAttachments" class="attachments"
-                [attachments]="displayedStatus.media_attachments">
-            </app-attachements>
-
-            <app-quote *ngIf="!isContentWarned && displayedStatus.quote" 
-                [quote]="displayedStatus.quote"
-                [accountInfo]="displayedStatusWrapper.provider"
-                (browseAccountEvent)="accountSelected($event)" 
-                (browseHashtagEvent)="hashtagSelected($event)"
-                (browseThreadEvent)="browseThread($event)"></app-quote>
-
-            <app-action-bar #appActionBar [statusWrapper]="displayedStatusWrapper"
-                (browseThreadEvent)="browseThread($event)" (cwIsActiveEvent)="changeCw($event)"
-                (replyEvent)="openReply()"></app-action-bar>
-        </div>        
-        <app-create-status *ngIf="replyingToStatus" [statusReplyingToWrapper]="displayedStatusWrapper"
-            (onClose)="closeReply()">
-        </app-create-status>
+      </div>
+      <div class="status__labels">
+        @if (displayedStatus()!.account.bot) {
+          <div class="status__labels--label status__labels--bot" title="bot">
+            bot
+          </div>
+        }
+        @if (isCrossPoster()) {
+          <div class="status__labels--label status__labels--xpost" title="this status was cross-posted"
+            >
+            x-post
+          </div>
+        }
+        @if (isThread()) {
+          <div class="status__labels--label status__labels--thread" title="thread">
+            thread
+          </div>
+        }
+        @if (hasReply()) {
+          <div class="status__labels--label status__labels--discuss" title="this status has a discussion"
+            >
+            replies
+          </div>
+        }
+        @if (isOld() && !statusWrapper.status.pinned) {
+          <div class="status__labels--label status__labels--old" title="this status is old">
+            old
+          </div>
+        }
+        @if (isRemote()) {
+          <div class="status__labels--label status__labels--remote" title="this status isn't federated with this instance">
+            remote
+          </div>
+        }
+        @if (statusWrapper.status.edited_at) {
+          <div class="status__labels--label status__labels--edited" title="this status was edited">
+            edited
+          </div>
+        }
+      </div>
+      <!-- <div #content class="status__content" innerHTML="{{displayedStatus.content}}"></div> -->
+      @if (isContentWarned()) {
+        <a href class="status__content-warning" title="show content"
+          (click)="removeContentWarning()">
+          <span class="status__content-warning--title">sensitive content</span>
+          <span innerHTML="{{ contentWarningText() }}"></span>
+        </a>
+      }
+      @if (!isContentWarned() && contentWarningText()) {
+        <div class="status__content-warning__closed" title="content warning">
+          <span innerHTML="{{ contentWarningText() }}"></span>
+        </div>
+      }
+      @if (!isContentWarned()) {
+        <app-databinded-text #databindedtext class="status__content" [text]="statusContent()" [selected]="isSelected()"
+          (accountSelected)="accountSelected($event)" (hashtagSelected)="hashtagSelected($event)"
+        (textSelected)="textSelected()"></app-databinded-text>
+      }
+      <app-status-translate [status]="displayedStatusWrapper()" (translation)="onTranslation($event)"></app-status-translate>
+      @if (!isContentWarned() && displayedStatus()!.poll) {
+        <app-poll class="status__poll"
+        [poll]="displayedStatus()!.poll" [statusWrapper]="displayedStatusWrapper()"></app-poll>
+      }
+      @if (!isContentWarned() && displayedStatus()!.card && !hasAttachments()) {
+        <app-card class="status__card"
+        [card]="displayedStatus()!.card"></app-card>
+      }
+      @if (!isContentWarned() && hasAttachments()) {
+        <app-attachements class="attachments"
+          [attachments]="displayedStatus()!.media_attachments">
+        </app-attachements>
+      }
+      @if (!isContentWarned() && displayedStatus()!.quote) {
+        <app-quote
+          [quote]="displayedStatus()!.quote"
+          [accountInfo]="displayedStatusWrapper()!.provider"
+          (browseAccountEvent)="accountSelected($event)"
+          (browseHashtagEvent)="hashtagSelected($event)"
+        (browseThreadEvent)="browseThread($event)"></app-quote>
+      }
+      <app-action-bar #appActionBar [statusWrapper]="displayedStatusWrapper()"
+        (browseThreadEvent)="browseThread($event)" (cwIsActiveEvent)="changeCw($event)"
+      (replyEvent)="openReply()"></app-action-bar>
     </div>
+    @if (replyingToStatus) {
+      <app-create-status [statusReplyingToWrapper]="displayedStatusWrapper()"
+        (onClose)="closeReply()">
+      </app-create-status>
+    }
+  </div>
 </div>
+}

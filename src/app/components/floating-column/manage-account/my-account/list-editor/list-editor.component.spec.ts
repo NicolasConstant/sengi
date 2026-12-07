@@ -8,8 +8,8 @@ describe.skip('ListEditorComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ ListEditorComponent ]
-    })
+    imports: [ListEditorComponent]
+})
     .compileComponents();
   });
 

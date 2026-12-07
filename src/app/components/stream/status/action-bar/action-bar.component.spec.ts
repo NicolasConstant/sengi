@@ -8,8 +8,8 @@ describe.skip('ActionBarComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ ActionBarComponent ]
-    })
+    imports: [ActionBarComponent]
+})
     .compileComponents();
   });
 

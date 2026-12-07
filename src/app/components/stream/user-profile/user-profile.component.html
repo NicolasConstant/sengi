@@ -1,231 +1,304 @@
 <div class="outer-profile">
-    <div class="profile flexcroll" #statusstream (scroll)="onScroll()">
-        <div *ngIf="!isLoading && displayedAccount" class="profile__floating-header"
-            [ngStyle]="{'background-image':'url('+displayedAccount.header+')'}"
-            [class.profile__floating-header__activated]="showFloatingHeader">
-            <div class="profile__floating-header__inner">
-                <a href (click)="showAvatar(displayedAccount.avatar)" (auxclick)="openAccount()" title="open avatar">
-                    <img class="profile__floating-header__avatar" [class.profile__disabled]="displayedAccount.moved"
-                        src="{{displayedAccount.avatar}}" alt="header" />
-                </a>
-
-                <div class="profile__floating-header__names">
-                    <h2 class="profile__floating-header__names__display-name"
-                        innerHTML="{{displayedAccount | accountEmoji }}" title="{{displayedAccount.display_name}}"></h2>
-                    <a class="profile__floating-header__names__fullhandle" href="{{displayedAccount.url}}"
-                        target="_blank" title="{{displayedAccount.acct}}">@{{displayedAccount.acct}}</a> <fa-icon class="fa-lock" *ngIf="displayedAccount.locked" [icon]="faLock" title="account locked"></fa-icon>
+  <div class="profile flexcroll" #statusstream (scroll)="onScroll()">
+    @if (!isLoading() && displayedAccount()) {
+      <div class="profile__floating-header"
+        [ngStyle]="{'background-image':'url('+displayedAccount()!.header+')'}"
+        [class.profile__floating-header__activated]="showFloatingHeader()">
+        <div class="profile__floating-header__inner">
+          <a href (click)="showAvatar(displayedAccount()!.avatar)" (auxclick)="openAccount()" title="open avatar">
+            <img class="profile__floating-header__avatar" [class.profile__disabled]="displayedAccount()!.moved"
+              src="{{displayedAccount()!.avatar}}" alt="header" />
+            </a>
+            <div class="profile__floating-header__names">
+              <h2 class="profile__floating-header__names__display-name"
+              innerHTML="{{displayedAccount() | accountEmoji }}" title="{{displayedAccount()!.display_name}}"></h2>
+              <a class="profile__floating-header__names__fullhandle" href="{{displayedAccount()!.url}}"
+              target="_blank" title="{{displayedAccount()!.acct}}">@{{displayedAccount()!.acct}}</a> @if (displayedAccount()!.locked) {
+              <fa-icon class="fa-lock" [icon]="faLock" title="account locked"></fa-icon>
+            }
+          </div>
+          @if (relationship() && !displayedAccount()!.moved) {
+            <div class="profile__floating-header__follow">
+              @if (loadingRelationShip()) {
+                <app-waiting-animation
+                  class="waiting-icon profile-header__follow--waiting">
+                </app-waiting-animation>
+              }
+              @if (!loadingRelationShip() && !relationShipError()) {
+                <div>
+                  @if (!relationship()!.following && !relationship()!.requested) {
+                    <a href class="profile-header__follow--button profile-header__follow--unfollowed" title="follow"
+                      (click)="follow()">
+                      <fa-icon [icon]="faUserRegular"></fa-icon>
+                    </a>
+                  }
+                  @if (relationship()!.following) {
+                    <a href class="profile-header__follow--button profile-header__follow--followed" title="unfollow"
+                      (click)="unfollow()">
+                      <fa-icon [icon]="faUserCheck"></fa-icon>
+                    </a>
+                  }
+                  @if (relationship()!.requested) {
+                    <a href class="profile-header__follow--button profile-header__follow--followed" title="pending"
+                      (click)="unfollow()">
+                      <fa-icon [icon]="faHourglassHalf"></fa-icon>
+                    </a>
+                  }
                 </div>
-
-                <div class="profile__floating-header__follow" *ngIf="relationship && !displayedAccount.moved">
-                    <app-waiting-animation *ngIf="loadingRelationShip"
-                        class="waiting-icon profile-header__follow--waiting">
-                    </app-waiting-animation>
-
-                    <div *ngIf="!loadingRelationShip && !relationShipError">
-                        <a href class="profile-header__follow--button profile-header__follow--unfollowed" title="follow"
-                            (click)="follow()" *ngIf="!relationship.following && !relationship.requested">
-                            <fa-icon [icon]="faUserRegular"></fa-icon>
-                        </a>
-                        <a href class="profile-header__follow--button profile-header__follow--followed" title="unfollow"
-                            (click)="unfollow()" *ngIf="relationship.following">
-                            <fa-icon [icon]="faUserCheck"></fa-icon>
-                        </a>
-                        <a href class="profile-header__follow--button profile-header__follow--followed" title="pending"
-                            (click)="unfollow()" *ngIf="relationship.requested">
-                            <fa-icon [icon]="faHourglassHalf"></fa-icon>
-                        </a>
-                    </div>
-                    <div *ngIf="!loadingRelationShip && relationShipError">
-                        <a class="profile-header__follow--button profile-header__follow--followed" title="error when retrieving relationship">
-                            <fa-icon [icon]="faExclamationTriangle"></fa-icon>
-                        </a>
-                    </div>
+              }
+              @if (!loadingRelationShip() && relationShipError()) {
+                <div>
+                  <a class="profile-header__follow--button profile-header__follow--followed" title="error when retrieving relationship">
+                    <fa-icon [icon]="faExclamationTriangle"></fa-icon>
+                  </a>
                 </div>
+              }
             </div>
+          }
         </div>
+      </div>
+    }
 
-        <app-waiting-animation *ngIf="isLoading" class="waiting-icon"></app-waiting-animation>
+    @if (isLoading()) {
+      <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+    }
 
-        <div *ngIf="!isLoading && !displayedAccount" class="profile__not-found">
-            account couldn't be found.
-        </div>
+    @if (!isLoading() && !displayedAccount()) {
+      <div class="profile__not-found">
+        account couldn't be found.
+      </div>
+    }
 
-        <div class="profile__moved" *ngIf="displayedAccount && displayedAccount.moved">
-            <span innerHTML="{{displayedAccount | accountEmoji }}"></span> has moved to <br /><a href
-                (click)="openMigratedAccount(displayedAccount.moved)" class="profile__moved--link"
-                title="open @{{displayedAccount.moved.acct }}">@{{displayedAccount.moved.acct }}</a>
-        </div>
-
-        <div *ngIf="displayedAccount" class="profile-header"
-            [ngStyle]="{'background-image':'url('+displayedAccount.header+')'}">
-            <div class="profile-header__inner">
-                <a href (click)="showAvatar(displayedAccount.avatar)" (auxclick)="openAccount()" title="open avatar">
-                    <img class="profile-header__avatar" [class.profile__disabled]="displayedAccount.moved"
-                        src="{{displayedAccount.avatar}}" alt="header" />
-                </a>
-                <!-- <h2 class="profile-header__display-name" innerHTML="{{displayedAccount | accountEmoji }}"
-                    title="{{displayedAccount.display_name}}"></h2>
-                <h2 class="profile-header__fullhandle"><a href="{{displayedAccount.url}}" target="_blank"
-                        title="{{displayedAccount.acct}}">@{{displayedAccount.acct}}</a></h2> -->
-
-                <div class="profile-header__follow" *ngIf="relationship && !displayedAccount.moved">
-                    <app-waiting-animation *ngIf="loadingRelationShip"
-                        class="waiting-icon profile-header__follow--waiting">
-                    </app-waiting-animation>
-
-                    <div *ngIf="!loadingRelationShip && !relationShipError">
-                        <a href class="profile-header__follow--button profile-header__follow--unfollowed" title="follow"
-                            (click)="follow()" *ngIf="!relationship.following && !relationship.requested">
-                            <fa-icon [icon]="faUserRegular"></fa-icon>
-                        </a>
-                        <a href class="profile-header__follow--button profile-header__follow--followed" title="unfollow"
-                            (click)="unfollow()" *ngIf="relationship.following">
-                            <fa-icon [icon]="faUserCheck"></fa-icon>
-                        </a>
-                        <a href class="profile-header__follow--button profile-header__follow--followed" title="pending"
-                            (click)="unfollow()" *ngIf="relationship.requested">
-                            <fa-icon [icon]="faHourglassHalf"></fa-icon>
-                        </a>
-                    </div>
-                    <div *ngIf="!loadingRelationShip && relationShipError">
-                        <a class="profile-header__follow--button profile-header__follow--followed" title="error when retrieving relationship">
-                            <fa-icon [icon]="faExclamationTriangle"></fa-icon>
-                        </a>
-                    </div>
-                </div>
-                <div class="profile-header__state"
-                    *ngIf="relationship && !displayedAccount.moved && !loadingRelationShip">
-                    <div class="profile-header__state--data" *ngIf="relationship.followed_by">follows you</div>
-                    <div class="profile-header__state--data" *ngIf="relationship.blocking">blocked</div>
-                    <div class="profile-header__state--data" *ngIf="relationship.blocked_by">blocks you</div>
-                    <div class="profile-header__state--data" *ngIf="relationship.domain_blocking">domain blocked</div>
-                    <div class="profile-header__state--data" *ngIf="relationship.muting">muted</div>
-                    <div class="profile-header__state--data" *ngIf="relationship.endorsed">endorsed</div>
-                    <!-- <div class="profile-header__state--data" *ngIf="relationship.muting_notifications">notifications
-                        muted
-                    </div> -->
-                </div>
-            </div>
-
-            <app-status-user-context-menu class="profile-header__more" 
-                [displayedAccount]="displayedAccount" [relationship]="relationship"
-                (relationshipChanged)="relationshipChanged($event)">
-            </app-status-user-context-menu>
-        </div>
-
-        <div *ngIf="displayedAccount" class="profile-sub-header">
-
-            <div *ngIf="displayedAccount">
-                <div class="profile-name">
-                    <h2 class="profile-name__link profile-name__display-name"
-                        innerHTML="{{displayedAccount | accountEmoji }}" title="{{displayedAccount.display_name}}"></h2>
-                    <h2 class="profile-name__link profile-name__fullhandle"><a href="{{displayedAccount.url}}"
-                            target="_blank" title="{{displayedAccount.acct}}">@{{displayedAccount.acct}}</a> <fa-icon class="fa-lock" *ngIf="displayedAccount.locked" [icon]="faLock" title="account locked"></fa-icon></h2> 
-                </div>
-
-                <div class="profile-follows">
-                    <a href class="profile-follows__link" title="show following" (click)="browseFollows()" >Following</a>
-                    <a href class="profile-follows__link" title="show followers" (click)="browseFollowers()">Followers</a>
-                </div>
-
-                <!-- <div class="profile__extra-info">
-                    <div class="profile__extra-info__section">
-                        <a href class="profile__extra-info__links" 
-                            (click)="switchProfileSection('fields')"
-                            [class.profile__extra-info__links--selected]="profileSection === 'fields'">Fields</a>
-                    </div>
-                    <div class="profile__extra-info__section">
-                        <a href class="profile__extra-info__links"
-                            (click)="switchProfileSection('choices')"
-                            [class.profile__extra-info__links--selected]="profileSection === 'choices'">User choices</a>
-                    </div>
-                    <div class="profile__extra-info__section">
-                        <a href class="profile__extra-info__links"
-                            (click)="switchProfileSection('hashtags')"
-                            [class.profile__extra-info__links--selected]="profileSection === 'hashtags'">Hashtags</a>
-                    </div>
-                </div> -->
-                <div class="profile-fields" *ngIf="displayedAccount.fields.length > 0">
-                    <div class="profile-fields__field" *ngFor="let field of displayedAccount.fields">
-                        <div class="profile-fields__field--value"
-                            innerHTML="{{ displayedAccount | accountEmoji:field.value}}"
-                            [ngClass]="{'profile-fields__field--validated': field.verified_at }">
-                        </div>
-                        <div class="profile-fields__field--name" title="{{ field.name }}">
-                            {{ field.name }}
-                        </div>
-                    </div>
-                </div>
-
-                <div *ngIf="hasNote" class="profile-description">
-                    <app-databinded-text class="profile-description__content" [textIsSelectable]="false" [text]="note"
-                        (accountSelected)="browseAccount($event)" (hashtagSelected)="browseHashtag($event)">
-                    </app-databinded-text>
-                </div>
-            </div>
-
-            <div class="profile__extra-info profile__extra-info__preparefloating" *ngIf="!isLoading"
-                [class.profile__extra-info__floating]="showFloatingStatusMenu">
-                    <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('status')" title="Status"
-                        [class.profile__extra-info__links--selected]="statusSection === 'status'">Status</a>
-                    <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('replies')"
-                        title="Status & Replies"
-                        [class.profile__extra-info__links--selected]="statusSection === 'replies'">Status &
-                        Replies</a>
-                    <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('media')" title="Media"
-                        [class.profile__extra-info__links--selected]="statusSection === 'media'">Media</a>
-            </div>
-
-            <div class="profile-statuses" #profilestatuses>
-                <div class="profile__extra-info" *ngIf="!isLoading">
-                        <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('status')"
-                            title="Status"
-                            [class.profile__extra-info__links--selected]="statusSection === 'status'">Status</a>
-                        <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('replies')"
-                            title="Status & Replies"
-                            [class.profile__extra-info__links--selected]="statusSection === 'replies'">Status &
-                            Replies</a>
-                        <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('media')" title="Media"
-                            [class.profile__extra-info__links--selected]="statusSection === 'media'">Media</a>
-                </div>
-
-                <div [class.profile__status-switching-section]="isSwitchingSection">
-                    <div *ngIf="!isLoading && !statusLoading && statuses.length == 0" class="profile-no-toots">
-                        no status found
-                    </div>
-
-                    <div *ngIf="statusSection === 'status' && !statusLoading">
-                        <div *ngFor="let statusWrapper of pinnedStatuses">
-                            <app-status 
-                                [statusWrapper]="statusWrapper" 
-                                [context]="'account'"
-                                (browseHashtagEvent)="browseHashtag($event)"
-                                (browseAccountEvent)="browseAccount($event)" 
-                                (browseThreadEvent)="browseThread($event)">
-                            </app-status>
-                        </div>
-                    </div>
-
-                    <div *ngFor="let statusWrapper of statuses">
-                        <div *ngIf="statusSection !== 'media'">
-                            <app-status 
-                                [statusWrapper]="statusWrapper" 
-                                [context]="'account'"
-                                (browseHashtagEvent)="browseHashtag($event)"
-                                (browseAccountEvent)="browseAccount($event)" 
-                                (browseThreadEvent)="browseThread($event)">
-                            </app-status>
-                        </div>
-                        <div *ngIf="statusSection === 'media'" class="status-media">
-                            <div *ngFor="let media of statusWrapper.status.media_attachments">
-                                <app-attachement-image *ngIf="media.type === 'image' || media.type === 'gifv'" class="status-media__image" [attachment]="media" [status]="statusWrapper" (openEvent)="openAttachment(media)" (browseThreadEvent)="browseThread($event)"></app-attachement-image>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="clear: both;"></div>
-                    <app-waiting-animation *ngIf="statusLoading" class="waiting-icon"></app-waiting-animation>
-                </div>
-            </div>
-        </div>
+    @if (displayedAccount() && displayedAccount()!.moved) {
+      <div class="profile__moved">
+        <span innerHTML="{{displayedAccount() | accountEmoji }}"></span> has moved to <br /><a href
+        (click)="openMigratedAccount(displayedAccount()!.moved)" class="profile__moved--link"
+      title="open @{{displayedAccount()!.moved.acct }}">@{{displayedAccount()!.moved.acct }}</a>
     </div>
+  }
+
+  @if (displayedAccount()) {
+    <div class="profile-header"
+      [ngStyle]="{'background-image':'url('+displayedAccount()!.header+')'}">
+      <div class="profile-header__inner">
+        <a href (click)="showAvatar(displayedAccount()!.avatar)" (auxclick)="openAccount()" title="open avatar">
+          <img class="profile-header__avatar" [class.profile__disabled]="displayedAccount()!.moved"
+            src="{{displayedAccount()!.avatar}}" alt="header" />
+          </a>
+          <!-- <h2 class="profile-header__display-name" innerHTML="{{displayedAccount | accountEmoji }}"
+        title="{{displayedAccount.display_name}}"></h2>
+        <h2 class="profile-header__fullhandle"><a href="{{displayedAccount.url}}" target="_blank"
+        title="{{displayedAccount.acct}}">@{{displayedAccount.acct}}</a></h2> -->
+        @if (relationship() && !displayedAccount()!.moved) {
+          <div class="profile-header__follow">
+            @if (loadingRelationShip()) {
+              <app-waiting-animation
+                class="waiting-icon profile-header__follow--waiting">
+              </app-waiting-animation>
+            }
+            @if (!loadingRelationShip() && !relationShipError()) {
+              <div>
+                @if (!relationship()!.following && !relationship()!.requested) {
+                  <a href class="profile-header__follow--button profile-header__follow--unfollowed" title="follow"
+                    (click)="follow()">
+                    <fa-icon [icon]="faUserRegular"></fa-icon>
+                  </a>
+                }
+                @if (relationship()!.following) {
+                  <a href class="profile-header__follow--button profile-header__follow--followed" title="unfollow"
+                    (click)="unfollow()">
+                    <fa-icon [icon]="faUserCheck"></fa-icon>
+                  </a>
+                }
+                @if (relationship()!.requested) {
+                  <a href class="profile-header__follow--button profile-header__follow--followed" title="pending"
+                    (click)="unfollow()">
+                    <fa-icon [icon]="faHourglassHalf"></fa-icon>
+                  </a>
+                }
+              </div>
+            }
+            @if (!loadingRelationShip() && relationShipError()) {
+              <div>
+                <a class="profile-header__follow--button profile-header__follow--followed" title="error when retrieving relationship">
+                  <fa-icon [icon]="faExclamationTriangle"></fa-icon>
+                </a>
+              </div>
+            }
+          </div>
+        }
+        @if (relationship() && !displayedAccount()!.moved && !loadingRelationShip()) {
+          <div class="profile-header__state"
+            >
+            @if (relationship()!.followed_by) {
+              <div class="profile-header__state--data">follows you</div>
+            }
+            @if (relationship()!.blocking) {
+              <div class="profile-header__state--data">blocked</div>
+            }
+            @if (relationship()!.blocked_by) {
+              <div class="profile-header__state--data">blocks you</div>
+            }
+            @if (relationship()!.domain_blocking) {
+              <div class="profile-header__state--data">domain blocked</div>
+            }
+            @if (relationship()!.muting) {
+              <div class="profile-header__state--data">muted</div>
+            }
+            @if (relationship()!.endorsed) {
+              <div class="profile-header__state--data">endorsed</div>
+            }
+            <!-- <div class="profile-header__state--data" *ngIf="relationship.muting_notifications">notifications
+            muted
+          </div> -->
+        </div>
+      }
+    </div>
+    <app-status-user-context-menu class="profile-header__more"
+      [displayedAccount]="displayedAccount()!" [relationship]="relationship()"
+      (relationshipChanged)="relationshipChanged($event)">
+    </app-status-user-context-menu>
+  </div>
+}
+
+@if (displayedAccount()) {
+  <div class="profile-sub-header">
+    @if (displayedAccount()) { <!-- TODO: check this -->
+      <div>
+        <div class="profile-name">
+          <h2 class="profile-name__link profile-name__display-name"
+          innerHTML="{{displayedAccount() | accountEmoji }}" title="{{displayedAccount()!.display_name}}"></h2>
+          <h2 class="profile-name__link profile-name__fullhandle"><a href="{{displayedAccount()!.url}}"
+          target="_blank" title="{{displayedAccount()!.acct}}">@{{displayedAccount()!.acct}}</a> @if (displayedAccount()!.locked) {
+          <fa-icon class="fa-lock" [icon]="faLock" title="account locked"></fa-icon>
+        }</h2>
+      </div>
+      <div class="profile-follows">
+        <a href class="profile-follows__link" title="show following" (click)="browseFollows()" >Following</a>
+        <a href class="profile-follows__link" title="show followers" (click)="browseFollowers()">Followers</a>
+      </div>
+      <!-- <div class="profile__extra-info">
+      <div class="profile__extra-info__section">
+        <a href class="profile__extra-info__links"
+          (click)="switchProfileSection('fields')"
+        [class.profile__extra-info__links--selected]="profileSection === 'fields'">Fields</a>
+      </div>
+      <div class="profile__extra-info__section">
+        <a href class="profile__extra-info__links"
+          (click)="switchProfileSection('choices')"
+        [class.profile__extra-info__links--selected]="profileSection === 'choices'">User choices</a>
+      </div>
+      <div class="profile__extra-info__section">
+        <a href class="profile__extra-info__links"
+          (click)="switchProfileSection('hashtags')"
+        [class.profile__extra-info__links--selected]="profileSection === 'hashtags'">Hashtags</a>
+      </div>
+    </div> -->
+    @if (displayedAccount()!.fields.length > 0) {
+      <div class="profile-fields">
+        @for (field of displayedAccount()!.fields; track field) {
+          <div class="profile-fields__field">
+            <div class="profile-fields__field--value"
+              innerHTML="{{ displayedAccount() | accountEmoji:field.value}}"
+              [ngClass]="{'profile-fields__field--validated': field.verified_at }">
+            </div>
+            <div class="profile-fields__field--name" title="{{ field.name }}">
+              {{ field.name }}
+            </div>
+          </div>
+        }
+      </div>
+    }
+    @if (hasNote()) {
+      <div class="profile-description">
+        <app-databinded-text class="profile-description__content" [textIsSelectable]="false" [text]="note()"
+          (accountSelected)="browseAccount($event)" (hashtagSelected)="browseHashtag($event)">
+        </app-databinded-text>
+      </div>
+    }
+  </div>
+}
+@if (!isLoading()) {
+  <div class="profile__extra-info profile__extra-info__preparefloating"
+    [class.profile__extra-info__floating]="showFloatingStatusMenu()">
+    <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('status')" title="Status"
+    [class.profile__extra-info__links--selected]="statusSection === 'status'">Status</a>
+    <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('replies')"
+      title="Status & Replies"
+      [class.profile__extra-info__links--selected]="statusSection === 'replies'">Status &
+    Replies</a>
+    <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('media')" title="Media"
+    [class.profile__extra-info__links--selected]="statusSection === 'media'">Media</a>
+  </div>
+}
+<div class="profile-statuses" #profilestatuses>
+  @if (!isLoading()) {
+    <div class="profile__extra-info">
+      <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('status')"
+        title="Status"
+      [class.profile__extra-info__links--selected]="statusSection === 'status'">Status</a>
+      <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('replies')"
+        title="Status & Replies"
+        [class.profile__extra-info__links--selected]="statusSection === 'replies'">Status &
+      Replies</a>
+      <a href class="profile__extra-info__section profile__extra-info__links" (click)="switchStatusSection('media')" title="Media"
+      [class.profile__extra-info__links--selected]="statusSection === 'media'">Media</a>
+    </div>
+  }
+  <div [class.profile__status-switching-section]="isSwitchingSection()">
+    @if (!isLoading() && !statusLoading() && statuses().length == 0) {
+      <div class="profile-no-toots">
+        no status found
+      </div>
+    }
+    @if (statusSection === 'status' && !statusLoading()) {
+      <div>
+        @for (statusWrapper of pinnedStatuses(); track statusWrapper) {
+          <div>
+            <app-status
+              [statusWrapper]="statusWrapper"
+              [context]="'account'"
+              (browseHashtagEvent)="browseHashtag($event)"
+              (browseAccountEvent)="browseAccount($event)"
+              (browseThreadEvent)="browseThread($event)">
+            </app-status>
+          </div>
+        }
+      </div>
+    }
+    @for (statusWrapper of statuses(); track statusWrapper) {
+      <div>
+        @if (statusSection !== 'media') {
+          <div>
+            <app-status
+              [statusWrapper]="statusWrapper"
+              [context]="'account'"
+              (browseHashtagEvent)="browseHashtag($event)"
+              (browseAccountEvent)="browseAccount($event)"
+              (browseThreadEvent)="browseThread($event)">
+            </app-status>
+          </div>
+        }
+        @if (statusSection === 'media') {
+          <div class="status-media">
+            @for (media of statusWrapper.status.media_attachments; track media) {
+              <div>
+                @if (media.type === 'image' || media.type === 'gifv') {
+                  <app-attachement-image class="status-media__image" [attachment]="media" [status]="statusWrapper" (openEvent)="openAttachment(media)" (browseThreadEvent)="browseThread($event)"></app-attachement-image>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+    <div style="clear: both;"></div>
+    @if (statusLoading()) {
+      <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+    }
+  </div>
+</div>
+</div>
+}
+</div>
 </div>

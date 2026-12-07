@@ -8,8 +8,8 @@ describe.skip('ThankyouTutorialComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ ThankyouTutorialComponent ]
-    })
+    imports: [ThankyouTutorialComponent]
+})
     .compileComponents();
   });
 

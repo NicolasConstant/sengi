@@ -1,6 +1,6 @@
 //https://github.com/AndrewPoyntz/time-ago-pipe/issues/6#issuecomment-313726956
 
-import { Pipe, PipeTransform, NgZone } from "@angular/core";
+import { Pipe, PipeTransform, NgZone, inject } from "@angular/core";
 import { Observable, Observer } from 'rxjs';
 
 interface processOutput {
@@ -9,13 +9,12 @@ interface processOutput {
 }
 
 @Pipe({
-    standalone: false,
     name: 'timeAgo',
     pure: true
 })
 export class TimeAgoPipe implements PipeTransform {
+    private ngZone = inject(NgZone);
 
-    constructor(private ngZone: NgZone) { }
 
     private process = (timestamp: number): processOutput => {
         let text: string;

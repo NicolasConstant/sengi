@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import { Subscription } from 'rxjs';
 
@@ -6,106 +7,113 @@ import { NavigationService, LeftPanelType, OpenLeftPanelEvent, LeftPanelAction }
 import { AccountWrapper } from '../../models/account.models';
 import { OpenThreadEvent } from '../../services/tools.service';
 import { StatusWrapper } from '../../models/common.model';
+import { StreamOverlayComponent } from '../stream/stream-overlay/stream-overlay.component';
+import { ManageAccountComponent } from './manage-account/manage-account.component';
+import { AddNewStatusComponent } from './add-new-status/add-new-status.component';
+import { AddNewAccountComponent } from './add-new-account/add-new-account.component';
+import { SearchComponent } from './search/search.component';
+import { SettingsComponent } from './settings/settings.component';
+import { ScheduledStatusesComponent } from './scheduled-statuses/scheduled-statuses.component';
 
 @Component({
-    standalone: false,
     selector: 'app-floating-column',
     templateUrl: './floating-column.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./floating-column.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./floating-column.component.scss'],
+    imports: [StreamOverlayComponent, FaIconComponent, ManageAccountComponent, AddNewStatusComponent, AddNewAccountComponent, SearchComponent, SettingsComponent, ScheduledStatusesComponent]
 })
 export class FloatingColumnComponent implements OnInit, OnDestroy {
+    private readonly navigationService = inject(NavigationService);
+
 
     faTimes = faTimes;
-    overlayActive: boolean;
-    overlayAccountToBrowse: string;
-    overlayHashtagToBrowse: string;
-    overlayThreadToBrowse: OpenThreadEvent;
+    readonly overlayActive = signal<boolean>(false);
+    readonly overlayAccountToBrowse = signal<string | undefined>(undefined);
+    readonly overlayHashtagToBrowse = signal<string | undefined>(undefined);
+    readonly overlayThreadToBrowse = signal<OpenThreadEvent | undefined>(undefined);
 
-    userAccountUsed: AccountWrapper;
+    readonly userAccountUsed = signal<AccountWrapper | undefined>(undefined);
 
-    isDirectMention: boolean;
-    userHandle: string;
-    redraftedStatus: StatusWrapper;
-    statusToEdit: StatusWrapper;
+    readonly isDirectMention = signal<boolean>(false);
+    readonly userHandle = signal<string | undefined>(undefined);
+    readonly redraftedStatus = signal<StatusWrapper | undefined>(undefined);
+    readonly statusToEdit = signal<StatusWrapper | undefined>(undefined);
 
-    openPanel: string = '';
+    readonly openPanel = signal<string>('');
 
     private activatedPanelSub: Subscription;
 
-    constructor(private readonly navigationService: NavigationService) { }
-
     ngOnInit() {
         this.activatedPanelSub = this.navigationService.activatedPanelSubject.subscribe((event: OpenLeftPanelEvent) => {
-            this.isDirectMention = false;
-            this.userHandle = null;
-            this.overlayActive = false;
+            this.isDirectMention.set(false);
+            this.userHandle.set(null);
+            this.overlayActive.set(false);
             switch (event.type) {
                 case LeftPanelType.Closed:
-                    this.openPanel = '';
+                    this.openPanel.set('');
                     break;
                 case LeftPanelType.AddNewAccount:
-                    if (this.openPanel === 'addNewAccount') {
+                    if (this.openPanel() === 'addNewAccount') {
                         this.closePanel();
                     } else {
-                        this.openPanel = 'addNewAccount';
+                        this.openPanel.set('addNewAccount');
                     }
                     break;
                 case LeftPanelType.CreateNewStatus:
                 case LeftPanelType.EditStatus:
-                    if (this.openPanel === 'createNewStatus' && !event.userHandle) {
+                    if (this.openPanel() === 'createNewStatus' && !event.userHandle) {
                         this.closePanel();
                     } else {
-                        this.isDirectMention = event.action === LeftPanelAction.DM;
-                        this.userHandle = event.userHandle;
+                        this.isDirectMention.set(event.action === LeftPanelAction.DM);
+                        this.userHandle.set(event.userHandle);
                         
                         if(event.type === LeftPanelType.CreateNewStatus){
-                            this.redraftedStatus = event.status;
-                            this.statusToEdit = null;
+                            this.redraftedStatus.set(event.status);
+                            this.statusToEdit.set(null);
                         } else {
-                            this.redraftedStatus = null;
-                            this.statusToEdit = event.status;
+                            this.redraftedStatus.set(null);
+                            this.statusToEdit.set(event.status);
                         }
 
-                        this.openPanel = 'createNewStatus';
+                        this.openPanel.set('createNewStatus');
                     }
                     break;
                 case LeftPanelType.ManageAccount:
                     let lastUserAccountId = '';
-                    if (this.userAccountUsed && this.userAccountUsed.info) {
-                        lastUserAccountId = this.userAccountUsed.info.id;
+                    if (this.userAccountUsed() && this.userAccountUsed()!.info) {
+                        lastUserAccountId = this.userAccountUsed()!.info.id;
                     }
-                    this.userAccountUsed = this.navigationService.getAccountToManage();
+                    this.userAccountUsed.set(this.navigationService.getAccountToManage());
 
-                    if (this.openPanel === 'manageAccount' && this.userAccountUsed.info.id === lastUserAccountId) {
+                    if (this.openPanel() === 'manageAccount' && this.userAccountUsed()!.info.id === lastUserAccountId) {
                         this.closePanel();
                     } else {
-                        this.openPanel = 'manageAccount';
+                        this.openPanel.set('manageAccount');
                     }
                     break;
                 case LeftPanelType.Search:
-                    if (this.openPanel === 'search') {
+                    if (this.openPanel() === 'search') {
                         this.closePanel();
                     } else {
-                        this.openPanel = 'search';
+                        this.openPanel.set('search');
                     }
                     break;
                 case LeftPanelType.Settings:
-                    if (this.openPanel === 'settings') {
+                    if (this.openPanel() === 'settings') {
                         this.closePanel();
                     } else {
-                        this.openPanel = 'settings';
+                        this.openPanel.set('settings');
                     }
                     break;
                 case LeftPanelType.ScheduledStatuses:
-                    if (this.openPanel === 'scheduledStatuses') {
+                    if (this.openPanel() === 'scheduledStatuses') {
                         this.closePanel();
                     } else {
-                        this.openPanel = 'scheduledStatuses';
+                        this.openPanel.set('scheduledStatuses');
                     }
                     break;
                 default:
-                    this.openPanel = '';
+                    this.openPanel.set('');
             }
         });
     }
@@ -122,28 +130,28 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
     }
 
     browseAccount(account: string): void {
-        this.overlayAccountToBrowse = account;
-        this.overlayHashtagToBrowse = null;
-        this.overlayThreadToBrowse = null;
-        this.overlayActive = true;
+        this.overlayAccountToBrowse.set(account);
+        this.overlayHashtagToBrowse.set(null);
+        this.overlayThreadToBrowse.set(null);
+        this.overlayActive.set(true);
     }
 
     browseHashtag(hashtag: string): void {
-        this.overlayAccountToBrowse = null;
-        this.overlayHashtagToBrowse = hashtag;
-        this.overlayThreadToBrowse = null;
-        this.overlayActive = true;
+        this.overlayAccountToBrowse.set(null);
+        this.overlayHashtagToBrowse.set(hashtag);
+        this.overlayThreadToBrowse.set(null);
+        this.overlayActive.set(true);
     }
 
     browseThread(openThreadEvent: OpenThreadEvent): void {
-        this.overlayAccountToBrowse = null;
-        this.overlayHashtagToBrowse = null;
-        this.overlayThreadToBrowse = openThreadEvent;
-        this.overlayActive = true;
+        this.overlayAccountToBrowse.set(null);
+        this.overlayHashtagToBrowse.set(null);
+        this.overlayThreadToBrowse.set(openThreadEvent);
+        this.overlayActive.set(true);
     }
 
     closeOverlay(): boolean {
-        this.overlayActive = false;
+        this.overlayActive.set(false);
         return false;
     }
 

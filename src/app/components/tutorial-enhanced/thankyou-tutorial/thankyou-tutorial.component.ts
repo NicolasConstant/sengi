@@ -1,30 +1,28 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 
 import { ToolsService } from '../../../services/tools.service';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
 import { NotificationService } from '../../../services/notification.service';
 
 @Component({
-    standalone: false,
     selector: 'app-thankyou-tutorial',
     templateUrl: './thankyou-tutorial.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['../tutorial-enhanced.component.scss', './thankyou-tutorial.component.scss']
 })
 export class ThankyouTutorialComponent implements OnInit {
-    followingDisabled: boolean;
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly toolsService = inject(ToolsService);
 
-    constructor(
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly toolsService: ToolsService) { }
+    readonly followingDisabled = signal<boolean>(false);
 
     ngOnInit() {
     }
 
     follow(): boolean {
-        if(this.followingDisabled) return;
-        this.followingDisabled = true;        
+        if(this.followingDisabled()) return;
+        this.followingDisabled.set(true);
 
         const accounts = this.toolsService.getAllAccounts();
         for (let acc of accounts) {
@@ -33,7 +31,7 @@ export class ThankyouTutorialComponent implements OnInit {
                     return this.mastodonService.follow(acc, sengi);
                 })
                 .catch(err => {
-                    this.followingDisabled = false;
+                    this.followingDisabled.set(false);
                     this.notificationService.notifyHttpError(err, acc);
                 });
         }

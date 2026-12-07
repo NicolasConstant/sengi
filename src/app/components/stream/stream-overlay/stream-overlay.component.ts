@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, Output, EventEmitter, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ViewChild, ChangeDetectionStrategy, inject, output, EventEmitter, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAngleLeft, faAngleRight, faTimes, faRedoAlt } from "@fortawesome/free-solid-svg-icons";
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -6,29 +8,36 @@ import { Store } from '@ngxs/store';
 import { ToolsService, OpenThreadEvent } from '../../../services/tools.service';
 import { StreamElement, StreamTypeEnum } from '../../../states/streams.state';
 import { AccountInfo } from '../../../states/accounts.state';
+import { UserProfileComponent } from '../user-profile/user-profile.component';
+import { UserFollowsComponent } from '../user-follows/user-follows.component';
+import { HashtagComponent } from '../hashtag/hashtag.component';
+import { ThreadComponent } from '../thread/thread.component';
 
 
 @Component({
-    standalone: false,
     selector: 'app-stream-overlay',
     templateUrl: './stream-overlay.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./stream-overlay.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./stream-overlay.component.scss'],
+    imports: [NgClass, FaIconComponent, UserProfileComponent, UserFollowsComponent, HashtagComponent, ThreadComponent]
 })
 export class StreamOverlayComponent implements OnInit, OnDestroy {
+    private readonly store = inject(Store);
+    private readonly toolsService = inject(ToolsService);
+
     faAngleLeft = faAngleLeft;
     faAngleRight = faAngleRight;
     faTimes = faTimes;
     faRedoAlt = faRedoAlt;
 
-    refreshFocused: boolean;
-    hasPreviousElements: boolean;
-    hasNextElements: boolean;
+    readonly refreshFocused = signal<boolean>(false);
+    readonly hasPreviousElements = signal<boolean>(false);
+    readonly hasNextElements = signal<boolean>(false);
 
-    loadedElements: OverlayBrowsing[] = [];
+    readonly loadedElements = signal<OverlayBrowsing[]>([]);
     visibleElementIndex: number = -1;
 
-    @Output() closeOverlay = new EventEmitter<void>();
+    readonly closeOverlay = output<void>();
 
     @Input('browseAccountData')
     set browseAccountData(accountName: string) {
@@ -49,9 +58,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     private accounts$: Observable<AccountInfo[]>;
     private accountSub: Subscription;
 
-    constructor(
-        private readonly store: Store,
-        private readonly toolsService: ToolsService) {
+    constructor() {
         this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
     }
 
@@ -64,7 +71,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
 
     checkAccountChanges(accounts: AccountInfo[]): any {
         const selectedAccount = accounts.filter(x => x.isSelected)[0];
-        this.refreshFocused = selectedAccount.id !== this.currentlyUsedAccount.id;
+        this.refreshFocused.set(selectedAccount.id !== this.currentlyUsedAccount.id);
     }
 
     ngOnDestroy() {
@@ -72,53 +79,53 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     }
 
     close(): boolean {
-        this.closeOverlay.next();
+        this.closeOverlay.emit();
         return false;
     }
 
     next(): boolean {
-        if (this.visibleElementIndex >= this.loadedElements.length - 1) {
+        if (this.visibleElementIndex >= this.loadedElements().length - 1) {
             return false;
         }    
 
-        this.loadedElements[this.visibleElementIndex].hide();
+        this.loadedElements()[this.visibleElementIndex].hide();
         let newIndex = this.visibleElementIndex + 1;
-        this.loadedElements[newIndex].show();
+        this.loadedElements()[newIndex].show();
         this.visibleElementIndex = newIndex;
 
-        this.hasPreviousElements = true;
-        this.hasNextElements = this.visibleElementIndex < this.loadedElements.length - 1;
+        this.hasPreviousElements.set(true);
+        this.hasNextElements.set(this.visibleElementIndex < this.loadedElements().length - 1);
 
         return false;
     }
 
     previous(): boolean {
         if (this.visibleElementIndex <= 0) {
-            this.closeOverlay.next();
+            this.closeOverlay.emit();
             return false;
         }
 
-        this.loadedElements[this.visibleElementIndex].hide();
+        this.loadedElements()[this.visibleElementIndex].hide();
         let newIndex = this.visibleElementIndex - 1;
-        this.loadedElements[newIndex].show();
+        this.loadedElements()[newIndex].show();
         this.visibleElementIndex = newIndex;
 
-        this.hasPreviousElements = this.visibleElementIndex > 0;
-        this.hasNextElements = true;
+        this.hasPreviousElements.set(this.visibleElementIndex > 0);
+        this.hasNextElements.set(true);
 
         return false;
     }
 
     refresh(): boolean {
         this.currentlyUsedAccount = this.toolsService.getSelectedAccounts()[0];
-        this.refreshFocused = false;  
+        this.refreshFocused.set(false);  
 
-        this.loadedElements[this.visibleElementIndex].refresh();
+        this.loadedElements()[this.visibleElementIndex].refresh();
         return false;
     }
 
     goToTop(): boolean {
-        this.loadedElements[this.visibleElementIndex].goToTop();
+        this.loadedElements()[this.visibleElementIndex].goToTop();
         return false;
     }
 
@@ -162,19 +169,19 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     private loadElement(element: OverlayBrowsing) {
         
         this.currentlyUsedAccount = this.toolsService.getSelectedAccounts()[0];
-        this.refreshFocused = false;
+        this.refreshFocused.set(false);
 
         if (this.visibleElementIndex >= 0) {
-            this.loadedElements[this.visibleElementIndex].hide();
-            this.loadedElements = this.loadedElements.slice(0, this.visibleElementIndex + 1);
+            this.loadedElements()[this.visibleElementIndex].hide();
+            this.loadedElements.update(elements => elements.slice(0, this.visibleElementIndex + 1));
         }
 
         this.visibleElementIndex = this.visibleElementIndex + 1;
-        this.loadedElements.push(element)
-        this.loadedElements[this.visibleElementIndex].show();
+        this.loadedElements.update(elements => [...elements, element]);
+        this.loadedElements()[this.visibleElementIndex].show();
 
-        this.hasPreviousElements = this.visibleElementIndex > 0;
-        this.hasNextElements = false;
+        this.hasPreviousElements.set(this.visibleElementIndex > 0);
+        this.hasNextElements.set(false);
     }
 }
 
@@ -191,11 +198,11 @@ class OverlayBrowsing {
 
     show(): any {
         setTimeout(() => {
-            this.isVisible = true;
+            this.isVisible.set(true);
         }, 200);        
     }
     hide(): any {
-        this.isVisible = false;
+        this.isVisible.set(false);
     }
     refresh(): any {
         this.refreshEventEmitter.next();
@@ -204,5 +211,5 @@ class OverlayBrowsing {
         this.goToTopEventEmitter.next();
     }
 
-    isVisible: boolean;
+    readonly isVisible = signal<boolean>(false);
 }

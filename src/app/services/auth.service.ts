@@ -1,16 +1,15 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { lastValueFrom } from 'rxjs';
 import { ApiRoutes } from './models/api.settings';
 import { AppData, TokenData } from "./models/mastodon.interfaces";
 
 
 @Injectable()
-export class AuthService {  
+export class AuthService {
+    private readonly httpClient = inject(HttpClient);
+  
     private apiRoutes = new ApiRoutes();
-
-    constructor(
-        private readonly httpClient: HttpClient) {
-    }
 
     getInstanceLoginUrl(instance: string, client_id: string, redirect_uri: string): string{
         return `https://${instance}/oauth/authorize?scope=${encodeURIComponent('read write follow')}&response_type=code&redirect_uri=${encodeURIComponent(redirect_uri)}&client_id=${client_id}&force_login=true`;
@@ -28,7 +27,7 @@ export class AuthService {
             'code': code
         };
 
-        return this.httpClient.post<TokenData>(url, bodyLoad).toPromise();
+        return lastValueFrom(this.httpClient.post<TokenData>(url, bodyLoad));
     }
 
     refreshToken(instance: string, client_id: string, client_secret: string, refresh_token: string): Promise<TokenData>  {
@@ -42,7 +41,7 @@ export class AuthService {
             'scope': 'read write follow'
         };
 
-        return this.httpClient.post<TokenData>(url, bodyLoad).toPromise();
+        return lastValueFrom(this.httpClient.post<TokenData>(url, bodyLoad));
     }
 
     createNewApplication(instance: string, appName: string, redirectUrl: string, scopes: string, website: string): Promise<AppData> {
@@ -54,7 +53,7 @@ export class AuthService {
         formData.append('scopes', scopes);
         formData.append('website', website);
 
-        return this.httpClient.post<AppData>(url, formData).toPromise();
+        return lastValueFrom(this.httpClient.post<AppData>(url, formData));
     }
 }
 

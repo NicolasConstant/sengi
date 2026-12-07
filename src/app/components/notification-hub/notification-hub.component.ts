@@ -1,32 +1,39 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+
 import { NotificationService, NotificationData } from '../../services/notification.service';
 
+
 @Component({
-    standalone: false,
     selector: 'app-notification-hub',
     templateUrl: './notification-hub.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./notification-hub.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./notification-hub.component.scss'],
+    imports: [NgClass]
 })
 export class NotificationHubComponent implements OnInit {
-    notifications: NotificationWrapper[] = [];
+    private notificationService = inject(NotificationService);
 
-    constructor(private notificationService: NotificationService) { }
+    readonly notifications = signal<NotificationWrapper[]>([]);
 
     ngOnInit() {
         this.notificationService.notifactionStream.subscribe((notification: NotificationData) => {
-            let alreadyExistingNotification = this.notifications.find(x => x.avatar === notification.avatar && x.message === notification.message);
+            const alreadyExistingNotification = this.notifications().find(x => x.avatar === notification.avatar && x.message === notification.message);
 
-            if(alreadyExistingNotification){
+            if (alreadyExistingNotification) {
                 alreadyExistingNotification.count++;
-            } else{
-                this.notifications.push(new NotificationWrapper(notification));
-                if(this.notifications.length > 3){
-                    this.notifications.length = 3;
-                }
-    
+                this.notifications.update(arr => [...arr]); //TODO: check this
+            } else {
+                this.notifications.update(arr => {
+                    const copy = [...arr, new NotificationWrapper(notification)];
+                    if (copy.length > 3) {
+                        copy.length = 3;
+                    }
+                    return copy;
+                });
+
                 setTimeout(() => {
-                    this.notifications = this.notifications.filter(x => x.id !== notification.id);
+                    this.notifications.update(arr => arr.filter(x => x.id !== notification.id));
                 }, 5000);
             }
         });
@@ -43,7 +50,7 @@ export class NotificationHubComponent implements OnInit {
     // }
 
     onClick(notification: NotificationData): void{
-        this.notifications = this.notifications.filter(x => x.id !== notification.id);
+        this.notifications.update(arr => arr.filter(x => x.id !== notification.id));
     }
 }
 

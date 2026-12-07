@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Select } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
 
@@ -6,15 +6,14 @@ import { AccountInfo } from '../../states/accounts.state';
 import { StreamElement } from '../../states/streams.state';
 
 @Component({
-    standalone: false,
     selector: 'app-tutorial',
     templateUrl: './tutorial.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./tutorial.component.scss']
 })
 export class TutorialComponent implements OnInit, OnDestroy {   
-    public showAddAccount: boolean;
-    public showOpenAccount: boolean;
+    public readonly showAddAccount = signal<boolean>(false);
+    public readonly showOpenAccount = signal<boolean>(false);
 
     private hasAccounts: boolean;
     private hasColumns: boolean;
@@ -32,14 +31,14 @@ export class TutorialComponent implements OnInit, OnDestroy {
         this.accountsSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             if (accounts) {
                 if (accounts.length === 0) {
-                    this.showAddAccount = true;
-                    this.showOpenAccount = false;
+                    this.showAddAccount.set(true);
+                    this.showOpenAccount.set(false);
                 } else {
                     this.hasAccounts = true;
-                    this.showAddAccount = false;
+                    this.showAddAccount.set(false);
 
                     if (!this.hasColumns) {
-                        this.showOpenAccount = true;
+                        this.showOpenAccount.set(true);
                     }
                 }
             }
@@ -48,10 +47,10 @@ export class TutorialComponent implements OnInit, OnDestroy {
         this.steamsSub = this.streamElements$.subscribe((streams: StreamElement[]) => {
             if (streams) {
                 if (streams.length === 0 && this.hasAccounts) {
-                    this.showOpenAccount = true;
+                    this.showOpenAccount.set(true);
                 } else if(streams.length > 0 && this.hasAccounts){
                     this.hasColumns = true;
-                    this.showOpenAccount = false;
+                    this.showOpenAccount.set(false);
                 }
             }
         });

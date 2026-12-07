@@ -8,8 +8,8 @@ describe.skip('StreamStatusesComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ StreamStatusesComponent ]
-    })
+    imports: [StreamStatusesComponent]
+})
     .compileComponents();
   });
 

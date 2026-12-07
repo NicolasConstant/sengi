@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Howl } from 'howler';
 import { Subscription } from 'rxjs';
 
@@ -14,45 +14,56 @@ import { SettingsService } from '../../../services/settings.service';
 import { LanguageService } from '../../../services/language.service';
 import { ThemeService } from '../../../themes/theme.service';
 import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-settings',
     templateUrl: './settings.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./settings.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./settings.component.scss'],
+    imports: [FormsModule, ReactiveFormsModule, WaitingAnimationComponent]
 })
 
 export class SettingsComponent implements OnInit, OnDestroy {
+    private readonly languageService = inject(LanguageService);
+    private readonly settingsService = inject(SettingsService);
+    private readonly navigationService = inject(NavigationService);
+    private formBuilder = inject(FormBuilder);
+    private serviceWorkersService = inject(ServiceWorkerService);
+    private readonly toolsService = inject(ToolsService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly userNotificationsService = inject(UserNotificationService);
+    private readonly themeService = inject(ThemeService);
 
-    notificationSounds: NotificationSoundDefinition[];
+
+    readonly notificationSounds = signal<NotificationSoundDefinition[]>([]);
     notificationSoundId: string;
-    notificationForm: FormGroup;
+    readonly notificationForm = signal<FormGroup | undefined>(undefined);
 
-    themeList: Theme[] = [];
+    readonly themeList = signal<Theme[]>([]);
     themeId: number;
-    themeForm: FormGroup;
+    readonly themeForm = signal<FormGroup | undefined>(undefined);
 
-    disableAutofocusEnabled: boolean;
-    disableRemoteStatusFetchingEnabled: boolean;
-    disableAvatarNotificationsEnabled: boolean;
-    disableSoundsEnabled: boolean;
-    disableLangAutodetectEnabled: boolean;
-    enableAltLabelEnabled: boolean;
-    enableFreezeAvatarEnabled: boolean;
-    version: string;
+    readonly disableAutofocusEnabled = signal<boolean>(false);
+    readonly disableRemoteStatusFetchingEnabled = signal<boolean>(false);
+    readonly disableAvatarNotificationsEnabled = signal<boolean>(false);
+    readonly disableSoundsEnabled = signal<boolean>(false);
+    readonly disableLangAutodetectEnabled = signal<boolean>(false);
+    readonly enableAltLabelEnabled = signal<boolean>(false);
+    readonly enableFreezeAvatarEnabled = signal<boolean>(false);
+    readonly version = signal<string | undefined>(undefined);
 
-    hasPleromaAccount: boolean;
-    autoFollowOnListEnabled: boolean;
+    readonly hasPleromaAccount = signal<boolean>(false);
+    readonly autoFollowOnListEnabled = signal<boolean>(false);
 
-    twitterBridgeEnabled: boolean;
+    readonly twitterBridgeEnabled = signal<boolean>(false);
 
-    columnShortcutEnabled: ColumnShortcut = ColumnShortcut.Ctrl;
-    timeLineHeader: TimeLineHeaderEnum = TimeLineHeaderEnum.Title_DomainName;
-    timeLineMode: TimeLineModeEnum = TimeLineModeEnum.OnTop;
-    contentWarningPolicy: ContentWarningPolicyEnum = ContentWarningPolicyEnum.None;
+    readonly columnShortcutEnabled = signal<ColumnShortcut>(ColumnShortcut.Ctrl);
+    readonly timeLineHeader = signal<TimeLineHeaderEnum>(TimeLineHeaderEnum.Title_DomainName);
+    readonly timeLineMode = signal<TimeLineModeEnum>(TimeLineModeEnum.OnTop);
+    readonly contentWarningPolicy = signal<ContentWarningPolicyEnum>(ContentWarningPolicyEnum.None);
 
-    configuredLangs: ILanguage[] = [];
+    readonly configuredLangs = signal<ILanguage[]>([]);
     searchedLangs: ILanguage[] = [];
     searchLang: string;
 
@@ -93,80 +104,69 @@ export class SettingsComponent implements OnInit, OnDestroy {
         return this.twitterBridgeInstance;
     }
 
-    private languageSub: Subscription;
-
-    constructor(
-        private readonly languageService: LanguageService,
-        private readonly settingsService: SettingsService,
-        private readonly navigationService: NavigationService,
-        private formBuilder: FormBuilder,
-        private serviceWorkersService: ServiceWorkerService,
-        private readonly toolsService: ToolsService,
-        private readonly notificationService: NotificationService,
-        private readonly userNotificationsService: UserNotificationService,
-        private readonly themeService: ThemeService) { }   
+    private languageSub: Subscription;   
 
     ngOnInit() {
         this.languageSub = this.languageService.configuredLanguagesChanged.subscribe(l => {
             if(l){
-                this.configuredLangs = l;
+                this.configuredLangs.set(l);
             }
         });
 
-        this.version = environment.VERSION;
+        this.version.set(environment.VERSION);
 
         const settings = this.settingsService.getSettings();
 
-        this.notificationSounds = this.userNotificationsService.getAllNotificationSounds();
+        this.notificationSounds.set(this.userNotificationsService.getAllNotificationSounds());
         this.notificationSoundId = settings.notificationSoundFileId;
-        this.notificationForm = this.formBuilder.group({
-            countryControl: [this.notificationSounds[this.notificationSoundId].id]
-        });
+        this.notificationForm.set(this.formBuilder.group({
+            countryControl: [this.notificationSounds()![this.notificationSoundId].id]
+        }));
 
-        this.themeList = this.themeService.getAvailableThemes();
+        this.themeList.set(this.themeService.getAvailableThemes());
         this.themeId = this.themeService.getActiveTheme().theme_type;
-        this.themeForm = this.formBuilder.group({
-            themeControl: [this.themeList.find(x => x.theme_type == this.themeId).theme_type]
-        });
+        this.themeForm.set(this.formBuilder.group({
+            themeControl: [this.themeList().find(x => x.theme_type == this.themeId).theme_type]
+        }));
 
-        this.disableAutofocusEnabled = settings.disableAutofocus;
-        this.disableAvatarNotificationsEnabled = settings.disableAvatarNotifications;
-        this.disableSoundsEnabled = settings.disableSounds;
-        this.disableRemoteStatusFetchingEnabled = settings.disableRemoteStatusFetching;
+        this.disableAutofocusEnabled.set(settings.disableAutofocus);
+        this.disableAvatarNotificationsEnabled.set(settings.disableAvatarNotifications);
+        this.disableSoundsEnabled.set(settings.disableSounds);
+        this.disableRemoteStatusFetchingEnabled.set(settings.disableRemoteStatusFetching);
 
         if (!settings.columnSwitchingWinAlt) {
-            this.columnShortcutEnabled = ColumnShortcut.Ctrl;
+            this.columnShortcutEnabled.set(ColumnShortcut.Ctrl);
         } else {
-            this.columnShortcutEnabled = ColumnShortcut.Win;
+            this.columnShortcutEnabled.set(ColumnShortcut.Win);
         }
 
-        this.contentWarningPolicy = settings.contentWarningPolicy.policy;
+        this.contentWarningPolicy.set(settings.contentWarningPolicy.policy);
         this.addCwOnContent = settings.contentWarningPolicy.addCwOnContent.join(';');
         this.removeCwOnContent = settings.contentWarningPolicy.removeCwOnContent.join(';');
         this.contentHidedCompletely = settings.contentWarningPolicy.hideCompletlyContent.join(';');
 
-        this.timeLineHeader = settings.timelineHeader;
-        this.timeLineMode = settings.timelineMode;
+        this.timeLineHeader.set(settings.timelineHeader);
+        this.timeLineMode.set(settings.timelineMode);
 
-        this.autoFollowOnListEnabled = settings.autoFollowOnListEnabled;
+        this.autoFollowOnListEnabled.set(settings.autoFollowOnListEnabled);
         const accs =  this.toolsService.getAllAccounts();
         accs.forEach(a => {
             this.toolsService.getInstanceInfo(a)
             .then(ins => {
                 if(ins.type === InstanceType.Pleroma){
-                    this.hasPleromaAccount = true;
+                    this.hasPleromaAccount.set(true);
                 }
             })
             .catch(err => console.error(err));
         });
 
-        this.twitterBridgeEnabled = settings.twitterBridgeEnabled;
+        this.twitterBridgeEnabled.set(settings.twitterBridgeEnabled);
         this.twitterBridgeInstance = settings.twitterBridgeInstance;
 
-        this.configuredLangs = this.languageService.getConfiguredLanguages();
-        this.disableLangAutodetectEnabled = settings.disableLangAutodetec;
-        this.enableAltLabelEnabled = settings.enableAltLabel;
-        this.enableFreezeAvatarEnabled = settings.enableFreezeAvatar;
+        this.configuredLangs.set(this.languageService.getConfiguredLanguages());
+        this.disableLangAutodetectEnabled.set(settings.disableLangAutodetec);
+        this.enableAltLabelEnabled.set(settings.enableAltLabel);
+        this.enableFreezeAvatarEnabled.set(settings.enableFreezeAvatar);
     }
 
     ngOnDestroy(): void {
@@ -185,7 +185,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     onAddLang(lang: ILanguage): boolean {
-        if(this.configuredLangs.findIndex(x => x.iso639 === lang.iso639) >= 0) return false;
+        if(this.configuredLangs().findIndex(x => x.iso639 === lang.iso639) >= 0) return false;
 
         // this.configuredLangs.push(lang);
         this.languageService.addLanguage(lang);
@@ -203,7 +203,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     onShortcutChange(id: ColumnShortcut) {
-        this.columnShortcutEnabled = id;
+        this.columnShortcutEnabled.set(id);
         this.notifyRestartNeeded();
 
         let settings = this.settingsService.getSettings();
@@ -212,7 +212,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     onTimeLineHeaderChange(id: TimeLineHeaderEnum){
-        this.timeLineHeader = id;
+        this.timeLineHeader.set(id);
         this.notifyRestartNeeded();
 
         let settings = this.settingsService.getSettings();
@@ -221,7 +221,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     onTimeLineModeChange(id: TimeLineModeEnum){
-        this.timeLineMode = id;
+        this.timeLineMode.set(id);
         this.notifyRestartNeeded();
 
         let settings = this.settingsService.getSettings();
@@ -230,7 +230,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     onCwPolicyChange(id: ContentWarningPolicyEnum) {
-        this.contentWarningPolicy = id;
+        this.contentWarningPolicy.set(id);
         this.notifyRestartNeeded();
 
         this.setCwPolicy(id);
@@ -292,13 +292,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     onThemeChange(themeId: number) {
         const castedType = <ThemeTypeEnum>themeId;
-        const newTheme = this.themeList.find(x => x.theme_type == castedType);
+        const newTheme = this.themeList().find(x => x.theme_type == castedType);
 
         if(newTheme) this.themeService.setTheme(newTheme);
     }
 
     playNotificationSound(): boolean {
-        let soundData = this.notificationSounds.find(x => x.id === this.notificationSoundId);
+        let soundData = this.notificationSounds()!.find(x => x.id === this.notificationSoundId);
 
         let sound = new Howl({
             src: [soundData.path]
@@ -311,60 +311,60 @@ export class SettingsComponent implements OnInit, OnDestroy {
     onEnableFreezeAvatarChanged(){
         this.notifyRestartNeeded();
         let settings = this.settingsService.getSettings();
-        settings.enableFreezeAvatar = this.enableFreezeAvatarEnabled;
+        settings.enableFreezeAvatar = this.enableFreezeAvatarEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onEnableAltLabelChanged(){
         this.notifyRestartNeeded();
         let settings = this.settingsService.getSettings();
-        settings.enableAltLabel = this.enableAltLabelEnabled;
+        settings.enableAltLabel = this.enableAltLabelEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableLangAutodetectChanged() {
         this.notifyRestartNeeded();
         let settings = this.settingsService.getSettings();
-        settings.disableLangAutodetec = this.disableLangAutodetectEnabled;
+        settings.disableLangAutodetec = this.disableLangAutodetectEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableAutofocusChanged() {
         this.notifyRestartNeeded();
         let settings = this.settingsService.getSettings();
-        settings.disableAutofocus = this.disableAutofocusEnabled;
+        settings.disableAutofocus = this.disableAutofocusEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableRemoteStatusFetchingChanged() {
         this.notifyRestartNeeded();
         let settings = this.settingsService.getSettings();
-        settings.disableRemoteStatusFetching = this.disableRemoteStatusFetchingEnabled;
+        settings.disableRemoteStatusFetching = this.disableRemoteStatusFetchingEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableAvatarNotificationsChanged() {
         this.notifyRestartNeeded();
         let settings = this.settingsService.getSettings();
-        settings.disableAvatarNotifications = this.disableAvatarNotificationsEnabled;
+        settings.disableAvatarNotifications = this.disableAvatarNotificationsEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableSoundsEnabledChanged() {
         let settings = this.settingsService.getSettings();
-        settings.disableSounds = this.disableSoundsEnabled;
+        settings.disableSounds = this.disableSoundsEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onAutoFollowOnListChanged(){
         let settings = this.settingsService.getSettings();
-        settings.autoFollowOnListEnabled = this.autoFollowOnListEnabled;
+        settings.autoFollowOnListEnabled = this.autoFollowOnListEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onTwitterBridgeEnabledChanged(){
         let settings = this.settingsService.getSettings();
-        settings.twitterBridgeEnabled = this.twitterBridgeEnabled;
+        settings.twitterBridgeEnabled = this.twitterBridgeEnabled();
         this.settingsService.saveSettings(settings);
     }
 
@@ -385,15 +385,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    isCheckingUpdates = false;
+    isCheckingUpdates = signal<boolean>(false);
     checkForUpdates(): boolean {
-        this.isCheckingUpdates = true;
+        this.isCheckingUpdates.set(true);
         this.serviceWorkersService.checkForUpdates()
             .catch(err => {
                 console.error(err);
             })
             .then(() => {
-                this.isCheckingUpdates = false;
+                this.isCheckingUpdates.set(false);
             });
         return false;
     }

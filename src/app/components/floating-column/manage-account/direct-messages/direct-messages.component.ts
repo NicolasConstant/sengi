@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserFriends } from "@fortawesome/free-solid-svg-icons";
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -10,20 +11,26 @@ import { Conversation } from '../../../../services/models/mastodon.interfaces';
 import { AccountInfo } from '../../../../states/accounts.state';
 import { BrowseBase } from '../../../common/browse-base';
 import { scrollToTopAnimated } from '../../../../tools/scroll.tools';
+import { StatusComponent } from '../../../stream/status/status.component';
+import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-direct-messages',
     templateUrl: './direct-messages.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './direct-messages.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './direct-messages.component.scss'],
+    imports: [FaIconComponent, StatusComponent, WaitingAnimationComponent]
 })
-export class DirectMessagesComponent extends BrowseBase {   
+export class DirectMessagesComponent extends BrowseBase {
+    private readonly toolsService = inject(ToolsService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+   
     faUserFriends = faUserFriends;
 
-    conversations: ConversationWrapper[] = [];
+    readonly conversations = signal<ConversationWrapper[]>([]);
     displayError: string;
-    isLoading = true;
+    readonly isLoading = signal<boolean>(true);
     isThread = false;
     hasContentWarnings = false;
 
@@ -41,14 +48,7 @@ export class DirectMessagesComponent extends BrowseBase {
         return this._account;
     }
 
-    @ViewChild('statusstream') public statustream: ElementRef;
-
-    constructor(
-        private readonly toolsService: ToolsService,
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService) { 
-            super();
-        }
+    public readonly statustream = viewChild<ElementRef>('statusstream');
 
     ngOnInit() {
     }
@@ -57,8 +57,8 @@ export class DirectMessagesComponent extends BrowseBase {
     }
 
     private reset() {
-        this.isLoading = true;
-        this.conversations.length = 0;
+        this.isLoading.set(true);
+        this.conversations.set([]);
         this.maxReached = false;
     }
 
@@ -70,19 +70,19 @@ export class DirectMessagesComponent extends BrowseBase {
                 for (const c of conversations) {
                     let cwPolicy = this.toolsService.checkContentWarning(c.last_status);
                     const wrapper = new ConversationWrapper(c, this.account.info, this.account.avatar, cwPolicy.applyCw, cwPolicy.hide);
-                    this.conversations.push(wrapper);
+                    this.conversations.update(arr => [...arr, wrapper]);
                 }
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
             });
     }
 
     onScroll() {
-        var element = this.statustream.nativeElement as HTMLElement;
+        var element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (atBottom && !this.isProcessingInfiniteScroll) {
@@ -92,11 +92,11 @@ export class DirectMessagesComponent extends BrowseBase {
 
     private scrolledErrorOccured = false;
     private scrolledToBottom() {
-        if (this.isLoading || this.maxReached || this.scrolledErrorOccured) return;
+        if (this.isLoading() || this.maxReached || this.scrolledErrorOccured) return;
 
-        const maxId = this.conversations[this.conversations.length - 1].conversation.last_status.id;
+        const maxId = this.conversations()[this.conversations().length - 1].conversation.last_status.id;
         
-        this.isLoading = true;
+        this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
         this.mastodonService.getConversations(this.account.info, maxId)
             .then((conversations: Conversation[]) => {
@@ -108,7 +108,7 @@ export class DirectMessagesComponent extends BrowseBase {
                 for (const c of conversations) {
                     let cwPolicy = this.toolsService.checkContentWarning(c.last_status);
                     const wrapper = new ConversationWrapper(c, this.account.info, this.account.avatar, cwPolicy.applyCw, cwPolicy.hide);
-                    this.conversations.push(wrapper);
+                    this.conversations.update(arr => [...arr, wrapper]);
                 }
             })
             .catch(err => {
@@ -120,13 +120,13 @@ export class DirectMessagesComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
                 this.isProcessingInfiniteScroll = false;
             });
     }
 
     applyGoToTop(): boolean {
-        const stream = this.statustream.nativeElement as HTMLElement;
+        const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
             scrollToTopAnimated(stream);
         }, 0);

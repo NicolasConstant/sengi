@@ -1,270 +1,300 @@
 <div class="panel">
-    <h3 class="panel__title">settings</h3>
+  <h3 class="panel__title">settings</h3>
 
-    <!-- <select name="notification-sound" class="form-control" [(ngModel)]="branch.PhysicalProvince">
-        <option *ngFor="let p of branchService.provinces" [value]="p">{{p}}</option>
-    </select> -->
+  <!-- <select name="notification-sound" class="form-control" [(ngModel)]="branch.PhysicalProvince">
+  <option *ngFor="let p of branchService.provinces" [value]="p">{{p}}</option>
+</select> -->
 
-    <div class="content flexcroll">
-        <h4 class="panel__subtitle">DESIGN</h4>
-        <div class="sub-section">
-            <span class="sub-section__title">theme:</span><br />
-            <form [formGroup]="themeForm">
-                <select formControlName="themeControl" (change)="onThemeChange($event.target.value)" class="sound__select">
-                    <option [value]="s.theme_type" *ngFor="let s of themeList"> {{s.name}}</option>
-                </select>
-            </form>            
-        </div>
-        <br/>
+<div class="content flexcroll">
+  <h4 class="panel__subtitle">DESIGN</h4>
+  <div class="sub-section">
+    <span class="sub-section__title">theme:</span><br />
+    <form [formGroup]="themeForm()">
+      <select formControlName="themeControl" (change)="onThemeChange($event.target.value)" class="sound__select">
+        @for (s of themeList(); track s) {
+          <option [value]="s.theme_type"> {{s.name}}</option>
+        }
+      </select>
+    </form>
+  </div>
+  <br/>
 
-        <h4 class="panel__subtitle">Notifications</h4>
-        <div class="sub-section">
-            <input class="sub-section__checkbox" [(ngModel)]="disableAutofocusEnabled"
-                (change)="onDisableAutofocusChanged()" type="checkbox" name="disableAutofocus" value="disableAutofocus"
-                id="disableAutofocus">
-            <label class="noselect sub-section__label" for="disableAutofocus">disable account's panel autofocus</label>
-            <br>
+  <h4 class="panel__subtitle">Notifications</h4>
+  <div class="sub-section">
+    <input class="sub-section__checkbox" [ngModel]="disableAutofocusEnabled()" (ngModelChange)="disableAutofocusEnabled.set($event)"
+      (change)="onDisableAutofocusChanged()" type="checkbox" name="disableAutofocus" value="disableAutofocus"
+      id="disableAutofocus">
+      <label class="noselect sub-section__label" for="disableAutofocus">disable account's panel autofocus</label>
+      <br>
 
-            <input class="sub-section__checkbox" [(ngModel)]="disableAvatarNotificationsEnabled"
-                (change)="onDisableAvatarNotificationsChanged()" type="checkbox" name="disableAvatarNotifications"
-                value="disableAvatarNotifications" id="disableAvatarNotifications">
-            <label class="noselect sub-section__label" for="disableAvatarNotifications">disable all avatar(s)
-                notifications</label>
-            <br>
+        <input class="sub-section__checkbox" [ngModel]="disableAvatarNotificationsEnabled()" (ngModelChange)="disableAvatarNotificationsEnabled.set($event)"
+          (change)="onDisableAvatarNotificationsChanged()" type="checkbox" name="disableAvatarNotifications"
+          value="disableAvatarNotifications" id="disableAvatarNotifications">
+          <label class="noselect sub-section__label" for="disableAvatarNotifications">disable all avatar(s)
+          notifications</label>
+          <br>
 
-            <input class="sub-section__checkbox" [(ngModel)]="disableSoundsEnabled"
-                (change)="onDisableSoundsEnabledChanged()" type="checkbox" name="disableSounds" value="disableSounds"
-                id="disableSounds">
-            <label class="noselect sub-section__label" for="disableSounds">disable sounds</label>
-            <br>
+            <input class="sub-section__checkbox" [ngModel]="disableSoundsEnabled()" (ngModelChange)="disableSoundsEnabled.set($event)"
+              (change)="onDisableSoundsEnabledChanged()" type="checkbox" name="disableSounds" value="disableSounds"
+              id="disableSounds">
+              <label class="noselect sub-section__label" for="disableSounds">disable sounds</label>
+              <br>
 
-            <span class="sub-section__title">notification sound:</span><br />
-            <form [formGroup]="notificationForm">
-                <select formControlName="countryControl" (change)="onChange($event.target.value)" class="sound__select">
-                    <option [value]="s.id" *ngFor="let s of notificationSounds"> {{s.name}}</option>
-                </select>
-            </form>
-            <a href class="form-button sound__play" type="submit" (click)="playNotificationSound()">play</a>
-        </div>
+                <span class="sub-section__title">notification sound:</span><br />
+                <form [formGroup]="notificationForm()">
+                  <select formControlName="countryControl" (change)="onChange($event.target.value)" class="sound__select">
+                    @for (s of notificationSounds(); track s) {
+                      <option [value]="s.id"> {{s.name}}</option>
+                    }
+                  </select>
+                </form>
+                <a href class="form-button sound__play" type="submit" (click)="playNotificationSound()">play</a>
+              </div>
 
-        <h4 class="panel__subtitle">Shortcuts</h4>
-        <div class="sub-section">
-            <span class="sub-section__title">switch column:</span><br />
+              <h4 class="panel__subtitle">Shortcuts</h4>
+              <div class="sub-section">
+                <span class="sub-section__title">switch column:</span><br />
 
-            <input class="sub-section__checkbox" [checked]="columnShortcutEnabled === 1" (change)="onShortcutChange(1)"
-                type="radio" name="column-ctrl" value="column-ctrl" id="column-ctrl">
-            <label class="noselect sub-section__label" for="column-ctrl">Ctrl + Left | Ctrl + Right</label>
-            <br>
+                <input class="sub-section__checkbox" [checked]="columnShortcutEnabled() === 1" (change)="onShortcutChange(1)"
+                  type="radio" name="column-ctrl" value="column-ctrl" id="column-ctrl">
+                  <label class="noselect sub-section__label" for="column-ctrl">Ctrl + Left | Ctrl + Right</label>
+                  <br>
 
-            <input class="sub-section__checkbox" [checked]="columnShortcutEnabled === 2" (change)="onShortcutChange(2)"
-                type="radio" name="colmun-win" value="colmun-win" id="colmun-win">
-            <label class="noselect sub-section__label" for="colmun-win">Win + Alt + Left | Win + Alt + Right</label>
-            <br>
-        </div>
+                    <input class="sub-section__checkbox" [checked]="columnShortcutEnabled() === 2" (change)="onShortcutChange(2)"
+                      type="radio" name="colmun-win" value="colmun-win" id="colmun-win">
+                      <label class="noselect sub-section__label" for="colmun-win">Win + Alt + Left | Win + Alt + Right</label>
+                      <br>
+                      </div>
 
-        <h4 class="panel__subtitle">Languages</h4>
-        <div class="sub-section">
-            <div class="sub-section__content">
-                <div *ngIf="!configuredLangs || configuredLangs.length === 0" class="language__warning">
-                    No language set.
-                </div>
-                <div *ngFor="let l of configuredLangs" class="language__entry">
-                    <span class="language__entry__name">{{ l.name }} ({{l.iso639}})</span>
-                    <a href (click)="onRemoveLang(l)" class="form-button language__entry__action sound__play">remove</a>
-                </div>
-                <input type="text" (input)="onSearchLang($event.target.value)" [(ngModel)]="searchLang"
-                    placeholder="Find Language" autocomplete="off"
-                    class="form-control form-control-sm language__search" />
-                <div *ngFor="let l of searchedLangs" class="language__entry">
-                    <span class="language__entry__name">{{ l.name }} ({{l.iso639}})</span>
-                    <a href (click)="onAddLang(l)" class="form-button language__entry__action sound__play">add</a>
-                </div>
-
-
-            </div>
-
-            <input class="sub-section__checkbox" [(ngModel)]="disableLangAutodetectEnabled"
-                (change)="onDisableLangAutodetectChanged()" type="checkbox" name="disableLangAutodetec"
-                value="disableLangAutodetec" id="disableLangAutodetec">
-            <label class="noselect sub-section__label" for="disableLangAutodetec">disable language autodetection</label>
-        </div>
-        <h4 class="panel__subtitle">Twitter Bridge</h4>
-        <div class="sub-section">
-            <input class="sub-section__checkbox" [(ngModel)]="twitterBridgeEnabled"
-                (change)="onTwitterBridgeEnabledChanged()" type="checkbox" name="onTwitterBridgeEnabled"
-                value="onTwitterBridgeEnabled" id="onTwitterBridgeEnabled">
-            <label class="noselect sub-section__label" for="onTwitterBridgeEnabled">enable bridge</label>
-            <br>
-            <div *ngIf="twitterBridgeEnabled">
-                <p>Please provide your bridge instance:
-                    <input type="text" class="form-control form-control-sm sub_section__text-input"
-                        [(ngModel)]="setTwitterBridgeInstance" placeholder="bridge.tld" />
-                    If you don't know any, consider using <a href="https://github.com/NicolasConstant/BirdsiteLive"
-                        target="_blank" class="version__link">BirdsiteLIVE</a>
-                </p>
-            </div>
-            <div>
-                <a href="https://github.com/NicolasConstant/sengi/wiki/BirdsiteLIVE-integration" target="_blank"
-                    class="version__link">What is this?</a>
-            </div>
-        </div>
-
-        <h4 class="panel__subtitle">Content-Warning Policies</h4>
-        <div class="sub-section">
-            <span class="sub-section__title">global behavior:</span><br />
-            <input class="sub-section__checkbox" [checked]="contentWarningPolicy === 1" (change)="onCwPolicyChange(1)"
-                type="radio" name="cw-none" value="cw-none" id="cw-none">
-            <label class="noselect sub-section__label" for="cw-none">None</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="contentWarningPolicy === 2" (change)="onCwPolicyChange(2)"
-                type="radio" name="cw-hide-all" value="cw-hide-all" id="cw-hide-all">
-            <label class="noselect sub-section__label" for="cw-hide-all">Expand all CWs</label>
-            <br>
-            <div class="sub-section__cw-settings" *ngIf="contentWarningPolicy === 2">
-                <span class="sub-section__title">but add CW on content containing:</span><br />
-                <div class="sub-text-input">
-                    <input type="text" class="form-control form-control-sm sub_section__text-input"
-                        [(ngModel)]="setAddCwOnContent" placeholder="example;other example" />
-                </div>
-            </div>
-
-            <input class="sub-section__checkbox" [checked]="contentWarningPolicy === 3" (change)="onCwPolicyChange(3)"
-                type="radio" name="cw-add-on-all" value="cw-add-on-all" id="cw-add-on-all">
-            <label class="noselect sub-section__label" for="cw-add-on-all">Add CW on all content</label>
-            <br>
-            <div class="sub-section__cw-settings" *ngIf="contentWarningPolicy === 3">
-                <span class="sub-section__title">unless content is containing:</span><br />
-                <div class="sub-text-input">
-                    <input type="text" class="form-control form-control-sm sub_section__text-input"
-                        [(ngModel)]="setRemoveCwOnContent" placeholder="example;other example" />
-                </div>
-            </div>
-
-            <span class="sub-section__title">hide completely content containing:</span><br />
-            <div class="sub-text-input">
-                <input type="text" class="form-control form-control-sm sub_section__text-input"
-                    [(ngModel)]="setContentHidedCompletely" placeholder="example;other example" />
-            </div>
-        </div>
-
-        <h4 class="panel__subtitle">Timelines</h4>
-        <div class="sub-section">
-            <span class="sub-section__title">header display:</span><br />
-            <input class="sub-section__checkbox" [checked]="timeLineHeader === 1" (change)="onTimeLineHeaderChange(1)"
-                type="radio" name="timelineheader-1" value="timelineheader-1" id="timelineheader-1">
-            <label class="noselect sub-section__label" for="timelineheader-1">Title - Domain Name</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineHeader === 2" (change)="onTimeLineHeaderChange(2)"
-                type="radio" name="timelineheader-2" value="timelineheader-2" id="timelineheader-2">
-            <label class="noselect sub-section__label" for="timelineheader-2">Title - Username - Domain Name</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineHeader === 3" (change)="onTimeLineHeaderChange(3)"
-                type="radio" name="timelineheader-3" value="timelineheader-3" id="timelineheader-3">
-            <label class="noselect sub-section__label" for="timelineheader-3">Title - Account Icon - Domain Name</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineHeader === 4" (change)="onTimeLineHeaderChange(4)"
-                type="radio" name="timelineheader-4" value="timelineheader-4" id="timelineheader-4">
-            <label class="noselect sub-section__label" for="timelineheader-4">Title - Account Icon</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineHeader === 5" (change)="onTimeLineHeaderChange(5)"
-                type="radio" name="timelineheader-5" value="timelineheader-5" id="timelineheader-5">
-            <label class="noselect sub-section__label" for="timelineheader-5">Title</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineHeader === 6" (change)="onTimeLineHeaderChange(6)"
-                type="radio" name="timelineheader-6" value="timelineheader-6" id="timelineheader-6">
-            <label class="noselect sub-section__label" for="timelineheader-6">Title - Account Icon - Username - Domain
-                Name</label>
-            <br>
-
-            <span class="sub-section__title">loading behavior:</span><br />
-
-            <input class="sub-section__checkbox" [checked]="timeLineMode === 1" (change)="onTimeLineModeChange(1)"
-                type="radio" name="timelinemode-1" value="timelinemode-1" id="timelinemode-1">
-            <label class="noselect sub-section__label" for="timelinemode-1">Load new statuses only on top</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineMode === 2" (change)="onTimeLineModeChange(2)"
-                type="radio" name="timelinemode-2" value="timelinemode-2" id="timelinemode-2">
-            <label class="noselect sub-section__label" for="timelinemode-2">Continuously loading new statuses</label>
-            <br>
-
-            <input class="sub-section__checkbox" [checked]="timeLineMode === 3" (change)="onTimeLineModeChange(3)"
-                type="radio" name="timelinemode-3" value="timelinemode-3" id="timelinemode-3">
-            <label class="noselect sub-section__label" for="timelinemode-3">Slow mode (manual loading)</label>
-            <br>
-        </div>
-
-        <div *ngIf="hasPleromaAccount">
-            <h4 class="panel__subtitle">Pleroma</h4>
-            <div class="sub-section">
-                <input class="sub-section__checkbox" [(ngModel)]="autoFollowOnListEnabled"
-                    (change)="onAutoFollowOnListChanged()" type="checkbox" name="onAutoFollowOnListChanged"
-                    value="onAutoFollowOnListChanged" id="onAutoFollowOnListChanged">
-                <label class="noselect sub-section__label" for="onAutoFollowOnListChanged">autofollow accounts when
-                    adding to list</label>
-                <br>
-            </div>
-        </div>
-
-        <h4 class="panel__subtitle">Other</h4>
-        <div class="sub-section">
-            <input class="sub-section__checkbox" [(ngModel)]="disableRemoteStatusFetchingEnabled"
-                (change)="onDisableRemoteStatusFetchingChanged()" type="checkbox" name="disableRemoteFetching"
-                value="disableRemoteFetching" id="disableRemoteFetching">
-            <label class="noselect sub-section__label" for="disableRemoteFetching">disable remote status
-                fetching</label>
-            <br>
-
-            <input class="sub-section__checkbox" [(ngModel)]="enableAltLabelEnabled"
-                (change)="onEnableAltLabelChanged()" type="checkbox" name="enableAltLabel"
-                value="enableAltLabel" id="enableAltLabel">
-            <label class="noselect sub-section__label" for="enableAltLabel">enable alt label</label>
-            <br>
-
-            <input class="sub-section__checkbox" [(ngModel)]="enableFreezeAvatarEnabled"
-                (change)="onEnableFreezeAvatarChanged()" type="checkbox" name="enableFreezeAvatar"
-                value="enableFreezeAvatar" id="enableFreezeAvatar">
-            <label class="noselect sub-section__label" for="enableFreezeAvatar">freeze animated avatar</label>
-            <br>
-            
-            reorder account's icons: <a href class="toogle-lock-icon-menu" (click)="toogleLockIconMenu()"><span *ngIf="iconMenuLocked">Unlock Icons</span><span *ngIf="!iconMenuLocked">Lock Icons</span></a>
-        </div>
-
-        <h4 class="panel__subtitle">About</h4>
-        <p class="version">
-            Sengi version: {{version}}<br />
-            <a href class="version__link" (click)="openTutorial()">open tutorial</a><br />
-            <a href="assets/docs/privacy.html" class="version__link" target="_blank">imprint & privacy</a><br />
-            <a href class="version__link" (click)="checkForUpdates()">check for updates</a>
-            <app-waiting-animation *ngIf="isCheckingUpdates" class="waiting-icon"></app-waiting-animation>
-        </p>
+                      <h4 class="panel__subtitle">Languages</h4>
+                      <div class="sub-section">
+                        <div class="sub-section__content">
+                          @if (!configuredLangs() || configuredLangs()!.length === 0) {
+                            <div class="language__warning">
+                              No language set.
+                            </div>
+                          }
+                          @for (l of configuredLangs(); track l) {
+                            <div class="language__entry">
+                              <span class="language__entry__name">{{ l.name }} ({{l.iso639}})</span>
+                              <a href (click)="onRemoveLang(l)" class="form-button language__entry__action sound__play">remove</a>
+                            </div>
+                          }
+                          <input type="text" (input)="onSearchLang($event.target.value)" [(ngModel)]="searchLang"
+                            placeholder="Find Language" autocomplete="off"
+                            class="form-control form-control-sm language__search" />
+                            @for (l of searchedLangs; track l) {
+                              <div class="language__entry">
+                                <span class="language__entry__name">{{ l.name }} ({{l.iso639}})</span>
+                                <a href (click)="onAddLang(l)" class="form-button language__entry__action sound__play">add</a>
+                              </div>
+                            }
 
 
-        <h4 class="panel__subtitle">RESET</h4>
-        <div class="sub-section">
-            <p>
-                If you run into bugs or want to clear all stored Sengi data, please procede:
-            </p>
-            <a *ngIf="!isCleanningAll" class="sengi-btn sengi-btn__red" href (click)="startClearAllLocalData()">
-                Clear all local data
-            </a>
+                          </div>
 
-            <a *ngIf="isCleanningAll" class="sengi-btn sengi-btn__red sengi-btn__medium" href
-                (click)="confirmClearAll()">
-                Confirm Clear All
-            </a>
-            <a *ngIf="isCleanningAll" class="sengi-btn sengi-btn__blue sengi-btn__medium" href
-                (click)="cancelClearAll()">
-                Cancel
-            </a>
-            <br />
-        </div>
+                          <input class="sub-section__checkbox" [ngModel]="disableLangAutodetectEnabled()" (ngModelChange)="disableLangAutodetectEnabled.set($event)"
+                            (change)="onDisableLangAutodetectChanged()" type="checkbox" name="disableLangAutodetec"
+                            value="disableLangAutodetec" id="disableLangAutodetec">
+                            <label class="noselect sub-section__label" for="disableLangAutodetec">disable language autodetection</label>
+                          </div>
+                          <h4 class="panel__subtitle">Twitter Bridge</h4>
+                          <div class="sub-section">
+                            <input class="sub-section__checkbox" [ngModel]="twitterBridgeEnabled()" (ngModelChange)="twitterBridgeEnabled.set($event)"
+                              (change)="onTwitterBridgeEnabledChanged()" type="checkbox" name="onTwitterBridgeEnabled"
+                              value="onTwitterBridgeEnabled" id="onTwitterBridgeEnabled">
+                              <label class="noselect sub-section__label" for="onTwitterBridgeEnabled">enable bridge</label>
+                              <br>
+                                @if (twitterBridgeEnabled()) {
+                                  <div>
+                                    <p>Please provide your bridge instance:
+                                      <input type="text" class="form-control form-control-sm sub_section__text-input"
+                                        [(ngModel)]="setTwitterBridgeInstance" placeholder="bridge.tld" />
+                                        If you don't know any, consider using <a href="https://github.com/NicolasConstant/BirdsiteLive"
+                                      target="_blank" class="version__link">BirdsiteLIVE</a>
+                                    </p>
+                                  </div>
+                                }
+                                <div>
+                                  <a href="https://github.com/NicolasConstant/sengi/wiki/BirdsiteLIVE-integration" target="_blank"
+                                  class="version__link">What is this?</a>
+                                </div>
+                              </div>
 
-    </div>
-</div>
+                              <h4 class="panel__subtitle">Content-Warning Policies</h4>
+                              <div class="sub-section">
+                                <span class="sub-section__title">global behavior:</span><br />
+                                <input class="sub-section__checkbox" [checked]="contentWarningPolicy() === 1" (change)="onCwPolicyChange(1)"
+                                  type="radio" name="cw-none" value="cw-none" id="cw-none">
+                                  <label class="noselect sub-section__label" for="cw-none">None</label>
+                                  <br>
+
+                                    <input class="sub-section__checkbox" [checked]="contentWarningPolicy() === 2" (change)="onCwPolicyChange(2)"
+                                      type="radio" name="cw-hide-all" value="cw-hide-all" id="cw-hide-all">
+                                      <label class="noselect sub-section__label" for="cw-hide-all">Expand all CWs</label>
+                                      <br>
+                                        @if (contentWarningPolicy() === 2) {
+                                          <div class="sub-section__cw-settings">
+                                            <span class="sub-section__title">but add CW on content containing:</span><br />
+                                            <div class="sub-text-input">
+                                              <input type="text" class="form-control form-control-sm sub_section__text-input"
+                                                [(ngModel)]="setAddCwOnContent" placeholder="example;other example" />
+                                              </div>
+                                            </div>
+                                          }
+
+                                          <input class="sub-section__checkbox" [checked]="contentWarningPolicy() === 3" (change)="onCwPolicyChange(3)"
+                                            type="radio" name="cw-add-on-all" value="cw-add-on-all" id="cw-add-on-all">
+                                            <label class="noselect sub-section__label" for="cw-add-on-all">Add CW on all content</label>
+                                            <br>
+                                              @if (contentWarningPolicy() === 3) {
+                                                <div class="sub-section__cw-settings">
+                                                  <span class="sub-section__title">unless content is containing:</span><br />
+                                                  <div class="sub-text-input">
+                                                    <input type="text" class="form-control form-control-sm sub_section__text-input"
+                                                      [(ngModel)]="setRemoveCwOnContent" placeholder="example;other example" />
+                                                    </div>
+                                                  </div>
+                                                }
+
+                                                <span class="sub-section__title">hide completely content containing:</span><br />
+                                                <div class="sub-text-input">
+                                                  <input type="text" class="form-control form-control-sm sub_section__text-input"
+                                                    [(ngModel)]="setContentHidedCompletely" placeholder="example;other example" />
+                                                  </div>
+                                                </div>
+
+                                                <h4 class="panel__subtitle">Timelines</h4>
+                                                <div class="sub-section">
+                                                  <span class="sub-section__title">header display:</span><br />
+                                                  <input class="sub-section__checkbox" [checked]="timeLineHeader() === 1" (change)="onTimeLineHeaderChange(1)"
+                                                    type="radio" name="timelineheader-1" value="timelineheader-1" id="timelineheader-1">
+                                                    <label class="noselect sub-section__label" for="timelineheader-1">Title - Domain Name</label>
+                                                    <br>
+
+                                                      <input class="sub-section__checkbox" [checked]="timeLineHeader() === 2" (change)="onTimeLineHeaderChange(2)"
+                                                        type="radio" name="timelineheader-2" value="timelineheader-2" id="timelineheader-2">
+                                                        <label class="noselect sub-section__label" for="timelineheader-2">Title - Username - Domain Name</label>
+                                                        <br>
+
+                                                          <input class="sub-section__checkbox" [checked]="timeLineHeader() === 3" (change)="onTimeLineHeaderChange(3)"
+                                                            type="radio" name="timelineheader-3" value="timelineheader-3" id="timelineheader-3">
+                                                            <label class="noselect sub-section__label" for="timelineheader-3">Title - Account Icon - Domain Name</label>
+                                                            <br>
+
+                                                              <input class="sub-section__checkbox" [checked]="timeLineHeader() === 4" (change)="onTimeLineHeaderChange(4)"
+                                                                type="radio" name="timelineheader-4" value="timelineheader-4" id="timelineheader-4">
+                                                                <label class="noselect sub-section__label" for="timelineheader-4">Title - Account Icon</label>
+                                                                <br>
+
+                                                                  <input class="sub-section__checkbox" [checked]="timeLineHeader() === 5" (change)="onTimeLineHeaderChange(5)"
+                                                                    type="radio" name="timelineheader-5" value="timelineheader-5" id="timelineheader-5">
+                                                                    <label class="noselect sub-section__label" for="timelineheader-5">Title</label>
+                                                                    <br>
+
+                                                                      <input class="sub-section__checkbox" [checked]="timeLineHeader() === 6" (change)="onTimeLineHeaderChange(6)"
+                                                                        type="radio" name="timelineheader-6" value="timelineheader-6" id="timelineheader-6">
+                                                                        <label class="noselect sub-section__label" for="timelineheader-6">Title - Account Icon - Username - Domain
+                                                                        Name</label>
+                                                                        <br>
+
+                                                                          <span class="sub-section__title">loading behavior:</span><br />
+
+                                                                          <input class="sub-section__checkbox" [checked]="timeLineMode() === 1" (change)="onTimeLineModeChange(1)"
+                                                                            type="radio" name="timelinemode-1" value="timelinemode-1" id="timelinemode-1">
+                                                                            <label class="noselect sub-section__label" for="timelinemode-1">Load new statuses only on top</label>
+                                                                            <br>
+
+                                                                              <input class="sub-section__checkbox" [checked]="timeLineMode() === 2" (change)="onTimeLineModeChange(2)"
+                                                                                type="radio" name="timelinemode-2" value="timelinemode-2" id="timelinemode-2">
+                                                                                <label class="noselect sub-section__label" for="timelinemode-2">Continuously loading new statuses</label>
+                                                                                <br>
+
+                                                                                  <input class="sub-section__checkbox" [checked]="timeLineMode() === 3" (change)="onTimeLineModeChange(3)"
+                                                                                    type="radio" name="timelinemode-3" value="timelinemode-3" id="timelinemode-3">
+                                                                                    <label class="noselect sub-section__label" for="timelinemode-3">Slow mode (manual loading)</label>
+                                                                                    <br>
+                                                                                    </div>
+
+                                                                                    @if (hasPleromaAccount()) {
+                                                                                      <div>
+                                                                                        <h4 class="panel__subtitle">Pleroma</h4>
+                                                                                        <div class="sub-section">
+                                                                                          <input class="sub-section__checkbox" [ngModel]="autoFollowOnListEnabled()" (ngModelChange)="autoFollowOnListEnabled.set($event)"
+                                                                                            (change)="onAutoFollowOnListChanged()" type="checkbox" name="onAutoFollowOnListChanged"
+                                                                                            value="onAutoFollowOnListChanged" id="onAutoFollowOnListChanged">
+                                                                                            <label class="noselect sub-section__label" for="onAutoFollowOnListChanged">autofollow accounts when
+                                                                                            adding to list</label>
+                                                                                            <br>
+                                                                                            </div>
+                                                                                          </div>
+                                                                                        }
+
+                                                                                        <h4 class="panel__subtitle">Other</h4>
+                                                                                        <div class="sub-section">
+                                                                                          <input class="sub-section__checkbox" [ngModel]="disableRemoteStatusFetchingEnabled()" (ngModelChange)="disableRemoteStatusFetchingEnabled.set($event)"
+                                                                                            (change)="onDisableRemoteStatusFetchingChanged()" type="checkbox" name="disableRemoteFetching"
+                                                                                            value="disableRemoteFetching" id="disableRemoteFetching">
+                                                                                            <label class="noselect sub-section__label" for="disableRemoteFetching">disable remote status
+                                                                                            fetching</label>
+                                                                                            <br>
+
+                                                                                              <input class="sub-section__checkbox" [ngModel]="enableAltLabelEnabled()" (ngModelChange)="enableAltLabelEnabled.set($event)"
+                                                                                                (change)="onEnableAltLabelChanged()" type="checkbox" name="enableAltLabel"
+                                                                                                value="enableAltLabel" id="enableAltLabel">
+                                                                                                <label class="noselect sub-section__label" for="enableAltLabel">enable alt label</label>
+                                                                                                <br>
+
+                                                                                                  <input class="sub-section__checkbox" [ngModel]="enableFreezeAvatarEnabled()" (ngModelChange)="enableFreezeAvatarEnabled.set($event)"
+                                                                                                    (change)="onEnableFreezeAvatarChanged()" type="checkbox" name="enableFreezeAvatar"
+                                                                                                    value="enableFreezeAvatar" id="enableFreezeAvatar">
+                                                                                                    <label class="noselect sub-section__label" for="enableFreezeAvatar">freeze animated avatar</label>
+                                                                                                    <br>
+
+                                                                                                      reorder account's icons: <a href class="toogle-lock-icon-menu" (click)="toogleLockIconMenu()">@if (iconMenuLocked) {
+                                                                                                      <span>Unlock Icons</span>
+                                                                                                      }@if (!iconMenuLocked) {
+                                                                                                      <span>Lock Icons</span>
+                                                                                                    }</a>
+                                                                                                  </div>
+
+                                                                                                  <h4 class="panel__subtitle">About</h4>
+                                                                                                  <p class="version">
+                                                                                                    Sengi version: {{version()}}<br />
+                                                                                                    <a href class="version__link" (click)="openTutorial()">open tutorial</a><br />
+                                                                                                    <a href="assets/docs/privacy.html" class="version__link" target="_blank">imprint & privacy</a><br />
+                                                                                                    <a href class="version__link" (click)="checkForUpdates()">check for updates</a>
+                                                                                                    @if (isCheckingUpdates()) {
+                                                                                                      <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+                                                                                                    }
+                                                                                                  </p>
+
+
+                                                                                                  <h4 class="panel__subtitle">RESET</h4>
+                                                                                                  <div class="sub-section">
+                                                                                                    <p>
+                                                                                                      If you run into bugs or want to clear all stored Sengi data, please procede:
+                                                                                                    </p>
+                                                                                                    @if (!isCleanningAll) {
+                                                                                                      <a class="sengi-btn sengi-btn__red" href (click)="startClearAllLocalData()">
+                                                                                                        Clear all local data
+                                                                                                      </a>
+                                                                                                    }
+
+                                                                                                    @if (isCleanningAll) {
+                                                                                                      <a class="sengi-btn sengi-btn__red sengi-btn__medium" href
+                                                                                                        (click)="confirmClearAll()">
+                                                                                                        Confirm Clear All
+                                                                                                      </a>
+                                                                                                    }
+                                                                                                    @if (isCleanningAll) {
+                                                                                                      <a class="sengi-btn sengi-btn__blue sengi-btn__medium" href
+                                                                                                        (click)="cancelClearAll()">
+                                                                                                        Cancel
+                                                                                                      </a>
+                                                                                                    }
+                                                                                                    <br />
+                                                                                                  </div>
+
+                                                                                                </div>
+                                                                                              </div>

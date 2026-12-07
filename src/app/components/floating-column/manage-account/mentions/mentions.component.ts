@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -9,16 +9,23 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { NotificationService } from '../../../../services/notification.service';
 import { ToolsService } from '../../../../services/tools.service';
 import { TimelineBase } from '../../../../components/common/timeline-base';
+import { StatusComponent } from '../../../stream/status/status.component';
+import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
 
 @Component({
-    standalone: false,
     selector: 'app-mentions',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './mentions.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './mentions.component.scss'],
+    imports: [StatusComponent, WaitingAnimationComponent]
 })
 export class MentionsComponent extends TimelineBase {
+    protected readonly toolsService: ToolsService;
+    protected readonly notificationService: NotificationService;
+    protected readonly userNotificationService = inject(UserNotificationService);
+    protected readonly mastodonService: MastodonWrapperService;
+
     private lastId: string;
     private _account: AccountWrapper;
 
@@ -34,17 +41,21 @@ export class MentionsComponent extends TimelineBase {
 
     private userNotificationServiceSub: Subscription;    
 
-    constructor(
-        protected readonly toolsService: ToolsService,
-        protected readonly notificationService: NotificationService,
-        protected readonly userNotificationService: UserNotificationService,
-        protected readonly mastodonService: MastodonWrapperService) {
+    constructor() {
+        const toolsService = inject(ToolsService);
+        const notificationService = inject(NotificationService);
+        const mastodonService = inject(MastodonWrapperService);
+
 
         super(toolsService, notificationService, mastodonService);
+    
+        this.toolsService = toolsService;
+        this.notificationService = notificationService;
+        this.mastodonService = mastodonService;
     }
 
     ngOnInit() {
-        this.isLoading = false;
+        this.isLoading.set(false);
     }
 
     ngOnDestroy(): void {
@@ -58,12 +69,12 @@ export class MentionsComponent extends TimelineBase {
             this.userNotificationServiceSub.unsubscribe();
         }
 
-        this.statuses.length = 0;
+        this.statuses.set([]);
         this.userNotificationService.markMentionsAsRead(this.account);
 
         this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
             this.processNewMentions(userNotifications);
-            if (this.statuses.length < 20) this.scrolledToBottom();
+            if (this.statuses().length < 20) this.scrolledToBottom();
         });
     }
 
@@ -72,10 +83,10 @@ export class MentionsComponent extends TimelineBase {
         if (userNotification && userNotification.mentions) {
             let orderedMentions = [...userNotification.mentions.map(x => x.status)].reverse();
             for (let m of orderedMentions) {
-                if (m && !this.statuses.find(x => x.status.id === m.id)) {
+                if (m && !this.statuses().find(x => x.status.id === m.id)) {
                     let cwPolicy = this.toolsService.checkContentWarning(m);
                     const statusWrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.unshift(statusWrapper);
+                    this.statuses.update(arr => [statusWrapper, ...arr]);
                 }
             }
         }

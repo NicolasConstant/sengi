@@ -8,8 +8,8 @@ describe.skip('WaitingAnimationComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ WaitingAnimationComponent ]
-    })
+    imports: [WaitingAnimationComponent]
+})
     .compileComponents();
   });
 

@@ -8,8 +8,8 @@ describe.skip('PollComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ PollComponent ]
-    })
+    imports: [PollComponent]
+})
     .compileComponents();
   });
 

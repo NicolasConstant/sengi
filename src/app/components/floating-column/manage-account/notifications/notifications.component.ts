@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -11,18 +11,25 @@ import { AccountInfo } from '../../../../states/accounts.state';
 import { ToolsService } from '../../../../services/tools.service';
 import { BrowseBase } from '../../../../components/common/browse-base';
 import { scrollToTopAnimated } from '../../../../tools/scroll.tools';
+import { NotificationComponent } from './notification/notification.component';
+import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-notifications',
     templateUrl: './notifications.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./notifications.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./notifications.component.scss'],
+    imports: [NotificationComponent, WaitingAnimationComponent]
 })
 export class NotificationsComponent extends BrowseBase {
-    notifications: NotificationWrapper[] = [];
+    private readonly toolsService = inject(ToolsService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly userNotificationService = inject(UserNotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+
+    readonly notifications = signal<NotificationWrapper[]>([]);
     private isProcessingInfiniteScroll: boolean;
-    isLoading = false;
+    readonly isLoading = signal<boolean>(false);
 
     @Input('account')
     set account(acc: AccountWrapper) {
@@ -33,20 +40,12 @@ export class NotificationsComponent extends BrowseBase {
         return this._account;
     }
 
-    @ViewChild('statusstream') public statustream: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
 
     private maxReached = false;
     private _account: AccountWrapper;
     private userNotificationServiceSub: Subscription;
     private lastId: string;
-
-    constructor(
-        private readonly toolsService: ToolsService,
-        private readonly notificationService: NotificationService,
-        private readonly userNotificationService: UserNotificationService,
-        private readonly mastodonService: MastodonWrapperService) { 
-            super();
-        }
 
     ngOnInit() {
     }
@@ -62,12 +61,12 @@ export class NotificationsComponent extends BrowseBase {
             this.userNotificationServiceSub.unsubscribe();
         }
 
-        this.notifications.length = 0;
+        this.notifications.set([]);
         this.userNotificationService.markNotificationAsRead(this.account.info);
 
         this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
             this.processNewNotifications(userNotifications);
-            if (this.notifications.length < 20) this.scrolledToBottom();
+            if (this.notifications().length < 20) this.scrolledToBottom();
         });
     }
 
@@ -78,8 +77,12 @@ export class NotificationsComponent extends BrowseBase {
             for (let n of orderedNotifications) {
                 let cwPolicy = this.toolsService.checkContentWarning(n.status);
                 const notificationWrapper = new NotificationWrapper(n, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
-                if (!this.notifications.find(x => x.wrapperId === notificationWrapper.wrapperId)) {
-                    this.notifications.unshift(notificationWrapper);
+                if (!this.notifications().find(x => x.wrapperId === notificationWrapper.wrapperId)) {
+                    this.notifications.update(arr => {
+                        const copy = [...arr];
+                        copy.unshift(notificationWrapper);
+                        return copy;
+                    });
                 }
             }
         }
@@ -89,7 +92,7 @@ export class NotificationsComponent extends BrowseBase {
 
 
     onScroll() {
-        var element = this.statustream.nativeElement as HTMLElement;
+        var element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (atBottom && !this.isProcessingInfiniteScroll) {
@@ -99,9 +102,9 @@ export class NotificationsComponent extends BrowseBase {
 
     private scrolledErrorOccured = false;
     private scrolledToBottom() {
-        if (this.isLoading || this.maxReached || this.notifications.length === 0 || this.scrolledErrorOccured) return;
+        if (this.isLoading() || this.maxReached || this.notifications().length === 0 || this.scrolledErrorOccured) return;
 
-        this.isLoading = true;
+        this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
 
         this.mastodonService.getNotifications(this.account.info, ['mention'], this.lastId)
@@ -114,8 +117,12 @@ export class NotificationsComponent extends BrowseBase {
                 for (const s of notifications) {
                     let cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
-                    if (!this.notifications.find(x => x.wrapperId === wrapper.wrapperId)) {
-                        this.notifications.push(wrapper);
+                    if (!this.notifications().find(x => x.wrapperId === wrapper.wrapperId)) {
+                        this.notifications.update(arr => {
+                            const copy = [...arr];
+                            copy.push(wrapper);
+                            return copy;
+                        });
                     }
                 }
 
@@ -130,13 +137,13 @@ export class NotificationsComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
                 this.isProcessingInfiniteScroll = false;
             });
     }
 
     applyGoToTop(): boolean {
-        const stream = this.statustream.nativeElement as HTMLElement;
+        const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
             scrollToTopAnimated(stream);
         }, 0);

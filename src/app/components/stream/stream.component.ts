@@ -1,5 +1,6 @@
-import { Component, OnInit, Input, ViewChild, ChangeDetectionStrategy } from "@angular/core";
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, viewChild, signal } from "@angular/core";
 import { Subject } from "rxjs";
+import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { faHome, faGlobe, faUser, faHashtag, faListUl, faBars, IconDefinition, faBell } from "@fortawesome/free-solid-svg-icons";
 
 import { StreamElement, StreamTypeEnum } from "../../states/streams.state";
@@ -9,16 +10,21 @@ import { StreamNotificationsComponent } from './stream-notifications/stream-noti
 import { TimeLineHeaderEnum } from '../../states/settings.state';
 import { AccountInfo } from '../../states/accounts.state';
 import { SettingsService } from '../../services/settings.service';
+import { StreamOverlayComponent } from "./stream-overlay/stream-overlay.component";
+import { StreamEditionComponent } from "./stream-edition/stream-edition.component";
 
 @Component({
-    standalone: false,
     selector: "app-stream",
     templateUrl: "./stream.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ["./stream.component.scss"]
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ["./stream.component.scss"],
+    imports: [StreamOverlayComponent, FaIconComponent, StreamEditionComponent, StreamStatusesComponent, StreamNotificationsComponent]
 })
 export class StreamComponent implements OnInit {
-    columnFaIcon: IconDefinition;
+    private readonly settingsService = inject(SettingsService);
+    private readonly toolsService = inject(ToolsService);
+
+    readonly columnFaIcon = signal<IconDefinition | undefined>(undefined);
     menuFaIcon = faBars;
 
     overlayActive: boolean;
@@ -26,48 +32,48 @@ export class StreamComponent implements OnInit {
     overlayHashtagToBrowse: string;
     overlayThreadToBrowse: OpenThreadEvent;
 
-    timelineHeader: TimeLineHeaderEnum;
-    account: AccountInfo;
-    avatar: string;
+    readonly timelineHeader = signal<TimeLineHeaderEnum | undefined>(undefined);
+    readonly account = signal<AccountInfo | undefined>(undefined);
+    readonly avatar = signal<string | undefined>(undefined);
 
-    displayingNotifications: boolean;
+    readonly displayingNotifications = signal<boolean>(false);
 
     goToTopSubject: Subject<void> = new Subject<void>();
 
     private _streamElement: StreamElement;
 
-    @ViewChild(StreamStatusesComponent) private streamStatusesComponent: StreamStatusesComponent;
-    @ViewChild(StreamNotificationsComponent) private streamNotificationsComponent: StreamNotificationsComponent;
+    private readonly streamStatusesComponent = viewChild(StreamStatusesComponent);
+    private readonly streamNotificationsComponent = viewChild(StreamNotificationsComponent);
 
     @Input('streamElement')
     set streamElement(stream: StreamElement) {
         switch (stream.type) {
             case StreamTypeEnum.personnal:
-                this.columnFaIcon = faHome;
+                this.columnFaIcon.set(faHome);
                 break;
             case StreamTypeEnum.global:
-                this.columnFaIcon = faGlobe;
+                this.columnFaIcon.set(faGlobe);
                 break;
             case StreamTypeEnum.local:
-                this.columnFaIcon = faUser;
+                this.columnFaIcon.set(faUser);
                 break;
             case StreamTypeEnum.tag:
-                this.columnFaIcon = faHashtag;
+                this.columnFaIcon.set(faHashtag);
                 break;
             case StreamTypeEnum.list:
-                this.columnFaIcon = faListUl;
+                this.columnFaIcon.set(faListUl);
                 break;
             case StreamTypeEnum.activity:
-                this.columnFaIcon = faBell;
-                this.displayingNotifications = true;
+                this.columnFaIcon.set(faBell);
+                this.displayingNotifications.set(true);
                 break;
         }
 
         this._streamElement = stream;
-        this.account = this.toolsService.getAccountById(stream.accountId);
-        this.toolsService.getAvatar(this.account)
+        this.account.set(this.toolsService.getAccountById(stream.accountId));
+        this.toolsService.getAvatar(this.account())
             .then(a => {
-                this.avatar = a;
+                this.avatar.set(a);
             })
             .catch(err => { });
     }
@@ -75,22 +81,18 @@ export class StreamComponent implements OnInit {
         return this._streamElement;
     }
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly toolsService: ToolsService) { }
-
     ngOnInit() {
         let settings = this.settingsService.getSettings();
-        this.timelineHeader = settings.timelineHeader;
+        this.timelineHeader.set(settings.timelineHeader);
     }
 
     focus(): boolean {
         if (this.overlayActive) return false;
 
-        if (!this.displayingNotifications) {
-            this.streamStatusesComponent.focus();
+        if (!this.displayingNotifications()) {
+            this.streamStatusesComponent().focus();
         } else {
-            this.streamNotificationsComponent.focus();
+            this.streamNotificationsComponent().focus();
         }
         return false;
     }

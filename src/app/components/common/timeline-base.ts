@@ -1,4 +1,4 @@
-import { Directive, OnInit, Input, OnDestroy, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Directive, OnInit, OnDestroy, Output, EventEmitter, ElementRef, input, viewChild, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -15,22 +15,22 @@ import { BrowseBase } from './browse-base';
 
 @Directive()
 export abstract class TimelineBase extends BrowseBase {
-    isLoading = true;
+    readonly isLoading = signal(true);
     protected maxReached = false;
     protected lastCallReachedMax = false;
     isThread = false;
     displayError: string;
-    hasContentWarnings = false;
+    readonly hasContentWarnings = signal<boolean>(false);
 
-    timelineLoadingMode: TimeLineModeEnum = TimeLineModeEnum.OnTop;
+    readonly timelineLoadingMode = signal<TimeLineModeEnum | undefined>(TimeLineModeEnum.OnTop);
 
     protected account: AccountInfo;
     protected websocketStreaming: StreamingWrapper;
 
-    statuses: StatusWrapper[] = [];
-    bufferStream: Status[] = [];
+    readonly statuses = signal<StatusWrapper[]>([]);
+    readonly bufferStream = signal<Status[]>([]);
     protected bufferWasCleared: boolean;
-    numNewItems: number;
+    readonly numNewItems = signal<number | undefined>(undefined);
     streamPositionnedAtTop: boolean = true;
     protected isProcessingInfiniteScroll: boolean;
 
@@ -38,11 +38,11 @@ export abstract class TimelineBase extends BrowseBase {
     protected hideReplies: boolean;
     protected hideBots: boolean;
 
-    @Input() goToTop: Observable<void>;
+    readonly goToTop = input<Observable<void>>(undefined);
 
-    @Input() userLocked = true;
+    readonly userLocked = input(true);
 
-    @ViewChild('statusstream') public statustream: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
 
     constructor(
         protected readonly toolsService: ToolsService,
@@ -58,7 +58,7 @@ export abstract class TimelineBase extends BrowseBase {
     protected abstract getNextStatuses(): Promise<Status[]>;
 
     onScroll() {
-        var element = this.statustream.nativeElement as HTMLElement;
+        var element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
         const atTop = element.scrollTop === 0;
 
@@ -72,9 +72,9 @@ export abstract class TimelineBase extends BrowseBase {
 
     private scrolledErrorOccured = false;
     protected scrolledToBottom() {
-        if (this.isLoading || this.maxReached || this.scrolledErrorOccured) return;
+        if (this.isLoading() || this.maxReached || this.scrolledErrorOccured) return;
 
-        this.isLoading = true;
+        this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
 
         this.getNextStatuses()
@@ -88,7 +88,7 @@ export abstract class TimelineBase extends BrowseBase {
                     for (const s of status) {
                         let cwPolicy = this.toolsService.checkContentWarning(s);
                         const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                        this.statuses.push(wrapper);
+                        this.statuses.update(arr => [...arr, wrapper]);
                     }
                 }
 
@@ -105,7 +105,7 @@ export abstract class TimelineBase extends BrowseBase {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
                 this.isProcessingInfiniteScroll = false;
             });
     }
@@ -113,7 +113,7 @@ export abstract class TimelineBase extends BrowseBase {
     applyGoToTop(): boolean {
         this.statusProcessOnGoToTop();
 
-        const stream = this.statustream.nativeElement as HTMLElement;
+        const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
             scrollToTopAnimated(stream);
         }, 0);

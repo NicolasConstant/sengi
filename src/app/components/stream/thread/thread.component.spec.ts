@@ -8,8 +8,8 @@ describe.skip('ThreadComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ ThreadComponent ]
-    })
+    imports: [ThreadComponent]
+})
     .compileComponents();
   });
 

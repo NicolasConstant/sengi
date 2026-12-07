@@ -8,8 +8,8 @@ describe.skip('MediaComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ MediaComponent ]
-    })
+    imports: [MediaComponent]
+})
     .compileComponents();
   });
 

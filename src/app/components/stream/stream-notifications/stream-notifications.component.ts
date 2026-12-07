@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ElementRef, OnDestroy, ChangeDetectionStrategy, inject, input, viewChild, signal } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 
 import { Notification } from '../../../services/models/mastodon.interfaces';
@@ -12,26 +12,34 @@ import { NotificationService } from '../../../services/notification.service';
 import { StreamingService, StatusUpdate, EventEnum } from '../../../services/streaming.service';
 import { BrowseBase } from '../../common/browse-base';
 import { scrollToTopAnimated } from '../../../tools/scroll.tools';
+import { NotificationComponent } from '../../floating-column/manage-account/notifications/notification/notification.component';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-stream-notifications',
     templateUrl: './stream-notifications.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./stream-notifications.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./stream-notifications.component.scss'],
+    imports: [NotificationComponent, WaitingAnimationComponent]
 })
 export class StreamNotificationsComponent extends BrowseBase {
-    displayingNotifications = true;
-    displayingMentions = false;
+    private readonly streamingService = inject(StreamingService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly userNotificationService = inject(UserNotificationService);
+    private readonly mastodonService = inject(MastodonService);
+    private readonly toolsService = inject(ToolsService);
 
-    notifications: NotificationWrapper[] = [];
-    mentions: NotificationWrapper[] = [];
+    readonly displayingNotifications = signal(true);
+    readonly displayingMentions = signal(false);
 
-    @Input() streamElement: StreamElement;
-    @Input() goToTop: Observable<void>;
+    readonly notifications = signal<NotificationWrapper[]>([]);
+    readonly mentions = signal<NotificationWrapper[]>([]);
 
-    @ViewChild('notificationstream') public notificationstream: ElementRef;
-    @ViewChild('mentionstream') public mentionstream: ElementRef;
+    readonly streamElement = input<StreamElement>();
+    readonly goToTop = input<Observable<void>>(undefined);
+
+    public readonly notificationstream = viewChild<ElementRef>('notificationstream');
+    public readonly mentionstream = viewChild<ElementRef>('mentionstream');
 
     private nbStatusPerIteration: number = 20;
     private account: AccountInfo;
@@ -40,25 +48,16 @@ export class StreamNotificationsComponent extends BrowseBase {
     private mentionsSubscription: Subscription;
     private notificationSubscription: Subscription;
 
-    isMentionsLoading: boolean;
+    isMentionsLoading = signal<boolean>(false);
     mentionsMaxReached: boolean;
     lastMentionId: string;
 
-    isNotificationsLoading: boolean = true;
+    isNotificationsLoading = signal(true);
     notificationsMaxReached: boolean;
     lastNotificationId: string;
 
-    constructor(
-        private readonly streamingService: StreamingService,
-        private readonly notificationService: NotificationService,
-        private readonly userNotificationService: UserNotificationService,
-        private readonly mastodonService: MastodonService,
-        private readonly toolsService: ToolsService) { 
-            super();
-        }
-
     ngOnInit() {
-        this.goToTopSubscription = this.goToTop.subscribe(() => {
+        this.goToTopSubscription = this.goToTop().subscribe(() => {
             this.applyGoToTop();
         });
 
@@ -80,12 +79,12 @@ export class StreamNotificationsComponent extends BrowseBase {
 
     private applyGoToTop(): boolean {
         let stream: HTMLElement;
-        if (this.displayingNotifications) {
-            this.reduceSize(this.notifications);
-            stream = this.notificationstream.nativeElement as HTMLElement;
+        if (this.displayingNotifications()) {
+            this.reduceSize([...this.notifications()]);
+            stream = this.notificationstream().nativeElement as HTMLElement;
         } else {
-            this.reduceSize(this.mentions);
-            stream = this.mentionstream.nativeElement as HTMLElement;
+            this.reduceSize([...this.mentions()]);
+            stream = this.mentionstream().nativeElement as HTMLElement;
         }
 
         setTimeout(() => {
@@ -113,14 +112,17 @@ export class StreamNotificationsComponent extends BrowseBase {
         if (!mentions) return;
 
         mentions.forEach(mention => {
-            if (!this.mentions.find(x => x.wrapperId === mention.wrapperId)) {
-                this.mentions.unshift(mention);
+            if (!this.mentions().find(x => x.wrapperId === mention.wrapperId)) {
+                this.mentions.update(arr => {
+                    arr.unshift(mention);
+                    return [...arr];
+                });
             }
         });
     }
 
     loadNotifications(): any {
-        this.account = this.toolsService.getAccountById(this.streamElement.accountId);
+        this.account = this.toolsService.getAccountById(this.streamElement().accountId);
 
         this.mentionsSubscription = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
             this.loadMentions(userNotifications);
@@ -128,19 +130,19 @@ export class StreamNotificationsComponent extends BrowseBase {
 
         this.mastodonService.getNotifications(this.account, [], null, null, 10)
             .then((notifications: Notification[]) => {
-                this.isNotificationsLoading = false;
+                this.isNotificationsLoading.set(false);
 
                 let wrappedNotification= notifications.map(x => { 
                     let cwPolicy = this.toolsService.checkContentWarning(x.status);
                     return new NotificationWrapper(x, this.account, cwPolicy.applyCw, cwPolicy.hide);
                 });
 
-                this.notifications = wrappedNotification.filter(x => x.type !== 'mention' || (x.type === 'mention' && x.status.status !== null));
+                this.notifications.set(wrappedNotification.filter(x => x.type !== 'mention' || (x.type === 'mention' && x.status.status !== null)));
 
-                this.lastNotificationId = this.notifications[this.notifications.length - 1].notification.id;
+                this.lastNotificationId = this.notifications()[this.notifications().length - 1].notification.id;
             })
             .catch(err => {
-                this.isNotificationsLoading = false;
+                this.isNotificationsLoading.set(false);
             })
             .then(() => {
                 let streamElement = new StreamElement(StreamTypeEnum.personnal, 'activity', this.account.id, null, null, null, this.account.instance);
@@ -150,7 +152,10 @@ export class StreamNotificationsComponent extends BrowseBase {
                     if (notification && notification.type === EventEnum.notification) {
                         let cwPolicy = this.toolsService.checkContentWarning(notification.status);
                         const n = new NotificationWrapper(notification.notification, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                        this.notifications.unshift(n);
+                        this.notifications.update(arr => {
+                            arr.unshift(n);
+                            return [...arr];
+                        });
                     }
                 });
             })
@@ -159,21 +164,21 @@ export class StreamNotificationsComponent extends BrowseBase {
 
     select(value: 'all' | 'mentions'): boolean {
         if (value === 'all') {
-            if (this.displayingNotifications === true) {
+            if (this.displayingNotifications() === true) {
                 this.applyGoToTop();
             } else {
-                this.displayingMentions = false;
+                this.displayingMentions.set(false);
                 setTimeout(() => {
-                    this.displayingNotifications = true;
+                    this.displayingNotifications.set(true);
                 }, 150);
             }
         } else {
-            if (this.displayingMentions === true) {
+            if (this.displayingMentions() === true) {
                 this.applyGoToTop();
             } else {
-                this.displayingNotifications = false;
+                this.displayingNotifications.set(false);
                 setTimeout(() => {
-                    this.displayingMentions = true;
+                    this.displayingMentions.set(true);
                 }, 150);
             }
         }
@@ -181,9 +186,9 @@ export class StreamNotificationsComponent extends BrowseBase {
     }
 
     onScroll() {
-        var element = this.notificationstream.nativeElement as HTMLElement;
-        if (this.displayingMentions) {
-            element = this.mentionstream.nativeElement as HTMLElement;
+        var element = this.notificationstream().nativeElement as HTMLElement;
+        if (this.displayingMentions()) {
+            element = this.mentionstream().nativeElement as HTMLElement;
         }
 
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
@@ -199,10 +204,10 @@ export class StreamNotificationsComponent extends BrowseBase {
 
     private scrolledErrorOccured = false;
     notificationsScrolledToBottom(): any {
-        if (this.isNotificationsLoading || this.notificationsMaxReached || this.notifications.length === 0 || this.scrolledErrorOccured)
+        if (this.isNotificationsLoading() || this.notificationsMaxReached || this.notifications().length === 0 || this.scrolledErrorOccured)
             return;
 
-        this.isNotificationsLoading = true;
+        this.isNotificationsLoading.set(true);
 
         this.mastodonService.getNotifications(this.account, ['update'], this.lastNotificationId)
             .then((result: Notification[]) => {
@@ -214,7 +219,7 @@ export class StreamNotificationsComponent extends BrowseBase {
                 for (const s of result) {
                     let cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.notifications.push(wrapper);
+                    this.notifications.update(arr => [...arr, wrapper]);
                 }
 
                 this.lastNotificationId = result[result.length - 1].id;
@@ -228,15 +233,15 @@ export class StreamNotificationsComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
-                this.isNotificationsLoading = false;
+                this.isNotificationsLoading.set(false);
             });
     }
 
     mentionsScrolledToBottom(): any {
-        if (this.isMentionsLoading || this.mentionsMaxReached || this.mentions.length === 0 || this.scrolledErrorOccured)
+        if (this.isMentionsLoading() || this.mentionsMaxReached || this.mentions().length === 0 || this.scrolledErrorOccured)
             return;
 
-        this.isMentionsLoading = true;
+        this.isMentionsLoading.set(true);
 
         this.mastodonService.getNotifications(this.account, ['follow', 'favourite', 'reblog', 'poll', 'follow_request', 'move', 'update'], this.lastMentionId)
             .then((result: Notification[]) => {
@@ -248,7 +253,7 @@ export class StreamNotificationsComponent extends BrowseBase {
                 for (const s of result) {
                     let cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.mentions.push(wrapper);
+                    this.mentions.update(arr => [...arr, wrapper]);
                 }
 
                 this.lastMentionId = result[result.length - 1].id;
@@ -262,17 +267,17 @@ export class StreamNotificationsComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
-                this.isMentionsLoading = false;
+                this.isMentionsLoading.set(false);
             });
     }
 
     focus(): boolean {
         setTimeout(() => {
             let element: HTMLElement;
-            if (this.displayingMentions) {
-                element = this.mentionstream.nativeElement as HTMLElement;
+            if (this.displayingMentions()) {
+                element = this.mentionstream().nativeElement as HTMLElement;
             } else {
-                element = this.notificationstream.nativeElement as HTMLElement;
+                element = this.notificationstream().nativeElement as HTMLElement;
             }
             element.focus({preventScroll:true});
         }, 0);

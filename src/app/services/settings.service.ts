@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngxs/store';
 
 import { AccountInfo } from '../states/accounts.state';
@@ -11,8 +11,8 @@ import { AccountSettings, SaveAccountSettings, GlobalSettings, SaveSettings, Con
     providedIn: 'root'
 })
 export class SettingsService {
-    constructor(
-        private readonly store: Store) { }
+    private readonly store = inject(Store);
+
 
     getSettings(): GlobalSettings {
         let settings = <GlobalSettings>this.store.snapshot().globalsettings.settings;

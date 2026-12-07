@@ -8,8 +8,8 @@ describe.skip('AddNewAccountComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ AddNewAccountComponent ]
-    })
+    imports: [AddNewAccountComponent]
+})
     .compileComponents();
   });
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { Theme, ThemeTypeEnum } from "./theme-common";
@@ -11,12 +11,16 @@ import { lightTheme } from './implementations/light';
     providedIn: 'root'
 })
 export class ThemeService {
+    private readonly settingsService = inject(SettingsService);
+
     private active: Theme = defaultTheme;
     private availableThemes: Theme[] = [defaultTheme, lightTheme];
 
     activeTheme = new BehaviorSubject<ThemeTypeEnum>(ThemeTypeEnum.default);
 
-    constructor(private readonly settingsService: SettingsService) {
+    constructor() {
+        const settingsService = this.settingsService;
+
         let settings = settingsService.getSettings();
 
         if(!settings.selectedTheme){

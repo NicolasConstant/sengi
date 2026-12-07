@@ -1,7 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription, Observable, Subject } from 'rxjs';
-import { debounceTime, map } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
+import { Subscription, Observable, Subject, debounceTime, map } from 'rxjs';
 import { Select, Store } from '@ngxs/store';
 
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
@@ -21,24 +20,45 @@ import { NotificationService } from './services/notification.service';
 import { AppInfo, RegisteredAppsStateModel } from './states/registered-apps.state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ThemeService } from './themes/theme.service';
+import { NgClass } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { TutorialEnhancedComponent } from './components/tutorial-enhanced/tutorial-enhanced.component';
+import { MediaViewerComponent } from './components/media-viewer/media-viewer.component';
+import { LeftSideBarComponent } from './components/left-side-bar/left-side-bar.component';
+import { TutorialComponent } from './components/tutorial/tutorial.component';
+import { FloatingColumnComponent } from './components/floating-column/floating-column.component';
+import { NotificationHubComponent } from './components/notification-hub/notification-hub.component';
+import { StreamsSelectionFooterComponent } from './components/streams-selection-footer/streams-selection-footer.component';
 
 @Component({
-    standalone: false,
     selector: 'app-root',
     templateUrl: './app.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./app.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./app.component.scss'],
+    imports: [NgClass, FaIconComponent, TutorialEnhancedComponent, MediaViewerComponent, LeftSideBarComponent, TutorialComponent, FloatingColumnComponent, NotificationHubComponent, RouterOutlet, StreamsSelectionFooterComponent]
 })
 export class AppComponent implements OnInit, OnDestroy {
+    private readonly router = inject(Router);
+    private readonly notificationService = inject(NotificationService);
+    private readonly store = inject(Store);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly authService = inject(AuthService);
+    private readonly activatedRoute = inject(ActivatedRoute);
+    private readonly serviceWorkerService = inject(ServiceWorkerService); // Ensure update checks
+    private readonly toolsService = inject(ToolsService);
+    private readonly mediaService = inject(MediaService);
+    private readonly navigationService = inject(NavigationService);
+    private readonly themeService = inject(ThemeService);
+
     faTimes = faTimes;
     title = 'Sengi';
-    floatingColumnActive: boolean;
-    tutorialActive: boolean;
-    openedMediaEvent: OpenMediaEvent
+    readonly floatingColumnActive = signal<boolean | undefined>(undefined);
+    readonly tutorialActive = signal<boolean | undefined>(undefined);
+    readonly openedMediaEvent = signal<OpenMediaEvent | undefined>(undefined);
 
-    restartNotificationLabel: string;
-    restartNotificationAvailable: boolean;
-    showRestartNotification: boolean;
+    readonly restartNotificationLabel = signal<string | undefined>(undefined);
+    readonly restartNotificationAvailable = signal<boolean | undefined>(undefined);
+    readonly showRestartNotification = signal<boolean | undefined>(undefined);
 
     private authStorageKey: string = 'tempAuth';
 
@@ -50,20 +70,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private restartNotificationSub: Subscription;
 
     @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
-
-    constructor(
-        private readonly router: Router,
-        private readonly notificationService: NotificationService,
-        private readonly store: Store,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly authService: AuthService,
-        private readonly activatedRoute: ActivatedRoute,
-        private readonly serviceWorkerService: ServiceWorkerService, // Ensure update checks
-        private readonly toolsService: ToolsService,
-        private readonly mediaService: MediaService,
-        private readonly navigationService: NavigationService,
-        private readonly themeService: ThemeService) {
-    }
 
     ngOnInit(): void {
         this.paramsSub = this.activatedRoute.queryParams.subscribe(params => {
@@ -122,25 +128,25 @@ export class AppComponent implements OnInit, OnDestroy {
 
         this.streamSub = this.streamElements$.subscribe((streams: StreamElement[]) => {
             if (streams && streams.length === 0) {
-                this.tutorialActive = true;
+                this.tutorialActive.set(true);
             } else {
-                this.tutorialActive = false;
+                this.tutorialActive.set(false);
             }
         });
 
         this.columnEditorSub = this.navigationService.activatedPanelSubject.subscribe((event: OpenLeftPanelEvent) => {
             if (event.type === LeftPanelType.Closed) {
-                this.floatingColumnActive = false;
+                this.floatingColumnActive.set(false);
 
                 this.checkEnhancedTutorial();
             } else {
-                this.floatingColumnActive = true;
+                this.floatingColumnActive.set(true);
             }
         });
 
         this.openMediaSub = this.navigationService.activatedMediaSubject.subscribe((openedMediaEvent: OpenMediaEvent) => {
             if (openedMediaEvent) {
-                this.openedMediaEvent = openedMediaEvent;
+                this.openedMediaEvent.set(openedMediaEvent);
                 // this.mediaViewerActive = true;
 
             }
@@ -151,7 +157,7 @@ export class AppComponent implements OnInit, OnDestroy {
                 debounceTime(1500)
             )
             .subscribe(() => {
-                this.drag = false;
+                this.drag.set(false);
             });
 
         this.restartNotificationSub = this.notificationService.restartNotificationStream.subscribe((label: string) => {
@@ -161,15 +167,15 @@ export class AppComponent implements OnInit, OnDestroy {
         });
     }
 
-    enhancedTutorialActive: boolean;
-    enhancedTutorialVisible: boolean;
+    readonly enhancedTutorialActive = signal<boolean>(false);
+    readonly enhancedTutorialVisible = signal<boolean>(false);
     private checkEnhancedTutorial() {
         let enhancedTutorialDesactivated = JSON.parse(localStorage.getItem('tutorial'));
-        if (!this.floatingColumnActive && !this.tutorialActive && !enhancedTutorialDesactivated) {
+        if (!this.floatingColumnActive() && !this.tutorialActive() && !enhancedTutorialDesactivated) {
             setTimeout(() => {
-                this.enhancedTutorialActive = true;
+                this.enhancedTutorialActive.set(true);
                 setTimeout(() => {
-                    this.enhancedTutorialVisible = true;
+                    this.enhancedTutorialVisible.set(true);
                 }, 100);
             }, 500);
         }
@@ -178,9 +184,9 @@ export class AppComponent implements OnInit, OnDestroy {
     closeTutorial(){
         localStorage.setItem('tutorial', JSON.stringify(true));
 
-        this.enhancedTutorialVisible = false;
+        this.enhancedTutorialVisible.set(false);
         setTimeout(() => {
-            this.enhancedTutorialActive = false;
+            this.enhancedTutorialActive.set(false);
         }, 400);        
     }
 
@@ -194,21 +200,21 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     closeMedia() {
-        this.openedMediaEvent = null;
+        this.openedMediaEvent.set(null);
     }
 
     private dragoverSubject = new Subject<boolean>();
-    drag: boolean;
+    readonly drag = signal<boolean>(false);
     dragenter(event): boolean {
         event.stopPropagation();
         event.preventDefault();
-        this.drag = true;
+        this.drag.set(true);
         return false;
     }
     dragleave(event): boolean {
         event.stopPropagation();
         event.preventDefault();
-        this.drag = false;
+        this.drag.set(false);
         return false;
     }
     dragover(event): boolean {
@@ -220,7 +226,7 @@ export class AppComponent implements OnInit, OnDestroy {
     drop(event): boolean {
         event.stopPropagation();
         event.preventDefault();
-        this.drag = false;
+        this.drag.set(false);
 
         let files = <File[]>event.dataTransfer.files;
         const selectedAccount = this.toolsService.getSelectedAccounts()[0];
@@ -235,19 +241,19 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     displayRestartNotification(label: string): boolean {
-        this.restartNotificationLabel = label;
-        this.showRestartNotification = true;
+        this.restartNotificationLabel.set(label);
+        this.showRestartNotification.set(true);
         setTimeout(() => {
-            this.restartNotificationAvailable = true;
+            this.restartNotificationAvailable.set(true);
         }, 200);
 
         return false;
     }
 
     closeRestartNotification(): boolean {
-        this.restartNotificationAvailable = false;
+        this.restartNotificationAvailable.set(false);
         setTimeout(() => {
-            this.showRestartNotification = false;
+            this.showRestartNotification.set(false);
         }, 250);
 
         return false;

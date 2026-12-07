@@ -1,27 +1,30 @@
-import { Component, ContentChildren, EventEmitter, Input, OnDestroy, Output, QueryList, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject, input, output, contentChildren } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { ContextMenuItemDirective } from './context-menu-item.directive';
 import { ContextMenuService, ContextMenuShowEvent } from './context-menu.service';
 
 @Component({
-    standalone: false,
     selector: 'context-menu',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: ' '
 })
 export class ContextMenuComponent implements OnDestroy {
-    @Input() public menuClass = '';
-    @Input() public disabled = false;
+    private contextMenuService = inject(ContextMenuService);
 
-    @Output() public close = new EventEmitter<any>();
-    @Output() public open = new EventEmitter<any>();
+    public readonly menuClass = input('');
+    public readonly disabled = input(false);
 
-    @ContentChildren(ContextMenuItemDirective) public menuItems: QueryList<ContextMenuItemDirective>;
+    public readonly close = output<any>();
+    public readonly open = output<any>();
+
+    public readonly menuItems = contentChildren(ContextMenuItemDirective);
 
     private subscription = new Subscription();
 
-    constructor(private contextMenuService: ContextMenuService) {
+    constructor() {
+        const contextMenuService = this.contextMenuService;
+
         this.subscription.add(contextMenuService.show.subscribe(menuEvent => {
             this.onMenuEvent(menuEvent);
         }));
@@ -32,7 +35,7 @@ export class ContextMenuComponent implements OnDestroy {
     }
 
     public onMenuEvent(menuEvent: ContextMenuShowEvent): void {
-        if (this.disabled) {
+        if (this.disabled()) {
             return;
         }
 
@@ -41,16 +44,16 @@ export class ContextMenuComponent implements OnDestroy {
             return;
         }
 
-        const visibleMenuItems = this.menuItems.filter(menuItem => this.isMenuItemVisible(menuItem));
+        const visibleMenuItems = this.menuItems().filter(menuItem => this.isMenuItemVisible(menuItem));
         this.contextMenuService.openContextMenu({
             contextMenu: this,
             event: event,
             item: item,
             menuItems: visibleMenuItems,
-            menuClass: this.menuClass
+            menuClass: this.menuClass()
         });
 
-        this.open.next(menuEvent);
+        this.open.emit(menuEvent);
     }
 
     public closeAll(): void {
@@ -58,6 +61,6 @@ export class ContextMenuComponent implements OnDestroy {
     }
 
     private isMenuItemVisible(menuItem: ContextMenuItemDirective): boolean {
-        return menuItem.evaluate(menuItem.visible);
+        return menuItem.evaluate(menuItem.visible());
     }
 }

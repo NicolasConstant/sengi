@@ -1,51 +1,62 @@
 <div class="panel">
 
-    <div class="search-result-form">
-        <h3 class="panel__title">search</h3>
+  <div class="search-result-form">
+    <h3 class="panel__title">search</h3>
 
-        <form class="form-section" (ngSubmit)="onSubmit()">
-            <input #search type="text" class="form-control form-control-sm form-with-button" [(ngModel)]="searchHandle"
-                name="searchHandle" placeholder="Search" autocomplete="off" (keydown.escape)="search.blur()"/>
-            <button class="form-button" type="submit" title="search">GO</button>
-        </form>
+    <form class="form-section" (ngSubmit)="onSubmit()">
+      <input #search type="text" class="form-control form-control-sm form-with-button" [(ngModel)]="searchHandle"
+        name="searchHandle" placeholder="Search" autocomplete="off" (keydown.escape)="search.blur()"/>
+        <button class="form-button" type="submit" title="search">GO</button>
+      </form>
     </div>
 
     <div class="search-result-display flexcroll">
-        <app-waiting-animation *ngIf="isLoading" class="waiting-icon"></app-waiting-animation>
+      @if (isLoading()) {
+        <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+      }
 
-        <div *ngIf="accounts.length > 0" class="search-results">
-            <h3 class="search-results__title">Accounts</h3>
+      @if (accounts().length > 0) {
+        <div class="search-results">
+          <h3 class="search-results__title">Accounts</h3>
+          @for (account of accounts(); track account) {
+            <app-account class="account"
+              [account]="account"
+            (accountSelected)="processAndBrowseAccount($event)"></app-account>
+          }
+          <!-- <a href *ngFor="let account of accounts" class="account" title="open account"
+          (click)="processAndBrowseAccount(account)">
+          <img src="{{account.avatar}}" class="account__avatar" />
+          <div class="account__name">{{ account.username }}</div>
+          <div class="account__fullhandle">@{{ account.acct }}</div>
+        </a> -->
+      </div>
+    }
 
-            <app-account class="account" *ngFor="let account of accounts"
-                [account]="account"
-                (accountSelected)="processAndBrowseAccount($event)"></app-account>
+    @if (hashtags().length > 0) {
+      <div class="search-results">
+        <h3 class="search-results__title">Hashtags</h3>
+        @for (hashtag of hashtags(); track hashtag) {
+          <a (click)="browseHashtag(hashtag)" href class="search-results__hashtag"
+            title="browse hashtag">
+            #{{ hashtag }}
+          </a>
+        }
+      </div>
+    }
 
-            <!-- <a href *ngFor="let account of accounts" class="account" title="open account"
-                (click)="processAndBrowseAccount(account)">
-                <img src="{{account.avatar}}" class="account__avatar" />
-                <div class="account__name">{{ account.username }}</div>
-                <div class="account__fullhandle">@{{ account.acct }}</div>
-            </a> -->
-        </div>
-
-        <div *ngIf="hashtags.length > 0" class="search-results">
-            <h3 class="search-results__title">Hashtags</h3>
-            <a (click)="browseHashtag(hashtag)" href *ngFor="let hashtag of hashtags" class="search-results__hashtag"
-                title="browse hashtag">
-                #{{ hashtag }}
-            </a>
-        </div>
-
-        <div *ngIf="statuses.length > 0" class="search-results">
-            <h3 class="search-results__title">Statuses</h3>
-
-            <div class="search-results__status" *ngFor="let statusWrapper of statuses">
-                <app-status [statusWrapper]="statusWrapper" 
-                    (browseAccountEvent)="browseAccount($event)"
-                    (browseHashtagEvent)="browseHashtag($event)" 
-                    (browseThreadEvent)="browseThread($event)">
-                </app-status>
-            </div>
-        </div>
-    </div>
+    @if (statuses().length > 0) {
+      <div class="search-results">
+        <h3 class="search-results__title">Statuses</h3>
+        @for (statusWrapper of statuses(); track statusWrapper) {
+          <div class="search-results__status">
+            <app-status [statusWrapper]="statusWrapper"
+              (browseAccountEvent)="browseAccount($event)"
+              (browseHashtagEvent)="browseHashtag($event)"
+              (browseThreadEvent)="browseThread($event)">
+            </app-status>
+          </div>
+        }
+      </div>
+    }
+  </div>
 </div>

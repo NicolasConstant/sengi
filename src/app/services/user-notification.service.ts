@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Subject, Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 import { Howl } from 'howler';
@@ -16,6 +16,12 @@ import { SettingsService } from './settings.service';
     providedIn: 'root'
 })
 export class UserNotificationService {
+    private readonly settingsService = inject(SettingsService);
+    private readonly streamingService = inject(StreamingService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly store = inject(Store);
+
     userNotifications = new BehaviorSubject<UserNotification[]>([]);
 
     // private mentionsSinceIds: { [id: string]: string } = {};
@@ -28,12 +34,7 @@ export class UserNotificationService {
     private accountSub: Subscription;
     private loadedAccounts: AccountInfo[] = [];
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly streamingService: StreamingService,
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly store: Store) {
+    constructor() {
 
         this.fetchNotifications();
     }

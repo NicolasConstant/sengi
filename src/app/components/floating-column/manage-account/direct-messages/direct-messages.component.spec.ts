@@ -8,8 +8,8 @@ describe.skip('DirectMessagesComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ DirectMessagesComponent ]
-    })
+    imports: [DirectMessagesComponent]
+})
     .compileComponents();
   });
 

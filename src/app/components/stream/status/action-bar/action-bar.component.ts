@@ -1,7 +1,8 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faWindowClose, faReply, faRetweet, faStar, faEllipsisH, faLock, faEnvelope, faBookmark } from "@fortawesome/free-solid-svg-icons";
 import { faWindowClose as faWindowCloseRegular } from "@fortawesome/free-regular-svg-icons";
 
@@ -12,15 +13,22 @@ import { ToolsService, OpenThreadEvent, InstanceInfo } from '../../../../service
 import { NotificationService } from '../../../../services/notification.service';
 import { StatusWrapper } from '../../../../models/common.model';
 import { StatusesStateService, StatusState } from '../../../../services/statuses-state.service';
+import { StatusUserContextMenuComponent } from './status-user-context-menu/status-user-context-menu.component';
 
 @Component({
-    standalone: false,
     selector: 'app-action-bar',
     templateUrl: './action-bar.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./action-bar.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./action-bar.component.scss'],
+    imports: [FaIconComponent, StatusUserContextMenuComponent]
 })
 export class ActionBarComponent implements OnInit, OnDestroy {
+    private readonly store = inject(Store);
+    private readonly toolsService = inject(ToolsService);
+    private readonly statusStateService = inject(StatusesStateService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly notificationService = inject(NotificationService);
+
     faWindowClose = faWindowClose;
     faReply = faReply;
     faRetweet = faRetweet;
@@ -31,26 +39,26 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     faEnvelope = faEnvelope;
     faBookmark = faBookmark;
 
-    @Input() statusWrapper: StatusWrapper;
-    @Output() replyEvent = new EventEmitter();
-    @Output() cwIsActiveEvent = new EventEmitter<boolean>();
+    readonly statusWrapper = input<StatusWrapper>();
+    readonly replyEvent = output();
+    readonly cwIsActiveEvent = output<boolean>();
 
-    @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
+    readonly browseThreadEvent = output<OpenThreadEvent>();
 
-    isBookmarked: boolean;
-    isFavorited: boolean;
-    isBoosted: boolean;
-    isDM: boolean;
+    readonly isBookmarked = signal<boolean>(false);
+    readonly isFavorited = signal<boolean>(false);
+    readonly isBoosted = signal<boolean>(false);
+    readonly isDM = signal<boolean>(false);
 
-    isBoostLocked: boolean;
-    isLocked: boolean;
-    isBookmarksAvailable: boolean;
+    readonly isBoostLocked = signal<boolean>(false);
+    readonly isLocked = signal<boolean>(false);
+    readonly isBookmarksAvailable = signal<boolean>(false);
 
-    bookmarkingIsLoading: boolean;
-    favoriteIsLoading: boolean;
-    boostIsLoading: boolean;
+    readonly bookmarkingIsLoading = signal<boolean>(false);
+    readonly favoriteIsLoading = signal<boolean>(false);
+    readonly boostIsLoading = signal<boolean>(false);
 
-    isContentWarningActive: boolean = false;
+    readonly isContentWarningActive = signal<boolean>(false);
 
     displayedStatus: Status;
 
@@ -65,19 +73,14 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     private accountSub: Subscription;
     private statusStateSub: Subscription;
 
-    constructor(
-        private readonly store: Store,
-        private readonly toolsService: ToolsService,
-        private readonly statusStateService: StatusesStateService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly notificationService: NotificationService) {
+    constructor() {
 
         this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
-        this.displayedStatus = this.statusWrapper.status;
-        const account = this.statusWrapper.provider;
+        this.displayedStatus = this.statusWrapper().status;
+        const account = this.statusWrapper().provider;
         let accountId = 'remote';
         if (account) {
             accountId = account.id;
@@ -94,7 +97,7 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         this.analyseMemoryStatus();
 
         if (this.displayedStatus.visibility === 'direct') {
-            this.isDM = true;
+            this.isDM.set(true);
         }
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
@@ -138,29 +141,30 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     }
 
     private checkStatus(accounts: AccountInfo[]): void {
-        const status = this.statusWrapper.status;
-        const provider = this.statusWrapper.provider;
+        const status = this.statusWrapper().status;
+        const provider = this.statusWrapper().provider;
         this.selectedAccounts = accounts.filter(x => x.isSelected);
 
-        if (!this.statusWrapper.isRemote) {
+        const statusWrapper = this.statusWrapper();
+        if (!statusWrapper.isRemote) {
             this.isProviderSelected = this.selectedAccounts.filter(x => x.id === provider.id).length > 0;
         } else {
             this.isProviderSelected = false;
         }
 
         if (status.visibility === 'direct' || status.visibility === 'private') {
-            this.isBoostLocked = true;
+            this.isBoostLocked.set(true);
         } else {
-            this.isBoostLocked = false;
+            this.isBoostLocked.set(false);
         }
 
         if ((status.visibility === 'direct' || status.visibility === 'private') && !this.isProviderSelected) {
-            this.isLocked = true;
+            this.isLocked.set(true);
         } else {
-            this.isLocked = false;
+            this.isLocked.set(false);
         }
 
-        this.isContentWarningActive = this.statusWrapper.applyCw;
+        this.isContentWarningActive.set(statusWrapper.applyCw);
 
         this.checkIfBookmarksAreAvailable(this.selectedAccounts[0]);
         this.checkIfFavorited();
@@ -170,14 +174,14 @@ export class ActionBarComponent implements OnInit, OnDestroy {
 
 
     showContent(): boolean {
-        this.isContentWarningActive = false;
-        this.cwIsActiveEvent.next(false);
+        this.isContentWarningActive.set(false);
+        this.cwIsActiveEvent.emit(false);
         return false;
     }
 
     hideContent(): boolean {
-        this.isContentWarningActive = true;
-        this.cwIsActiveEvent.next(true);
+        this.isContentWarningActive.set(true);
+        this.cwIsActiveEvent.emit(true);
         return false;
     }
 
@@ -195,13 +199,13 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         const account = this.toolsService.getSelectedAccounts()[0];
         this.boostPromise = this.boostPromise
             .then(() => {
-                this.boostIsLoading = true;
-                return this.toolsService.getStatusUsableByAccount(account, this.statusWrapper);
+                this.boostIsLoading.set(true);
+                return this.toolsService.getStatusUsableByAccount(account, this.statusWrapper());
             })
             .then((status: Status) => {
-                if (this.isBoosted && status.reblogged) {
+                if (this.isBoosted() && status.reblogged) {
                     return this.mastodonService.unreblog(account, status);
-                } else if (!this.isBoosted && !status.reblogged) {
+                } else if (!this.isBoosted() && !status.reblogged) {
                     return this.mastodonService.reblog(account, status);
                 } else {
                     return Promise.resolve(status);
@@ -225,7 +229,7 @@ export class ActionBarComponent implements OnInit, OnDestroy {
             })
             .then(() => {
                 this.statusStateService.statusReblogStatusChanged(this.displayedStatus.url, account.id, this.bootedStatePerAccountId[account.id]);
-                this.boostIsLoading = false;
+                this.boostIsLoading.set(false);
                 this.boostPromise = null;
             });
 
@@ -241,13 +245,13 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         const account = this.toolsService.getSelectedAccounts()[0];
         this.favoritePromise = this.favoritePromise
             .then(() => {
-                this.favoriteIsLoading = true;
-                return this.toolsService.getStatusUsableByAccount(account, this.statusWrapper);
+                this.favoriteIsLoading.set(true);
+                return this.toolsService.getStatusUsableByAccount(account, this.statusWrapper());
             })
             .then((status: Status) => {
-                if (this.isFavorited && status.favourited) {
+                if (this.isFavorited() && status.favourited) {
                     return this.mastodonService.unfavorite(account, status);
-                } else if (!this.isFavorited && !status.favourited) {
+                } else if (!this.isFavorited() && !status.favourited) {
                     return this.mastodonService.favorite(account, status);
                 } else {
                     return Promise.resolve(status);
@@ -266,7 +270,7 @@ export class ActionBarComponent implements OnInit, OnDestroy {
             })
             .then(() => {
                 this.statusStateService.statusFavoriteStatusChanged(this.displayedStatus.url, account.id, this.favoriteStatePerAccountId[account.id]);
-                this.favoriteIsLoading = false;
+                this.favoriteIsLoading.set(false);
                 this.favoritePromise = null;
             });
 
@@ -282,13 +286,13 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         const account = this.toolsService.getSelectedAccounts()[0];
         this.bookmarkPromise = this.bookmarkPromise
             .then(() => {
-                this.bookmarkingIsLoading = true;
-                return this.toolsService.getStatusUsableByAccount(account, this.statusWrapper);
+                this.bookmarkingIsLoading.set(true);
+                return this.toolsService.getStatusUsableByAccount(account, this.statusWrapper());
             })
             .then((status: Status) => {
-                if (this.isBookmarked && status.bookmarked) {
+                if (this.isBookmarked() && status.bookmarked) {
                     return this.mastodonService.unbookmark(account, status);
-                } else if (!this.isBookmarked && !status.bookmarked) {
+                } else if (!this.isBookmarked() && !status.bookmarked) {
                     return this.mastodonService.bookmark(account, status);
                 } else {
                     return Promise.resolve(status);
@@ -307,7 +311,7 @@ export class ActionBarComponent implements OnInit, OnDestroy {
             })
             .then(() => {
                 this.statusStateService.statusBookmarkStatusChanged(this.displayedStatus.url, account.id, this.bookmarkStatePerAccountId[account.id]);
-                this.bookmarkingIsLoading = false;
+                this.bookmarkingIsLoading.set(false);
                 this.bookmarkPromise = null;
             });
 
@@ -317,9 +321,9 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     private checkIfBoosted() {
         const selectedAccount = <AccountInfo>this.selectedAccounts[0];
         if (selectedAccount) {
-            this.isBoosted = this.bootedStatePerAccountId[selectedAccount.id];
+            this.isBoosted.set(this.bootedStatePerAccountId[selectedAccount.id]);
         } else {
-            this.isBoosted = false;
+            this.isBoosted.set(false);
         }
     }
 
@@ -327,9 +331,9 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         const selectedAccount = <AccountInfo>this.selectedAccounts[0];
 
         if (selectedAccount) {
-            this.isFavorited = this.favoriteStatePerAccountId[selectedAccount.id];
+            this.isFavorited.set(this.favoriteStatePerAccountId[selectedAccount.id]);
         } else {
-            this.isFavorited = false;
+            this.isFavorited.set(false);
         }
     }
 
@@ -337,23 +341,23 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         const selectedAccount = <AccountInfo>this.selectedAccounts[0];
 
         if (selectedAccount) {
-            this.isBookmarked = this.bookmarkStatePerAccountId[selectedAccount.id];
+            this.isBookmarked.set(this.bookmarkStatePerAccountId[selectedAccount.id]);
         } else {
-            this.isBookmarked = false;
+            this.isBookmarked.set(false);
         }
     }
 
     private checkIfBookmarksAreAvailable(account: AccountInfo) {
         this.toolsService.isBookmarksAreAvailable(account)
             .then((isAvailable: boolean) => {
-                this.isBookmarksAvailable = isAvailable;
+                this.isBookmarksAvailable.set(isAvailable);
             })
             .catch(err => {
-                this.isBookmarksAvailable = false;
+                this.isBookmarksAvailable.set(false);
             });
     }
 
     browseThread(event: OpenThreadEvent) {
-        this.browseThreadEvent.next(event);
+        this.browseThreadEvent.emit(event);
     }
 }

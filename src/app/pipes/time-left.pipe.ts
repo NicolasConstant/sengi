@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform, NgZone } from '@angular/core';
+import { Pipe, PipeTransform, NgZone, inject } from '@angular/core';
 import { Observable, Observer } from 'rxjs';
 
 interface processOutput {
@@ -6,13 +6,10 @@ interface processOutput {
     timeToUpdate: number; // Time until update in milliseconds
 }
 
-@Pipe({
-    standalone: false,
-    name: 'timeLeft'
-})
+@Pipe({ name: 'timeLeft' })
 export class TimeLeftPipe implements PipeTransform {
+    private ngZone = inject(NgZone);
 
-    constructor(private ngZone: NgZone) { }
 
     private process = (timestamp: number): processOutput => {
         let text: string;

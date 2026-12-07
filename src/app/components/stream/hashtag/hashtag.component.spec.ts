@@ -8,8 +8,8 @@ describe.skip('HashtagComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ HashtagComponent ]
-    })
+    imports: [HashtagComponent]
+})
     .compileComponents();
   });
 

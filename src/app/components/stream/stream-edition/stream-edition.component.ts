@@ -1,33 +1,38 @@
-import { Component, OnInit, Input, HostListener, ElementRef, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ElementRef, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Store } from '@ngxs/store';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronLeft, faChevronRight, faTimes } from "@fortawesome/free-solid-svg-icons";
 
 import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream } from '../../../states/streams.state';
 
 @Component({
-    standalone: false,
     selector: 'app-stream-edition',
     templateUrl: './stream-edition.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./stream-edition.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./stream-edition.component.scss'],
+    imports: [FormsModule, FaIconComponent],
+    host: { '(document:click)': 'clickout($event)' }
 })
 export class StreamEditionComponent implements OnInit {
+    private readonly store = inject(Store);
+    private eRef = inject(ElementRef);
+
     faChevronLeft = faChevronLeft;
     faChevronRight = faChevronRight;
     faTimes = faTimes;
 
-    hideBoosts: boolean;
-    hideReplies: boolean;
-    hideBots: boolean;
+    readonly hideBoosts = signal<boolean>(false);
+    readonly hideReplies = signal<boolean>(false);
+    readonly hideBots = signal<boolean>(false);
 
     private init: boolean;
 
-    @Input() streamElement: StreamElement;
-    @Input() displayingNotifications: boolean;
+    readonly streamElement = input<StreamElement>();
+    readonly displayingNotifications = input<boolean>();
 
-    @Output('closed') public closedEvent = new EventEmitter();
+    public readonly closedEvent = output({ alias: 'closed' });
 
-    @HostListener('document:click', ['$event'])
     clickout(event) {
         if (!this.init) return;
 
@@ -36,14 +41,10 @@ export class StreamEditionComponent implements OnInit {
         }
     }
 
-    constructor(
-        private readonly store: Store,
-        private eRef: ElementRef) { }
-
     ngOnInit() {
-        this.hideBoosts = this.streamElement.hideBoosts;
-        this.hideReplies = this.streamElement.hideReplies;
-        this.hideBots = this.streamElement.hideBots;
+        this.hideBoosts.set(this.streamElement().hideBoosts);
+        this.hideReplies.set(this.streamElement().hideReplies);
+        this.hideBots.set(this.streamElement().hideBots);
 
         setTimeout(() => {
             this.init = true;
@@ -51,26 +52,27 @@ export class StreamEditionComponent implements OnInit {
     }
 
     settingsChanged(): boolean {
-        this.streamElement.hideBoosts = this.hideBoosts;
-        this.streamElement.hideReplies = this.hideReplies;
-        this.streamElement.hideBots = this.hideBots;
+        const streamElement = this.streamElement();
+        streamElement.hideBoosts = this.hideBoosts();
+        streamElement.hideReplies = this.hideReplies();
+        streamElement.hideBots = this.hideBots();
 
-        this.store.dispatch([new UpdateStream(this.streamElement)]);
+        this.store.dispatch([new UpdateStream(streamElement)]);
         return false;
     }
 
     moveLeft(): boolean {
-        this.store.dispatch([new MoveStreamUp(this.streamElement.id)]);
+        this.store.dispatch([new MoveStreamUp(this.streamElement().id)]);
         return false;
     }
 
     moveRight(): boolean {
-        this.store.dispatch([new MoveStreamDown(this.streamElement.id)]);
+        this.store.dispatch([new MoveStreamDown(this.streamElement().id)]);
         return false;
     }
 
     delete(): boolean {
-        this.store.dispatch([new RemoveStream(this.streamElement.id)]);
+        this.store.dispatch([new RemoveStream(this.streamElement().id)]);
         return false;
     }
 }

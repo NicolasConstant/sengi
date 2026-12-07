@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter, ApplicationRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ApplicationRef, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircle } from '@fortawesome/free-solid-svg-icons';
 
 import { Status, Account, Quote, ShallowQuote } from '../../../../services/models/mastodon.interfaces';
@@ -8,36 +9,46 @@ import { SettingsService } from '../../../../services/settings.service';
 import { AccountInfo } from '../../../../states/accounts.state';
 import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.service';
 import { StatusWrapper } from '../../../../models/common.model';
+import { DatabindedTextComponent } from '../databinded-text/databinded-text.component';
+import { PollComponent } from '../poll/poll.component';
+import { AttachementsComponent } from '../attachements/attachements.component';
+import { AccountEmojiPipe } from '../../../../pipes/account-emoji.pipe';
+import { EnsureHttpsPipe } from '../../../../pipes/ensure-https.pipe';
 
 @Component({
-    standalone: false,
-  selector: 'app-quote',
-  templateUrl: './quote.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./quote.component.scss']
+    selector: 'app-quote',
+    templateUrl: './quote.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./quote.component.scss'],
+    imports: [FaIconComponent, DatabindedTextComponent, PollComponent, AttachementsComponent, AccountEmojiPipe, EnsureHttpsPipe]
 })
 export class QuoteComponent implements OnInit {
+  private appRef = inject(ApplicationRef);
+  private readonly settingsService = inject(SettingsService);
+  private readonly toolsService = inject(ToolsService);
+  private readonly mastodonService = inject(MastodonWrapperService);
+
   private emojiConverter = new EmojiConverter();
   faCircle = faCircle;
 
-  displayStatus: Status;
-  displayStatusWrapper: StatusWrapper;
-  quoteState: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
-  error: string;
+  readonly displayStatus = signal<Status | undefined>(undefined);
+  readonly displayStatusWrapper = signal<StatusWrapper | undefined>(undefined);
+  readonly quoteState = signal<'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account' | undefined>(undefined);
+  readonly error = signal<string | undefined>(undefined);
 
   quote: Quote;
   shallowQuote: ShallowQuote;
 
-  @Output() browseAccountEvent = new EventEmitter<string>();
-  @Output() browseHashtagEvent = new EventEmitter<string>();
-  @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
+  readonly browseAccountEvent = output<string>();
+  readonly browseHashtagEvent = output<string>();
+  readonly browseThreadEvent = output<OpenThreadEvent>();
 
-  @Input() accountInfo: AccountInfo;
+  readonly accountInfo = input<AccountInfo>();
 
   @Input('quote')
   set setQuote(value: Quote | ShallowQuote) {
 
-    this.quoteState = value.state;
+    this.quoteState.set(value.state);
     //this.quoteState = "revoked";
 
     let quoteValue = <Quote>value;
@@ -45,43 +56,39 @@ export class QuoteComponent implements OnInit {
     if (quoteValue.quoted_status) { // Quote
 
       this.quote = quoteValue;
-      this.displayStatus = quoteValue.quoted_status;
+      this.displayStatus.set(quoteValue.quoted_status);
 
-      if (!this.displayStatus.account.display_name) {
-        this.displayStatus.account.display_name = this.displayStatus.account.username;
+      if (!this.displayStatus()!.account.display_name) {
+        this.displayStatus()!.account.display_name = this.displayStatus()!.account.username;
       }
 
-      const statusContent = this.emojiConverter.applyEmojis(this.displayStatus.emojis, this.displayStatus.content, EmojiTypeEnum.medium);
-      this.statusContent = this.ensureMentionAreDisplayed(statusContent);
+      const statusContent = this.emojiConverter.applyEmojis(this.displayStatus()!.emojis, this.displayStatus()!.content, EmojiTypeEnum.medium);
+      this.statusContent.set(this.ensureMentionAreDisplayed(statusContent));
 
     } else { // ShallowQuote
       this.shallowQuote = <ShallowQuote>value;
 
       if(this.shallowQuote.quoted_status_id){
-        this.mastodonService.getStatus(this.accountInfo, this.shallowQuote.quoted_status_id)
+        this.mastodonService.getStatus(this.accountInfo(), this.shallowQuote.quoted_status_id)
         .then(status => {
-          this.displayStatus = status;
+          this.displayStatus.set(status);
           this.appRef.tick();
         })
         .catch(err => {
           console.error(err);
-          this.error = "Error retrieving status.";
+          this.error.set("Error retrieving status.");
           this.appRef.tick();
         });
-      }     
+      }
     }
 
-    this.displayStatusWrapper = new StatusWrapper(this.displayStatus, this.accountInfo, false, false);
+    this.displayStatusWrapper.set(new StatusWrapper(this.displayStatus(), this.accountInfo(), false, false));
   }
 
-  statusContent: string;
+  readonly statusContent = signal<string | undefined>(undefined);
   private freezeAvatarEnabled: boolean;
 
-  constructor(
-    private appRef: ApplicationRef,
-    private readonly settingsService: SettingsService,
-    private readonly toolsService: ToolsService,
-    private readonly mastodonService: MastodonWrapperService) {
+  constructor() {
     this.freezeAvatarEnabled = this.settingsService.getSettings().enableFreezeAvatar;
   }
 
@@ -90,7 +97,7 @@ export class QuoteComponent implements OnInit {
 
   // TODO: refactorise this
   private ensureMentionAreDisplayed(data: string): string {
-    const mentions = this.displayStatus.mentions;
+    const mentions = this.displayStatus()!.mentions;
     if (!mentions || mentions.length === 0) {
       return data;
     }
@@ -126,23 +133,23 @@ export class QuoteComponent implements OnInit {
   }
 
   accountSelected(accountName: string): void {
-    this.browseAccountEvent.next(accountName);
+    this.browseAccountEvent.emit(accountName);
   }
 
   hashtagSelected(hashtag: string): void {
-    this.browseHashtagEvent.next(hashtag);
+    this.browseHashtagEvent.emit(hashtag);
   }
 
   textSelected(): boolean {
-    let status = this.displayStatus;
-    const accountInfo = this.accountInfo;
+    let status = this.displayStatus()!;
+    const accountInfo = this.accountInfo();
 
     if (status.reblog) {
       status = status.reblog;
     }
 
     const openThread = new OpenThreadEvent(status, accountInfo);
-    this.browseThreadEvent.next(openThread);
+    this.browseThreadEvent.emit(openThread);
     return false;
   }
 

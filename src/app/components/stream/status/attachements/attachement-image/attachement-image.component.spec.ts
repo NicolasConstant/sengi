@@ -8,8 +8,8 @@ describe.skip('AttachementImageComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ AttachementImageComponent ]
-    })
+    imports: [AttachementImageComponent]
+})
     .compileComponents();
   });
 

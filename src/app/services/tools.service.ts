@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngxs/store';
 
 import { AccountInfo } from '../states/accounts.state';
@@ -12,13 +12,12 @@ import { SettingsService } from './settings.service';
     providedIn: 'root'
 })
 export class ToolsService {
+    private readonly settingsService = inject(SettingsService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly store = inject(Store);
+
     private accountAvatar: { [id: string]: string; } = {};
     private instanceInfos: { [id: string]: InstanceInfo } = {};
-
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly store: Store) { }
 
     checkContentWarning(status: Status): StatusWithCwPolicyResult {
         if(!status) {

@@ -1,5 +1,7 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 import { Store } from '@ngxs/store';
 
 import { RegisteredAppsStateModel, AppInfo, AddRegisteredApp } from '../../../states/registered-apps.state';
@@ -7,20 +9,26 @@ import { AuthService, CurrentAuthProcess } from '../../../services/auth.service'
 import { AppData } from '../../../services/models/mastodon.interfaces';
 import { NotificationService } from '../../../services/notification.service';
 import { ToolsService } from '../../../services/tools.service';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-add-new-account',
     templateUrl: './add-new-account.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./add-new-account.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./add-new-account.component.scss'],
+    imports: [FormsModule, WaitingAnimationComponent]
 })
-export class AddNewAccountComponent implements OnInit {    
+export class AddNewAccountComponent implements OnInit {
+    private readonly toolsService = inject(ToolsService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly authService = inject(AuthService);
+    private readonly store = inject(Store);
+    
     private blockList = ['gab.com', 'gab.ai', 'cyzed.com'];
     private comradeList = ['juche.town'];
 
-    isComrade: boolean;
-    isLoading: boolean;
+    readonly isComrade = signal<boolean>(false);
+    readonly isLoading = signal<boolean>(false);
 
     private instance: string;
     @Input()
@@ -33,12 +41,6 @@ export class AddNewAccountComponent implements OnInit {
         return this.instance;
     }
 
-    constructor(
-        private readonly toolsService: ToolsService,
-        private readonly notificationService: NotificationService,
-        private readonly authService: AuthService,
-        private readonly store: Store) { }
-
     ngOnInit() {
     }
 
@@ -47,38 +49,38 @@ export class AddNewAccountComponent implements OnInit {
             let cleanInstance = this.instance.replace('http://', '').replace('https://', '').toLowerCase();
             for (let b of this.comradeList) {
                 if (cleanInstance == b || cleanInstance.includes(`.${b}`)) {
-                    this.isComrade = true;
+                    this.isComrade.set(true);
                     return;
                 }
             }
         }
 
-        this.isComrade = false;
+        this.isComrade.set(false);
     }
 
-    isInstanceMultiAccount: boolean;
-    isInstanceMultiAccountLoading: boolean;
+    readonly isInstanceMultiAccount = signal<boolean>(false);
+    readonly isInstanceMultiAccountLoading = signal<boolean>(false);
     checkInstanceMultiAccount(value: string) {
         if(value) {
             const instances: string[] = this.toolsService.getAllAccounts().map(x => x.instance);
             if(instances && instances.indexOf(value) > -1){
-                this.isInstanceMultiAccount = true;
-                this.isInstanceMultiAccountLoading = true;
+                this.isInstanceMultiAccount.set(true);
+                this.isInstanceMultiAccountLoading.set(true);
 
                 setTimeout(() => {
-                    this.isInstanceMultiAccountLoading = false;
+                    this.isInstanceMultiAccountLoading.set(false);
                 }, 2000);
             } else {
-                this.isInstanceMultiAccount = false;
-                this.isInstanceMultiAccountLoading = false;
+                this.isInstanceMultiAccount.set(false);
+                this.isInstanceMultiAccountLoading.set(false);
             }
         }
     }
 
     onSubmit(): boolean {
-        if(this.isLoading || !this.instance || this.isInstanceMultiAccountLoading) return false;
+        if(this.isLoading() || !this.instance || this.isInstanceMultiAccountLoading()) return false;
 
-        this.isLoading = true;       
+        this.isLoading.set(true);       
 
         this.checkBlockList(this.instance);
         
@@ -88,11 +90,11 @@ export class AddNewAccountComponent implements OnInit {
             })
             .then(x => {
                 setTimeout(() => {
-                    this.isLoading = false;    
+                    this.isLoading.set(false);    
                 }, 1000);                
             })
             .catch((err: HttpErrorResponse) => {
-                this.isLoading = false;
+                this.isLoading.set(false);
                 if (err instanceof HttpErrorResponse) {
                     this.notificationService.notifyHttpError(err, null);
                 } else if ((<Error>err).message === 'CORS') {
@@ -180,8 +182,8 @@ export class AddNewAccountComponent implements OnInit {
         appInfo.instance = instance;
         appInfo.app = app;
 
-        return this.store.dispatch([
+        return lastValueFrom(this.store.dispatch([
             new AddRegisteredApp(appInfo)
-        ]).toPromise();
+        ]));
     }
 }

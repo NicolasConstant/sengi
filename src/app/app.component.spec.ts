@@ -3,10 +3,8 @@ import { AppComponent } from './app.component';
 describe.skip('AppComponent', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [
-        AppComponent
-      ],
-    }).compileComponents();
+    imports: [AppComponent],
+}).compileComponents();
   });
   it('should create the app', async () => {
     const fixture = TestBed.createComponent(AppComponent);

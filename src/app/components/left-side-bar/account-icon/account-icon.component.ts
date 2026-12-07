@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 
 import { AccountWrapper } from '../../../models/account.models';
 import { Account } from "../../../services/models/mastodon.interfaces";
@@ -7,34 +7,32 @@ import { ToolsService } from '../../../services/tools.service';
 import { NotificationService } from '../../../services/notification.service';
 
 @Component({
-    standalone: false,
     selector: 'app-account-icon',
     templateUrl: './account-icon.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./account-icon.component.scss']
 })
 export class AccountIconComponent implements OnInit {
-    @Input() account: AccountWithNotificationWrapper;
-    @Output() toogleAccountNotify = new EventEmitter<AccountWrapper>();
-    @Output() openMenuNotify = new EventEmitter<AccountWrapper>();
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonTools = inject(ToolsService);
+
+    readonly account = input<AccountWithNotificationWrapper>();
+    readonly toogleAccountNotify = output<AccountWrapper>();
+    readonly openMenuNotify = output<AccountWrapper>();
 
     private promiseGetUser: Promise<Account>;
 
-    constructor(
-        private readonly notificationService: NotificationService,
-        private readonly mastodonTools: ToolsService) { }
-
     ngOnInit() {
-        this.promiseGetUser = this.mastodonTools.findAccount(this.account.info, `@${this.account.info.username}@${this.account.info.instance}`);
+        this.promiseGetUser = this.mastodonTools.findAccount(this.account().info, `@${this.account().info.username}@${this.account().info.instance}`);
     }
 
     toogleAccount(): boolean {
-        this.toogleAccountNotify.emit(this.account);
+        this.toogleAccountNotify.emit(this.account());
         return false;
     }
 
     openMenu(): boolean {
-        this.openMenuNotify.emit(this.account);
+        this.openMenuNotify.emit(this.account());
         return false;
     }
 

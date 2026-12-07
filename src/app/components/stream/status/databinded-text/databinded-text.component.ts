@@ -1,32 +1,35 @@
-import { Component, OnInit, Input, EventEmitter, Output, Renderer2, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, Renderer2, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
 
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
-    standalone: false,
     selector: 'app-databinded-text',
     templateUrl: './databinded-text.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./databinded-text.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./databinded-text.component.scss'],
+    imports: [FaIconComponent]
 })
 export class DatabindedTextComponent implements OnInit {
+    private renderer = inject(Renderer2);
+
     faAngleDown = faAngleDown;
 
     private accounts: string[] = [];
     private hashtags: string[] = [];
     private links: string[] = [];
 
-    processedText: string;
-    isCollapsed: boolean = false;
+    readonly processedText = signal<string | undefined>(undefined);
+    readonly isCollapsed = signal<boolean>(false);
 
-    @ViewChild('content') contentElement: ElementRef;
+    readonly contentElement = viewChild<ElementRef>('content');
 
-    @Output() accountSelected = new EventEmitter<string>();
-    @Output() hashtagSelected = new EventEmitter<string>();
-    @Output() textSelected = new EventEmitter<void>();
+    readonly accountSelected = output<string>();
+    readonly hashtagSelected = output<string>();
+    readonly textSelected = output<void>();
 
-    @Input() textIsSelectable: boolean = true;
-    @Input() selected: boolean;
+    readonly textIsSelectable = input<boolean>(true);
+    readonly selected = input<boolean>();
 
     @Input('text')
     set text(value: string) {
@@ -34,9 +37,9 @@ export class DatabindedTextComponent implements OnInit {
 
         let parser = new DOMParser();
         var dom = parser.parseFromString(value, 'text/html')
-        this.isCollapsed = [...dom.body.textContent].length > 600;
+        this.isCollapsed.set([...dom.body.textContent].length > 600);
 
-        this.processedText = '';
+        this.processedText.set('');
 
         do {
             value = value.replace('@<span class="">', '<span class="">'); //Friendica sanitarization
@@ -54,7 +57,7 @@ export class DatabindedTextComponent implements OnInit {
 
         for (let section of linksSections) {
             if (!section.includes('href')) {
-                this.processedText += section;
+                this.processedText.update(text => text + section);
                 continue;
             }
 
@@ -89,7 +92,7 @@ export class DatabindedTextComponent implements OnInit {
     }
 
     expand(): boolean {
-        this.isCollapsed = false;
+        this.isCollapsed.set(false);
         return false;
     }
 
@@ -99,8 +102,8 @@ export class DatabindedTextComponent implements OnInit {
         let extractedUrl = extractedLinkAndNext[0].split('href="')[1].split('"')[0];
 
         let classname = this.getClassNameForHastag(extractedHashtag);
-        this.processedText += `<a href="${extractedUrl}" class="${classname}" title="#${extractedHashtag}" target="_blank" rel="noopener noreferrer">#${extractedHashtag}</a>`;
-        if (extractedLinkAndNext[1]) this.processedText += extractedLinkAndNext[1];
+        this.processedText.update(text => text + `<a href="${extractedUrl}" class="${classname}" title="#${extractedHashtag}" target="_blank" rel="noopener noreferrer">#${extractedHashtag}</a>`);
+        if (extractedLinkAndNext[1]) this.processedText.update(text => text + extractedLinkAndNext[1]);
         this.hashtags.push(extractedHashtag);
     }
 
@@ -144,21 +147,21 @@ export class DatabindedTextComponent implements OnInit {
         let extractedUrl = section.split('href="')[1].split('"')[0];
 
         let classname = this.getClassNameForAccount(extractedAccount);
-        this.processedText += `<a href="${extractedUrl}" class="${classname}" title="${extractedAccount}" target="_blank" rel="noopener noreferrer">@${extractedAccountName}</a>`;
+        this.processedText.update(text => text + `<a href="${extractedUrl}" class="${classname}" title="${extractedAccount}" target="_blank" rel="noopener noreferrer">@${extractedAccountName}</a>`);
 
         if (extractedAccountAndNext[1])
-            this.processedText += extractedAccountAndNext[1];
+            this.processedText.update(text => text + extractedAccountAndNext[1]);
 
         //GNU Social clean up
-        if (this.processedText.includes('@<a'))
-            this.processedText = this.processedText.replace('@<a', '<a');
+        if (this.processedText()!.includes('@<a'))
+            this.processedText.update(text => text.replace('@<a', '<a'));
 
         this.accounts.push(extractedAccount);
     }
 
     private processLink(section: string) {
         if (!section.includes('</a>')) {
-            this.processedText += section;
+            this.processedText.update(text => text + section);
             return;
         }
 
@@ -195,13 +198,9 @@ export class DatabindedTextComponent implements OnInit {
 
         let sanitizedLink = this.sanitizeLink(extractedUrl);
 
-        this.processedText += `<a href="${sanitizedLink}" class="${classname}" title="open link" target="_blank" rel="noopener noreferrer">${extractedName}</a>`;
-        if (extractedLinkAndNext.length > 1) this.processedText += extractedLinkAndNext[1];
+        this.processedText.update(text => text + `<a href="${sanitizedLink}" class="${classname}" title="open link" target="_blank" rel="noopener noreferrer">${extractedName}</a>`);
+        if (extractedLinkAndNext.length > 1) this.processedText.update(text => text + extractedLinkAndNext[1]);
     }
-
-
-
-    constructor(private renderer: Renderer2) { }
 
     ngOnInit() {
     }
@@ -213,7 +212,7 @@ export class DatabindedTextComponent implements OnInit {
     processEventBindings(){
         for (const hashtag of this.hashtags) {
             let classname = this.getClassNameForHastag(hashtag);
-            let els = <Element[]>this.contentElement.nativeElement.querySelectorAll(`.${classname}`);
+            let els = <Element[]>this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
 
             for (const el of els) {
                 this.renderer.listen(el, 'click', (event) => {
@@ -228,7 +227,7 @@ export class DatabindedTextComponent implements OnInit {
 
         for (const account of this.accounts) {
             let classname = this.getClassNameForAccount(account);
-            let els = this.contentElement.nativeElement.querySelectorAll(`.${classname}`);
+            let els = this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
 
             for (const el of els) {
                 this.renderer.listen(el, 'click', (event) => {
@@ -243,7 +242,7 @@ export class DatabindedTextComponent implements OnInit {
 
         for (const link of this.links) {
             let classname = this.getClassNameForLink(link);
-            let els = this.contentElement.nativeElement.querySelectorAll(`.${classname}`);
+            let els = this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
 
             let sanitizedLink = this.sanitizeLink(link);
 
@@ -290,16 +289,16 @@ export class DatabindedTextComponent implements OnInit {
     }
 
     private selectAccount(account: string) {
-        this.accountSelected.next(account);
+        this.accountSelected.emit(account);
     }
 
     private selectHashtag(hashtag: string) {
-        this.hashtagSelected.next(hashtag);
+        this.hashtagSelected.emit(hashtag);
     }
 
     selectText(event) {
         if (event.view.getSelection().toString().length === 0) {
-            this.textSelected.next();
+            this.textSelected.emit();
         }
     }
 

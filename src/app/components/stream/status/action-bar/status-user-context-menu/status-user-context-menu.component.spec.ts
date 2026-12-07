@@ -8,8 +8,8 @@ describe.skip('StatusUserContextMenuComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ StatusUserContextMenuComponent ]
-    })
+    imports: [StatusUserContextMenuComponent]
+})
     .compileComponents();
   });
 

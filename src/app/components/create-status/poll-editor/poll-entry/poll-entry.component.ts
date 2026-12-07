@@ -1,20 +1,22 @@
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, output } from '@angular/core';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-    standalone: false,
     selector: 'app-poll-entry',
     templateUrl: './poll-entry.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./poll-entry.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./poll-entry.component.scss'],
+    imports: [FaIconComponent, FormsModule]
 })
 export class PollEntryComponent implements OnInit {
     faTimes = faTimes;
 
     @Input() entry: PollEntry;
 
-    @Output() removeEvent = new EventEmitter<void>();
-    @Output() toogleMultiEvent = new EventEmitter<void>();
+    readonly removeEvent = output<void>();
+    readonly toogleMultiEvent = output<void>();
 
     constructor() { }
 
@@ -22,12 +24,12 @@ export class PollEntryComponent implements OnInit {
     }
 
     remove(): boolean { 
-        this.removeEvent.next();
+        this.removeEvent.emit();
         return false;
     }
 
     toogleMulti(): boolean {
-        this.toogleMultiEvent.next();
+        this.toogleMultiEvent.emit();
         return false;
     }
 

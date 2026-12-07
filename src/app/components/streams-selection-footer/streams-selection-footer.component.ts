@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
@@ -8,21 +8,21 @@ import { NavigationService } from '../../services/navigation.service';
 import { SettingsService } from '../../services/settings.service';
 
 @Component({
-    standalone: false,
     selector: 'app-streams-selection-footer',
     templateUrl: './streams-selection-footer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./streams-selection-footer.component.scss']
 })
 export class StreamsSelectionFooterComponent implements OnInit {
-    streams: SelectableStream[] = [];
+    private readonly settingsService = inject(SettingsService);
+    private readonly hotkeysService = inject(HotkeysService);
+    private readonly navigationService = inject(NavigationService);
+    private readonly store = inject(Store);
+
+    readonly streams = signal<SelectableStream[]>([]);
     private streams$: Observable<StreamElement[]>;
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly hotkeysService: HotkeysService,
-        private readonly navigationService: NavigationService,
-        private readonly store: Store) {
+    constructor() {
 
         this.streams$ = this.store.select(state => state.streamsstatemodel.streams);
 
@@ -52,16 +52,16 @@ export class StreamsSelectionFooterComponent implements OnInit {
 
     ngOnInit() {
         this.streams$.subscribe((streams: StreamElement[]) => {
-            this.streams = streams.map(x => new SelectableStream(x));
+            this.streams.set(streams.map(x => new SelectableStream(x)));
         });
     }
 
     private nextColumnSelected() {
-        const nbStreams =  this.streams.length;
-        const selectedElement = this.streams.find(x => x.isSelected);
+        const nbStreams =  this.streams().length;
+        const selectedElement = this.streams().find(x => x.isSelected());
         let currentSelectionIndex = 0;
         if (selectedElement) {
-            currentSelectionIndex = this.streams.indexOf(selectedElement);
+            currentSelectionIndex = this.streams().indexOf(selectedElement);
         }
 
         if(currentSelectionIndex < nbStreams - 1){
@@ -70,10 +70,10 @@ export class StreamsSelectionFooterComponent implements OnInit {
     }
 
     private previousColumnSelected() {
-        const selectedElement = this.streams.find(x => x.isSelected);
+        const selectedElement = this.streams().find(x => x.isSelected());
         let currentSelectionIndex = 0;
         if (selectedElement) {
-            currentSelectionIndex = this.streams.indexOf(selectedElement);
+            currentSelectionIndex = this.streams().indexOf(selectedElement);
         }
 
         if(currentSelectionIndex > 0){
@@ -84,10 +84,10 @@ export class StreamsSelectionFooterComponent implements OnInit {
     }
 
     onColumnSelection(index: number): boolean {
-        this.streams.forEach(x => x.isSelected = false);
+        this.streams().forEach(x => x.isSelected.set(false));
 
-        const selectedStream = this.streams[index];
-        selectedStream.isSelected = true;
+        const selectedStream = this.streams()[index];
+        selectedStream.isSelected.set(true);
 
         this.navigationService.columnSelected(index);
         return false;
@@ -120,5 +120,5 @@ class SelectableStream {
     constructor(public readonly stream: StreamElement) {
     }
 
-    isSelected: boolean;
+    readonly isSelected = signal<boolean>(false);
 }

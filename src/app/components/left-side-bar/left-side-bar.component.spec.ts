@@ -8,8 +8,8 @@ describe.skip('LeftSideBarComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ LeftSideBarComponent ]
-    })
+    imports: [LeftSideBarComponent]
+})
     .compileComponents();
   });
 

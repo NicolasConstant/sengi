@@ -8,8 +8,8 @@ describe.skip('AccountIconComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ AccountIconComponent ]
-    })
+    imports: [AccountIconComponent]
+})
     .compileComponents();
   });
 

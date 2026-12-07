@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 
 import { StatusWrapper } from '../../../../models/common.model';
 import { ToolsService } from '../../../../services/tools.service';
@@ -8,15 +8,21 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { Status } from '../../../../services/models/mastodon.interfaces';
 import { NotificationService } from '../../../../services/notification.service';
 import { TimelineBase } from '../../../../components/common/timeline-base';
+import { StatusComponent } from '../../../stream/status/status.component';
+import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-bookmarks',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss'],
+    imports: [StatusComponent, WaitingAnimationComponent]
 })
-export class BookmarksComponent extends TimelineBase {    
+export class BookmarksComponent extends TimelineBase {
+    protected readonly toolsService: ToolsService;
+    protected readonly notificationService: NotificationService;
+    protected readonly mastodonService: MastodonWrapperService;
+    
     private maxId: string;
     private _accountWrapper: AccountWrapper;
 
@@ -30,14 +36,19 @@ export class BookmarksComponent extends TimelineBase {
         return this._accountWrapper;
     }
 
-    @ViewChild('statusstream') public statustream: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
 
-    constructor(
-        protected readonly toolsService: ToolsService,
-        protected readonly notificationService: NotificationService,
-        protected readonly mastodonService: MastodonWrapperService) {
+    constructor() {
+        const toolsService = inject(ToolsService);
+        const notificationService = inject(NotificationService);
+        const mastodonService = inject(MastodonWrapperService);
+
 
         super(toolsService, notificationService, mastodonService);
+    
+        this.toolsService = toolsService;
+        this.notificationService = notificationService;
+        this.mastodonService = mastodonService;
     }
 
     ngOnInit() {
@@ -47,8 +58,8 @@ export class BookmarksComponent extends TimelineBase {
     }
 
     private reset() {
-        this.isLoading = true;
-        this.statuses.length = 0;
+        this.isLoading.set(true);
+        this.statuses.set([]);
         this.maxReached = false;        
         this.lastCallReachedMax = false;
         this.maxId = null;
@@ -68,14 +79,14 @@ export class BookmarksComponent extends TimelineBase {
                 for (const s of result.bookmarked) {
                     let cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.push(wrapper);
+                    this.statuses.update(arr => [...arr, wrapper]);
                 }
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
             });
     }
 

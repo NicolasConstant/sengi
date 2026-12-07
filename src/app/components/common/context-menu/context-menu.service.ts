@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
@@ -22,6 +22,8 @@ export interface ContextMenuOpenContext extends ContextMenuShowEvent {
 
 @Injectable()
 export class ContextMenuService {
+    private overlay = inject(Overlay);
+
     public show = new Subject<ContextMenuShowEvent>();
     public close = new Subject<any>();
 
@@ -31,9 +33,6 @@ export class ContextMenuService {
             bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0
         })
     };
-
-    constructor(private overlay: Overlay) {
-    }
 
     public openContextMenu(context: ContextMenuOpenContext): void {
         const { anchorElement, event } = context;

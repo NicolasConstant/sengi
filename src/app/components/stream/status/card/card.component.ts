@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { faPlay, faExpand, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
 import { faFileAlt } from "@fortawesome/free-regular-svg-icons";
@@ -6,34 +7,34 @@ import { faFileAlt } from "@fortawesome/free-regular-svg-icons";
 import { Card } from '../../../../services/models/mastodon.interfaces';
 import { NavigationService } from '../../../../services/navigation.service';
 import { OpenMediaEvent } from '../../../../models/common.model';
+import { EnsureHttpsPipe } from '../../../../pipes/ensure-https.pipe';
 
 
 @Component({
-    standalone: false,
     selector: 'app-card',
     templateUrl: './card.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./card.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./card.component.scss'],
+    imports: [FaIconComponent, EnsureHttpsPipe]
 })
 export class CardComponent implements OnInit {
+    private readonly navigationService = inject(NavigationService);
+    private readonly sanitizer = inject(DomSanitizer);
+
     faPlay = faPlay;
     faExpand = faExpand;
     faFileAlt = faFileAlt;
     faExternalLinkAlt = faExternalLinkAlt;
 
     @Input() card: Card;
-    @ViewChild('video') myVideo: ElementRef;
+    readonly myVideo = viewChild<ElementRef>('video');
 
-    host: string;
+    readonly host = signal<string | undefined>(undefined);
     html: SafeHtml;
     showHtml: boolean;
 
-    constructor(
-        private readonly navigationService: NavigationService,
-        private readonly sanitizer: DomSanitizer) { }
-
     ngOnInit() {
-        this.host = this.card.url.replace('https://', '').replace('http://', '').split('/')[0];
+        this.host.set(this.card.url.replace('https://', '').replace('http://', '').split('/')[0]);
     }
 
     private sanitize(card: Card): SafeHtml{
@@ -50,10 +51,11 @@ export class CardComponent implements OnInit {
         this.showHtml = true;
 
         setTimeout(() => {
-            if(this.myVideo.nativeElement.childNodes[0].src.includes('?')){
-                this.myVideo.nativeElement.childNodes[0].src+='&autoplay=1&auto_play=1';
+            const myVideo = this.myVideo();
+            if(myVideo.nativeElement.childNodes[0].src.includes('?')){
+                myVideo.nativeElement.childNodes[0].src+='&autoplay=1&auto_play=1';
             } else {
-                this.myVideo.nativeElement.childNodes[0].src+='?autoplay=1&auto_play=1';
+                myVideo.nativeElement.childNodes[0].src+='?autoplay=1&auto_play=1';
             }
         }, 500);
         return false;

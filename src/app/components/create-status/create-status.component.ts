@@ -1,7 +1,9 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef, ViewChild, ViewContainerRef, ComponentRef, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ElementRef, ViewContainerRef, ComponentRef, ChangeDetectionStrategy, inject, signal, output, viewChild, OutputRefSubscription, EventEmitter } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Overlay, OverlayConfig, FullscreenOverlayContainer, OverlayRef } from '@angular/cdk/overlay';
+import { Overlay, OverlayConfig, FullscreenOverlayContainer, OverlayRef, ɵɵDir } from '@angular/cdk/overlay';
 import { ComponentPortal, TemplatePortal } from '@angular/cdk/portal';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import { Subscription, Observable } from 'rxjs';
 import { UP_ARROW, DOWN_ARROW, ENTER, ESCAPE } from '@angular/cdk/keycodes';
@@ -19,7 +21,7 @@ import { StatusWrapper } from '../../models/common.model';
 import { AccountInfo } from '../../states/accounts.state';
 import { InstancesInfoService } from '../../services/instances-info.service';
 import { MediaService, MediaWrapper } from '../../services/media.service';
-import { AutosuggestSelection, AutosuggestUserActionEnum } from './autosuggest/autosuggest.component';
+import { AutosuggestSelection, AutosuggestUserActionEnum, AutosuggestComponent } from './autosuggest/autosuggest.component';
 import { EmojiPickerComponent } from './emoji-picker/emoji-picker.component';
 import { PollEditorComponent } from './poll-editor/poll-editor.component';
 import { StatusSchedulerComponent } from './status-scheduler/status-scheduler.component';
@@ -29,15 +31,35 @@ import { SettingsService } from '../../services/settings.service';
 import { LanguageService } from '../../services/language.service';
 import { ILanguage } from '../../states/settings.state';
 import { LeftPanelType, NavigationService } from '../../services/navigation.service';
+import { WaitingAnimationComponent } from '../waiting-animation/waiting-animation.component';
+import { ContextMenuItemDirective } from '../common/context-menu/context-menu-item.directive';
+import { MediaComponent } from './media/media.component';
 
 @Component({
-    standalone: false,
     selector: 'app-create-status',
     templateUrl: './create-status.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./create-status.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./create-status.component.scss'],
+    host: { '(window:resize)': 'onResize($event)' },
+    imports: [FormsModule, ɵɵDir, AutosuggestComponent, PollEditorComponent, StatusSchedulerComponent, WaitingAnimationComponent, FaIconComponent, ContextMenuComponent, ContextMenuItemDirective, MediaComponent]
 })
 export class CreateStatusComponent implements OnInit, OnDestroy {
+    private readonly navigationService = inject(NavigationService);
+    private readonly languageService = inject(LanguageService);
+    private readonly settingsService = inject(SettingsService);
+    private readonly statusStateService = inject(StatusesStateService);
+    private readonly scheduledStatusService = inject(ScheduledStatusService);
+    private readonly contextMenuService = inject(ContextMenuService);
+    private readonly store = inject(Store);
+    private readonly notificationService = inject(NotificationService);
+    private readonly toolsService = inject(ToolsService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly instancesInfoService = inject(InstancesInfoService);
+    private readonly mediaService = inject(MediaService);
+    private readonly overlay = inject(Overlay);
+    viewContainerRef = inject(ViewContainerRef);
+    private readonly statusesStateService = inject(StatusesStateService);
+
     faPaperclip = faPaperclip;
     faGlobe = faGlobe;
     faGlobeAmericas = faGlobeAmericas;
@@ -50,16 +72,16 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     autoSuggestUserActionsStream = new EventEmitter<AutosuggestUserActionEnum>();
     private isRedrafting: boolean;
 
-    private _title: string;
+    private readonly _title = signal<string | undefined>(undefined);
     set title(value: string) {
-        this._title = value;
+        this._title.set(value);
         this.countStatusChar(this.status);
     }
     get title(): string {
-        return this._title;
+        return this._title();
     }
 
-    private _status: string = '';
+    private readonly _status = signal('');
     @Input('status')
     set status(value: string) {
         if (this.isRedrafting) {
@@ -69,7 +91,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         }
         this.countStatusChar(value);
         this.detectAutosuggestion(value);
-        this._status = value;
+        this._status.set(value);
 
         this.languageService.autoDetectLang(value);
 
@@ -78,7 +100,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         }, 0);
     }
     get status(): string {
-        return this._status;
+        return this._status();
     }
 
     private trim(s, mask) {
@@ -94,7 +116,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     @Input('statusToEdit')
     set statusToEdit(value: StatusWrapper) {
         if (value) {
-            this.isEditing = true;
+            this.isEditing.set(true);
             this.editingStatusId = value.status.id;
             this.redraftedStatus = value;
             this.mediaService.loadMedia(value.status.media_attachments);
@@ -142,7 +164,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             this.statusLoaded = true;
 
             if (value.status.in_reply_to_id) {
-                this.isSending = true;
+                this.isSending.set(true);
                 this.mastodonService.getStatus(value.provider, value.status.in_reply_to_id)
                     .then((status: Status) => {
                         let cwResult = this.toolsService.checkContentWarning(status);
@@ -152,13 +174,13 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                         this.notificationService.notifyHttpError(err, value.provider);
                     })
                     .then(() => {
-                        this.isSending = false;
+                        this.isSending.set(false);
                     });
             }
 
             if(value.status.poll){
-                this.pollIsActive = true;
-                this.oldPoll = value.status.poll;
+                this.pollIsActive.set(true);
+                this.oldPoll.set(value.status.poll);
                 // setTimeout(() => {
                 //     if(this.pollEditor) this.pollEditor.loadPollParameters(value.status.poll);
                 // }, 250);
@@ -166,32 +188,32 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         }
     }
 
-    oldPoll: Poll;
+    oldPoll = signal<Poll | undefined>(undefined);
 
     private maxCharLength: number;
-    charCountLeft: number;
-    postCounts: number = 1;
-    isSending: boolean;
-    mentionTooFarAwayError: boolean;
-    autosuggestData: string = null;
-    instanceSupportsPoll = true;
-    instanceSupportsScheduling = true;
-    isEditing: boolean;
+    readonly charCountLeft = signal<number | undefined>(undefined);
+    readonly postCounts = signal(1);
+    readonly isSending = signal<boolean>(false);
+    readonly mentionTooFarAwayError = signal<boolean>(false);
+    readonly autosuggestData = signal<string | null>(null);
+    readonly instanceSupportsPoll = signal(true);
+    readonly instanceSupportsScheduling = signal(true);
+    readonly isEditing = signal<boolean>(false);
     editingStatusId: string;
-    configuredLanguages: ILanguage[] = [];
-    selectedLanguage: ILanguage;
+    readonly configuredLanguages = signal<ILanguage[]>([]);
+    readonly selectedLanguage = signal<ILanguage | undefined>(undefined);
     private statusLoaded: boolean;
     private hasSuggestions: boolean;
 
     @Input() statusReplyingToWrapper: StatusWrapper;
-    @Output() onClose = new EventEmitter();
-    @ViewChild('reply') replyElement: ElementRef;
-    @ViewChild('fileInput') fileInputElement: ElementRef;
-    @ViewChild('footer') footerElement: ElementRef;
-    @ViewChild(ContextMenuComponent) public contextMenu: ContextMenuComponent;
-    @ViewChild('langContextMenu') public langContextMenu: ContextMenuComponent;
-    @ViewChild(PollEditorComponent) pollEditor: PollEditorComponent;
-    @ViewChild(StatusSchedulerComponent) statusScheduler: StatusSchedulerComponent;
+    readonly onClose = output();
+    readonly replyElement = viewChild<ElementRef>('reply');
+    readonly fileInputElement = viewChild<ElementRef>('fileInput');
+    readonly footerElement = viewChild<ElementRef>('footer');
+    public readonly contextMenu = viewChild(ContextMenuComponent);
+    public readonly langContextMenu = viewChild<ContextMenuComponent>('langContextMenu');
+    readonly pollEditor = viewChild(PollEditorComponent);
+    readonly statusScheduler = viewChild(StatusSchedulerComponent);
 
     private _isDirectMention: boolean;
     @Input('isDirectMention')
@@ -219,7 +241,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     private statusReplyingTo: Status;
 
-    selectedPrivacy = 'Public';
+    readonly selectedPrivacy = signal<string>('Public');
     private selectedPrivacySetByRedraft = false;
 
     private accounts$: Observable<AccountInfo[]>;
@@ -228,31 +250,16 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     private selectLangSub: Subscription;
     private selectedAccount: AccountInfo;
 
-    constructor(
-        private readonly navigationService: NavigationService,
-        private readonly languageService: LanguageService,
-        private readonly settingsService: SettingsService,
-        private readonly statusStateService: StatusesStateService,
-        private readonly scheduledStatusService: ScheduledStatusService,
-        private readonly contextMenuService: ContextMenuService,
-        private readonly store: Store,
-        private readonly notificationService: NotificationService,
-        private readonly toolsService: ToolsService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly instancesInfoService: InstancesInfoService,
-        private readonly mediaService: MediaService,
-        private readonly overlay: Overlay,
-        public viewContainerRef: ViewContainerRef,
-        private readonly statusesStateService: StatusesStateService) {
+    constructor() {
 
         this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
     }
 
     private initLanguages(){
-        this.configuredLanguages = this.languageService.getConfiguredLanguages();
-        this.selectedLanguage = this.languageService.getSelectedLanguage();
+        this.configuredLanguages.set(this.languageService.getConfiguredLanguages());
+        this.selectedLanguage.set(this.languageService.getSelectedLanguage());
         this.langSub = this.languageService.configuredLanguagesChanged.subscribe(l => {
-            this.configuredLanguages = l;
+            this.configuredLanguages.set(l);
             // if(this.configuredLanguages.length > 0 
             //     && this.selectedLanguage
             //     && this.configuredLanguages.findIndex(x => x.iso639 === this.selectedLanguage.iso639)){
@@ -260,10 +267,10 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             // }
         });
         this.selectLangSub = this.languageService.selectedLanguageChanged.subscribe(l => {
-            this.selectedLanguage = l;
+            this.selectedLanguage.set(l);
         });
-        if(!this.selectedLanguage && this.configuredLanguages.length > 0){
-            this.languageService.setSelectedLanguage(this.configuredLanguages[0]);            
+        if(!this.selectedLanguage() && this.configuredLanguages().length > 0){
+            this.languageService.setSelectedLanguage(this.configuredLanguages()[0]);            
         }
     }
 
@@ -345,12 +352,12 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     changePrivacy(value: string): boolean {
-        this.selectedPrivacy = value;
+        this.selectedPrivacy.set(value);
         return false;
     }
 
     addMedia(): boolean {
-        this.fileInputElement.nativeElement.click();
+        this.fileInputElement().nativeElement.click();
         return false;
     }
 
@@ -364,12 +371,12 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         if (!this.statusLoaded) return;
 
         if (!status.includes('@') && !status.includes('#')) {
-            this.autosuggestData = null;
+            this.autosuggestData.set(null);
             this.hasSuggestions = false;
             return;
         }
 
-        const caretPosition = this.replyElement.nativeElement.selectionStart;
+        const caretPosition = this.replyElement().nativeElement.selectionStart;
 
         const lastChar = status.substr(caretPosition - 1, 1);
         const lastCharIsSpace = lastChar === ' ';
@@ -389,11 +396,11 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
         const word = this.getWordByPos(currentSection, caretPosition - offset);
         if (!lastCharIsSpace && word && word.length > 1 && (word.startsWith('@') || word.startsWith('#'))) {
-            this.autosuggestData = word;
+            this.autosuggestData.set(word);
             return;
         }
 
-        this.autosuggestData = null;
+        this.autosuggestData.set(null);
         this.hasSuggestions = false;
     }
 
@@ -419,12 +426,12 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     private focus(caretPos = null) {
         setTimeout(() => {
-            this.replyElement.nativeElement.focus();
+            this.replyElement().nativeElement.focus();
 
             if (caretPos) {
-                this.replyElement.nativeElement.setSelectionRange(caretPos, caretPos);
+                this.replyElement().nativeElement.setSelectionRange(caretPos, caretPos);
             } else {
-                this.replyElement.nativeElement.setSelectionRange(this.status.length, this.status.length);
+                this.replyElement().nativeElement.setSelectionRange(this.status.length, this.status.length);
             }
         }, 0);
     }
@@ -474,13 +481,13 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             this.toolsService.getInstanceInfo(this.selectedAccount)
                 .then((instance: InstanceInfo) => {
                     if (instance.type === InstanceType.Pixelfed) {
-                        this.instanceSupportsPoll = false;
-                        this.instanceSupportsScheduling = false;
-                        this.pollIsActive = false;
-                        this.scheduleIsActive = false;
+                        this.instanceSupportsPoll.set(false);
+                        this.instanceSupportsScheduling.set(false);
+                        this.pollIsActive.set(false);
+                        this.scheduleIsActive.set(false);
                     } else {
-                        this.instanceSupportsPoll = true;
-                        this.instanceSupportsScheduling = true;
+                        this.instanceSupportsPoll.set(true);
+                        this.instanceSupportsScheduling.set(true);
                     }
                 });
         }
@@ -520,22 +527,22 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
         switch (defaultPrivacy) {
             case VisibilityEnum.Public:
-                this.selectedPrivacy = 'Public';
+                this.selectedPrivacy.set('Public');
                 break;
             case VisibilityEnum.Unlisted:
-                this.selectedPrivacy = 'Unlisted';
+                this.selectedPrivacy.set('Unlisted');
                 break;
             case VisibilityEnum.Private:
-                this.selectedPrivacy = 'Follows-only';
+                this.selectedPrivacy.set('Follows-only');
                 break;
             case VisibilityEnum.Direct:
-                this.selectedPrivacy = 'DM';
+                this.selectedPrivacy.set('DM');
                 break;
         }
     }
 
     private countStatusChar(status: string) {
-        this.mentionTooFarAwayError = false;
+        this.mentionTooFarAwayError.set(false);
         const parseStatus = this.parseStatus(status);
 
         const mentions = this.getMentionsFromStatus(status);
@@ -548,9 +555,9 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             });
 
             if (!containAllMention) {
-                this.mentionTooFarAwayError = true;
-                this.charCountLeft = this.maxCharLength - status.length;
-                this.postCounts = 1;
+                this.mentionTooFarAwayError.set(true);
+                this.charCountLeft.set(this.maxCharLength - status.length);
+                this.postCounts.set(1);
                 return;
             }
         }
@@ -560,8 +567,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         const linksExtraChars = this.getLinksExtraChars(currentStatus);
 
         const statusLength = [...currentStatus].length - statusExtraChars - linksExtraChars;
-        this.charCountLeft = this.maxCharLength - statusLength - this.getCwLength();
-        this.postCounts = parseStatus.length;
+        this.charCountLeft.set(this.maxCharLength - statusLength - this.getCwLength());
+        this.postCounts.set(parseStatus.length);
     }
 
     private getCwLength(): number {
@@ -606,12 +613,12 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     async onSubmit(): Promise<boolean> {
-        if (this.isSending || this.mentionTooFarAwayError) return false;
+        if (this.isSending() || this.mentionTooFarAwayError()) return false;
 
-        this.isSending = true;
+        this.isSending.set(true);
 
         let visibility: VisibilityEnum = VisibilityEnum.Unknown;
-        switch (this.selectedPrivacy) {
+        switch (this.selectedPrivacy()) {
             case 'Public':
                 visibility = VisibilityEnum.Public;
                 break;
@@ -638,15 +645,15 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         }
 
         let poll: PollParameters = null;
-        if (this.pollIsActive) {
-            poll = this.pollEditor.getPollParameters();
+        if (this.pollIsActive()) {
+            poll = this.pollEditor().getPollParameters();
         }
 
         let scheduledTime = null;
-        if (this.scheduleIsActive) {
-            scheduledTime = this.statusScheduler.getScheduledDate();
+        if (this.scheduleIsActive()) {
+            scheduledTime = this.statusScheduler().getScheduledDate();
             if (!scheduledTime || scheduledTime === '') {
-                this.isSending = false;
+                this.isSending.set(false);
                 return;
             }
         }
@@ -660,7 +667,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                 this.status = '';
                 this.onClose.emit();
 
-                if (this.scheduleIsActive) {
+                if (this.scheduleIsActive()) {
                     this.scheduledStatusService.statusAdded(acc);
                 }
 
@@ -674,15 +681,15 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                 this.notificationService.notifyHttpError(err, acc);
             })
             .then(() => {
-                this.isSending = false;
+                this.isSending.set(false);
             });
 
         return false;
     }
 
     private currentLang(): string  {
-        if(this.selectedLanguage){
-            return this.selectedLanguage.iso639;
+        if(this.selectedLanguage()){
+            return this.selectedLanguage().iso639;
         }
         return null;
     }
@@ -704,7 +711,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                     if (i === 0) {
                         let postPromise: Promise<Status>;
 
-                        if (this.isEditing) {
+                        if (this.isEditing()) {
                             postPromise = this.mastodonService.editStatus(account, editingStatusId, s, visibility, title, inReplyToId, attachments, poll, scheduledAt, this.currentLang());
                         } else {
                             postPromise = this.mastodonService.postNewStatus(account, s, visibility, title, inReplyToId, attachments.map(x => x.id), poll, scheduledAt, this.currentLang());
@@ -716,7 +723,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                                 return status;
                             });
                     } else {
-                        if (this.isEditing) {
+                        if (this.isEditing()) {
                             return this.mastodonService.editStatus(account, editingStatusId, s, visibility, title, inReplyToId, [], null, scheduledAt, this.currentLang());
                         } else {
                             return this.mastodonService.postNewStatus(account, s, visibility, title, inReplyToId, [], null, scheduledAt, this.currentLang());
@@ -732,7 +739,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                     return status;
                 })
                 .then((status: Status) => {
-                    if (this.isEditing) {
+                    if (this.isEditing()) {
                         let cwPolicy = this.toolsService.checkContentWarning(status);
                         let statusWrapper = new StatusWrapper(status, account, cwPolicy.applyCw, cwPolicy.hide);
 
@@ -820,12 +827,12 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             let newCaretPosition = cleanStatus.indexOf(`${selection.autosuggest}`) + selection.autosuggest.length;
             if (newCaretPosition > cleanStatus.length) newCaretPosition = cleanStatus.length;
 
-            this.autosuggestData = null;
+            this.autosuggestData.set(null);
             this.hasSuggestions = false;
 
-            if (document.activeElement === this.replyElement.nativeElement) {
+            if (document.activeElement === this.replyElement().nativeElement) {
                 setTimeout(() => {
-                    this.replyElement.nativeElement.setSelectionRange(newCaretPosition, newCaretPosition);
+                    this.replyElement().nativeElement.setSelectionRange(newCaretPosition, newCaretPosition);
                 }, 0);
             } else {
                 this.focus(newCaretPosition);
@@ -907,7 +914,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                         this.autoSuggestUserActionsStream.next(AutosuggestUserActionEnum.Validate);
                         break;
                     case ESCAPE:
-                        this.autosuggestData = null;
+                        this.autosuggestData.set(null);
                         this.hasSuggestions = false;
                         break;
                 }
@@ -919,26 +926,26 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     statusTextEditorLostFocus(): boolean {
         setTimeout(() => {
-            this.autosuggestData = null;
+            this.autosuggestData.set(null);
             this.hasSuggestions = false;
         }, 250);
         return false;
     }
 
     private autoGrow() {
-        let scrolling = (this.replyElement.nativeElement.scrollHeight);
+        let scrolling = (this.replyElement().nativeElement.scrollHeight);
 
         if (scrolling > 110) {
-            const isVisible = this.checkVisible(this.footerElement.nativeElement);
+            const isVisible = this.checkVisible(this.footerElement().nativeElement);
             //this.replyElement.nativeElement.style.height = `0px`;
-            this.replyElement.nativeElement.style.height = `${this.replyElement.nativeElement.scrollHeight}px`;
+            this.replyElement().nativeElement.style.height = `${this.replyElement().nativeElement.scrollHeight}px`;
 
             if (isVisible) {
                 setTimeout(() => {
                     try {
-                        this.footerElement.nativeElement.scrollIntoViewIfNeeded({ behavior: 'instant', block: 'end', inline: 'start' });
+                        this.footerElement().nativeElement.scrollIntoViewIfNeeded({ behavior: 'instant', block: 'end', inline: 'start' });
                     } catch (err) {
-                        this.footerElement.nativeElement.scrollIntoView({ behavior: 'instant', block: 'end', inline: 'start' });
+                        this.footerElement().nativeElement.scrollIntoView({ behavior: 'instant', block: 'end', inline: 'start' });
                     }
                 }, 0);
             }
@@ -954,7 +961,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     public onContextMenu($event: MouseEvent): void {
         this.contextMenuService.show.next({
             // Optional - if unspecified, all context menu components will open
-            contextMenu: this.contextMenu,
+            contextMenu: this.contextMenu(),
             event: $event,
             item: null
         });
@@ -965,7 +972,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     public onLangContextMenu($event: MouseEvent): void {
         this.contextMenuService.show.next({
             // Optional - if unspecified, all context menu components will open
-            contextMenu: this.langContextMenu,
+            contextMenu: this.langContextMenu(),
             event: $event,
             item: null
         });
@@ -974,22 +981,21 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     //https://stackblitz.com/edit/overlay-demo
-    @ViewChild('emojiButton') emojiButtonElement: ElementRef;
+    readonly emojiButtonElement = viewChild<ElementRef>('emojiButton');
     overlayRef: OverlayRef;
 
     public innerHeight: number;
-    @HostListener('window:resize', ['$event'])
     onResize(event) {
         this.innerHeight = window.innerHeight;
     }
 
-    private emojiCloseSub: Subscription;
-    private emojiSelectedSub: Subscription;
+    private emojiCloseSub: OutputRefSubscription;
+    private emojiSelectedSub: OutputRefSubscription;
     private beforeEmojiCaretPosition: number;
     openEmojiPicker(e: MouseEvent): boolean {
         if (this.overlayRef) return false;
 
-        this.beforeEmojiCaretPosition = this.replyElement.nativeElement.selectionStart;
+        this.beforeEmojiCaretPosition = this.replyElement().nativeElement.selectionStart;
 
         let topPosition = e.pageY;
         if (this.innerHeight - e.pageY < 360) {
@@ -1038,15 +1044,15 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    pollIsActive: boolean;
+    readonly pollIsActive = signal<boolean>(false);
     addPoll(): boolean {
-        this.pollIsActive = !this.pollIsActive;
+        this.pollIsActive.update(v => !v);
         return false;
     }
 
-    scheduleIsActive: boolean;
+    readonly scheduleIsActive = signal<boolean>(false);
     schedule(): boolean {
-        this.scheduleIsActive = !this.scheduleIsActive;
+        this.scheduleIsActive.update(v => !v);
         return false;
     }
 

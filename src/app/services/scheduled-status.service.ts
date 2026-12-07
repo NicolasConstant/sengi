@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngxs/store';
 import { BehaviorSubject } from 'rxjs';
 
@@ -11,12 +11,13 @@ import { NotificationService } from './notification.service';
     providedIn: 'root'
 })
 export class ScheduledStatusService {
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly store = inject(Store);
+
     scheduledStatuses = new BehaviorSubject<ScheduledStatusNotification[]>([]);
 
-    constructor(
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly store: Store) {
+    constructor() {
 
         this.fetchScheduledStatus();
     }

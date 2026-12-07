@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChildren, QueryList, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef, ChangeDetectionStrategy, inject, input, viewChildren, viewChild, signal } from '@angular/core';
 import { HttpErrorResponse, HttpClient, HttpHeaders } from '@angular/common/http';
-import { Subscription } from 'rxjs';
+import { Subscription, lastValueFrom } from 'rxjs';
 
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
 import { ToolsService, OpenThreadEvent } from '../../../services/tools.service';
@@ -15,33 +15,44 @@ import { TimeLineModeEnum } from '../../../states/settings.state';
 import { BrowseBase } from '../../common/browse-base';
 import { SettingsService } from '../../../services/settings.service';
 import { scrollToTopAnimated } from '../../../tools/scroll.tools';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-thread',
     templateUrl: '../stream-statuses/stream-statuses.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['../stream-statuses/stream-statuses.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../stream-statuses/stream-statuses.component.scss'],
+    imports: [StatusComponent, WaitingAnimationComponent]
 })
 export class ThreadComponent extends BrowseBase {
-    statuses: StatusWrapper[] = [];
-    displayError: string;
-    isLoading = true;
+    private readonly settingsService = inject(SettingsService);
+    private readonly httpClient = inject(HttpClient);
+    private readonly notificationService = inject(NotificationService);
+    private readonly userNotificationService = inject(UserNotificationService);
+    private readonly toolsService = inject(ToolsService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+
+    readonly statuses = signal<StatusWrapper[]>([]);
+    private readonly _displayError = signal<string | undefined>(undefined); //TODO: check this
+    get displayError(): string | undefined {
+        return this._displayError();
+    }
+    readonly isLoading = signal(true);
     isThread = true;
-    hasContentWarnings = false;
+    readonly hasContentWarnings = signal<boolean>(false);
     private remoteStatusFetchingDisabled = false;
 
-    context = 'thread';
+    readonly context = signal<'thread'>('thread');
 
-    numNewItems: number; //html compatibility only
-    bufferStream: Status[] = []; //html compatibility only
+    readonly numNewItems = signal<number | undefined>(undefined); //html compatibility only
+    readonly bufferStream = signal<Status[]>([]); //html compatibility only
     streamPositionnedAtTop: boolean = true; //html compatibility only
-    timelineLoadingMode: TimeLineModeEnum = TimeLineModeEnum.OnTop; //html compatibility only
+    readonly timelineLoadingMode = signal<TimeLineModeEnum | undefined>(TimeLineModeEnum.OnTop); //html compatibility only
 
     private lastThreadEvent: OpenThreadEvent;
 
-    @Input() refreshEventEmitter: EventEmitter<any>;
-    @Input() goToTopEventEmitter: EventEmitter<any>;
+    readonly refreshEventEmitter = input<EventEmitter<any>>(undefined);
+    readonly goToTopEventEmitter = input<EventEmitter<any>>(undefined);
 
     @Input('currentThread')
     set currentThread(thread: OpenThreadEvent) {
@@ -51,7 +62,7 @@ export class ThreadComponent extends BrowseBase {
         }
     }
 
-    @ViewChildren(StatusComponent) statusChildren: QueryList<StatusComponent>;
+    readonly statusChildren = viewChildren(StatusComponent);
 
     private newPostSub: Subscription;
     private hideAccountSubscription: Subscription;
@@ -60,59 +71,51 @@ export class ThreadComponent extends BrowseBase {
     private goToTopSubscription: Subscription;
     private responseSubscription: Subscription;
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly httpClient: HttpClient,
-        private readonly notificationService: NotificationService,
-        private readonly userNotificationService: UserNotificationService,
-        private readonly toolsService: ToolsService,
-        private readonly mastodonService: MastodonWrapperService) { 
-            super();
-        }
-
     ngOnInit() {
         let settings = this.settingsService.getSettings();
         this.remoteStatusFetchingDisabled = settings.disableRemoteStatusFetching;
 
-        if (this.refreshEventEmitter) {
-            this.refreshSubscription = this.refreshEventEmitter.subscribe(() => {
+        const refreshEventEmitter = this.refreshEventEmitter();
+        if (refreshEventEmitter) {
+            this.refreshSubscription = refreshEventEmitter.subscribe(() => {
                 this.refresh();
             })
         }
 
-        if (this.goToTopEventEmitter) {
-            this.goToTopSubscription = this.goToTopEventEmitter.subscribe(() => {
+        const goToTopEventEmitter = this.goToTopEventEmitter();
+        if (goToTopEventEmitter) {
+            this.goToTopSubscription = goToTopEventEmitter.subscribe(() => {
                 this.goToTop();
             })
         }
 
         this.newPostSub = this.notificationService.newRespondPostedStream.subscribe((replyData: NewReplyData) => {
             if (replyData) {
-                const repondingStatus = this.statuses.find(x => x.status.id === replyData.uiStatusId);
+                const repondingStatus = this.statuses().find(x => x.status.id === replyData.uiStatusId);
                 const responseStatus = replyData.response;
-                if (repondingStatus && this.statuses[0]) {
-                    this.statuses.push(responseStatus);
+                if (repondingStatus && this.statuses()[0]) {
+                    this.statuses.update(arr => [...arr, responseStatus]);
                 }
             }
         });
 
         this.hideAccountSubscription = this.notificationService.hideAccountUrlStream.subscribe((accountUrl: string) => {
             if (accountUrl) {
-                this.statuses = this.statuses.filter(x => {
+                this.statuses.update(arr => arr.filter(x => {
                     if (x.status.reblog) {
                         return x.status.reblog.account.url != accountUrl;
                     } else {
                         return x.status.account.url != accountUrl;
                     }
-                });
+                }));
             }
         });
 
         this.deleteStatusSubscription = this.notificationService.deletedStatusStream.subscribe((status: StatusWrapper) => {
             if (status) {
-                this.statuses = this.statuses.filter(x => {
+                this.statuses.update(arr => arr.filter(x => {
                     return !(x.status.url.replace('https://', '').split('/')[0] === status.provider.instance && x.status.id === status.status.id);
-                });
+                }));
             }
         });
 
@@ -120,9 +123,9 @@ export class ThreadComponent extends BrowseBase {
             userNotifications.forEach(x => {
                 x.mentions.forEach(y => {
                     if(y.status){
-                        if(this.statuses.map(z => z.status.id).includes(y.status.in_reply_to_id) && !this.statuses.map(z => z.status.uri).includes(y.status.uri)) {
+                        if(this.statuses().map(z => z.status.id).includes(y.status.in_reply_to_id) && !this.statuses().map(z => z.status.uri).includes(y.status.uri)) {
                             let cwResult = this.toolsService.checkContentWarning(y.status);
-                            this.statuses.push(new StatusWrapper(y.status, x.account, cwResult.applyCw, cwResult.hide));
+                            this.statuses.update(arr => [...arr, new StatusWrapper(y.status, x.account, cwResult.applyCw, cwResult.hide)]);
                             return;
                         }
                     }
@@ -140,17 +143,17 @@ export class ThreadComponent extends BrowseBase {
         if (this.responseSubscription) this.responseSubscription.unsubscribe();
     }
 
-    @ViewChild('statusstream') public statustream: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
     goToTop(): any {
-        const stream = this.statustream.nativeElement as HTMLElement;
+        const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
             scrollToTopAnimated(stream);
         }, 0);
     }
 
     private getThread(openThreadEvent: OpenThreadEvent) {
-        this.statuses.length = 0;
-        this.displayError = null;
+        this.statuses.set([]);
+        this._displayError.set(null);
 
         let currentAccount = this.toolsService.getSelectedAccounts()[0];
 
@@ -183,8 +186,8 @@ export class ThreadComponent extends BrowseBase {
             var statusPromise = Promise.resolve(status);
             this.retrieveThread(currentAccount, statusPromise);
         } else {
-            this.isLoading = false;
-            this.displayError = `You need to use your account ${sourceAccount.username}@${sourceAccount.instance} to show this thread`;
+            this.isLoading.set(false);
+            this._displayError.set(`You need to use your account ${sourceAccount.username}@${sourceAccount.instance} to show this thread`);
         }
     }
 
@@ -226,15 +229,15 @@ export class ThreadComponent extends BrowseBase {
                             return 0;
                         });
 
-                        this.statuses = localStatuses;
-                        this.hasContentWarnings = this.statuses.filter(x => x.applyCw).length > 1;
-                        let newPosition = this.statuses.findIndex(x => x.isSelected);
+                        this.statuses.set(localStatuses);
+                        this.hasContentWarnings.set(this.statuses().filter(x => x.applyCw).length > 1);
+                        let newPosition = this.statuses().findIndex(x => x.isSelected);
                         return newPosition;
                     });
             })
             .then((position: number) => {
                 setTimeout(() => {
-                    const el = this.statusChildren.toArray()[position];
+                    const el = this.statusChildren()[position];
                     //el.elem.nativeElement.scrollIntoViewIfNeeded({ behavior: 'auto', block: 'start', inline: 'nearest' });                    
                     scrollIntoView(el.elem.nativeElement, { behavior: 'smooth', block: 'nearest' });
                 }, 250);
@@ -243,7 +246,7 @@ export class ThreadComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, currentAccount);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
             });
     }
 
@@ -258,7 +261,7 @@ export class ThreadComponent extends BrowseBase {
 
             //Pleroma
             if(url.includes('/objects/')){ 
-                var webpage = await this.httpClient.get(url, { responseType: 'text' }).toPromise();
+                var webpage = await lastValueFrom(this.httpClient.get(url, { responseType: 'text' }));
                 id = webpage.split(`<meta content="https://${instance}/notice/`)[1].split('" property="og:url"')[0];
             }           
             
@@ -277,9 +280,9 @@ export class ThreadComponent extends BrowseBase {
     }
 
     refresh(): any {
-        this.isLoading = true;
-        this.displayError = null;
-        this.statuses.length = 0;
+        this.isLoading.set(true);
+        this._displayError.set(null);
+        this.statuses.set([]);
         this.getThread(this.lastThreadEvent);
     }
 
@@ -288,7 +291,7 @@ export class ThreadComponent extends BrowseBase {
     }
 
     removeCw(): boolean {
-        const statuses = this.statusChildren.toArray();
+        const statuses = this.statusChildren();
         statuses.forEach(x => {
             x.removeContentWarning();
             if (x.isSelected) {
@@ -297,7 +300,7 @@ export class ThreadComponent extends BrowseBase {
                 }, 0);
             }
         });
-        this.hasContentWarnings = false;
+        this.hasContentWarnings.set(false);
         return false;
     }
 }

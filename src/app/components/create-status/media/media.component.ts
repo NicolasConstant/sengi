@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 import { Subscription, Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -6,33 +8,35 @@ import { Store } from '@ngxs/store';
 import { MediaService, MediaWrapper } from '../../../services/media.service';
 import { ToolsService } from '../../../services/tools.service';
 import { AccountInfo } from '../../../states/accounts.state';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-media',
     templateUrl: './media.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./media.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./media.component.scss'],
+    imports: [WaitingAnimationComponent, FaIconComponent, FormsModule]
 })
 export class MediaComponent implements OnInit, OnDestroy {
+    private readonly store = inject(Store);
+    private readonly toolsService = inject(ToolsService);
+    private readonly mediaService = inject(MediaService);
+
     faTimes = faTimes;
-    media: MediaWrapper[] = [];
+    readonly media = signal<MediaWrapper[]>([]);
     private mediaSub: Subscription;
 
     private accounts$: Observable<AccountInfo[]>;
     private accountSub: Subscription;
 
-    constructor(
-        private readonly store: Store,
-        private readonly toolsService: ToolsService,
-        private readonly mediaService: MediaService) {
+    constructor() {
             
         this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
         this.mediaSub = this.mediaService.mediaSubject.subscribe((media: MediaWrapper[]) => {
-            this.media = media;
+            this.media.set(media);
         });
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {

@@ -8,8 +8,8 @@ describe.skip('FavoritesComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ FavoritesComponent ]
-    })
+    imports: [FavoritesComponent]
+})
     .compileComponents();
   });
 

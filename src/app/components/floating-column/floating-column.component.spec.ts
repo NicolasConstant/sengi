@@ -8,8 +8,8 @@ describe.skip('FloatingColumnComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ FloatingColumnComponent ]
-    })
+    imports: [FloatingColumnComponent]
+})
     .compileComponents();
   });
 

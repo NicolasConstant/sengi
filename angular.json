@@ -15,10 +15,7 @@
             "outputPath": "dist",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": [
-              "zone.js",
-              "src/polyfills.ts"
-            ],
+            "polyfills": [],
             "tsConfig": "src/tsconfig.app.json",
             "assets": [
               "src/assets",

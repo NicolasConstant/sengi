@@ -8,8 +8,8 @@ describe.skip('EmojiPickerComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ EmojiPickerComponent ]
-    })
+    imports: [EmojiPickerComponent]
+})
     .compileComponents();
   });
 

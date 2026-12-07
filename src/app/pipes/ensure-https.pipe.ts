@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-    standalone: false,
-    name: 'ensureHttps'
-})
+@Pipe({ name: 'ensureHttps' })
 export class EnsureHttpsPipe implements PipeTransform {
     transform(value: string, args?: any): any {
         if(!value) return value;

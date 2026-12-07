@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
 
 import { Status, Notification } from "./models/mastodon.interfaces";
@@ -10,12 +10,11 @@ import { InstanceInfo, ToolsService } from "./tools.service";
 
 @Injectable()
 export class StreamingService {
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly toolsService = inject(ToolsService);
+
 
     public readonly nbStatusPerIteration: number = 20;
-
-    constructor(
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly toolsService: ToolsService) { }
 
     getStreaming(accountInfo: AccountInfo, stream: StreamElement, since_id: string = null): StreamingWrapper {
         //new EventSourceStreaminWrapper(accountInfo, stream);

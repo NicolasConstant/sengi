@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { AccountInfo } from '../states/accounts.state';
@@ -11,12 +11,11 @@ import { NotificationService } from './notification.service';
     providedIn: 'root'
 })
 export class MediaService {
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+
     mediaSubject: BehaviorSubject<MediaWrapper[]> = new BehaviorSubject<MediaWrapper[]>([]);
     fileCache: { [url: string]: File } = {};
-
-    constructor(
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService) { }
 
     uploadMedia(account: AccountInfo, files: File[]) {
         for (let file of files) {

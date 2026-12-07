@@ -1,39 +1,41 @@
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faLink, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
 
 import { SettingsService } from '../../../../../services/settings.service';
 import { Attachment } from '../../../../../services/models/mastodon.interfaces';
 import { StatusWrapper } from '../../../../../models/common.model';
 import { OpenThreadEvent } from '../../../../../services/tools.service';
+import { EnsureHttpsPipe } from '../../../../../pipes/ensure-https.pipe';
 
 @Component({
-    standalone: false,
     selector: 'app-attachement-image',
     templateUrl: './attachement-image.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./attachement-image.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./attachement-image.component.scss'],
+    imports: [FaIconComponent, EnsureHttpsPipe]
 })
 export class AttachementImageComponent implements OnInit {
+    private readonly settingsService = inject(SettingsService);
+
     faLink = faLink;
     faExternalLinkAlt = faExternalLinkAlt;
-    displayAltLabel: boolean;
+    readonly displayAltLabel = signal<boolean>(false);
 
     @Input() attachment: Attachment;
-    @Input() status: StatusWrapper;
-    @Output() openEvent = new EventEmitter<void>();
-    @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
+    readonly status = input<StatusWrapper>();
+    readonly openEvent = output<void>();
+    readonly browseThreadEvent = output<OpenThreadEvent>();
 
-    constructor(
-        private readonly settingsService: SettingsService
-    ) { 
-        this.displayAltLabel = this.settingsService.getSettings().enableAltLabel;
+    constructor() {
+        this.displayAltLabel.set(this.settingsService.getSettings().enableAltLabel);
     }
 
     ngOnInit() {
     }
 
     attachmentSelected(): boolean {
-        this.openEvent.next();
+        this.openEvent.emit();
         return false;
     }
 
@@ -43,10 +45,11 @@ export class AttachementImageComponent implements OnInit {
     }
 
     openStatus(): boolean {
-        if(!this.status) return false;
+        const status = this.status();
+        if(!status) return false;
 
-        const openThreadEvent = new OpenThreadEvent(this.status.status, this.status.provider);
-        this.browseThreadEvent.next(openThreadEvent);
+        const openThreadEvent = new OpenThreadEvent(status.status, status.provider);
+        this.browseThreadEvent.emit(openThreadEvent);
 
         return false;
     }

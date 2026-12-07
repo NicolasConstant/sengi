@@ -1,9 +1,17 @@
-<div class="follow flexcroll" #accountslist (scroll)="onScroll()" >    
-    <div class="accounts" *ngIf="accounts.length > 0">
-        <app-account class="account" *ngFor="let account of accounts"
-            [account]="account"
-            (accountSelected)="browseAccount($event)"></app-account>
+<div class="follow flexcroll" #accountslist (scroll)="onScroll()" >
+  @if (accounts().length > 0) {
+    <div class="accounts">
+      @for (account of accounts(); track account) {
+        <app-account class="account"
+          [account]="account"
+        (accountSelected)="browseAccount($event)"></app-account>
+      }
     </div>
-    <div *ngIf="accounts.length === 0 && !isLoading" class="follow__empty"> There is nothing here! </div>
-    <app-waiting-animation *ngIf="isLoading" class="waiting-icon"></app-waiting-animation>
+  }
+  @if (accounts().length === 0 && !isLoading()) {
+    <div class="follow__empty"> There is nothing here! </div>
+  }
+  @if (isLoading()) {
+    <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+  }
 </div>

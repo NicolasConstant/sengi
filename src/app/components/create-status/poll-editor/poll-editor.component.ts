@@ -1,43 +1,45 @@
-import { Component, Input, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, SimpleChanges, ChangeDetectionStrategy, input, signal } from '@angular/core';
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 
-import { PollEntry } from './poll-entry/poll-entry.component';
+import { PollEntry, PollEntryComponent } from './poll-entry/poll-entry.component';
 import { PollParameters } from '../../../services/mastodon.service';
 import { Poll } from '../../../services/models/mastodon.interfaces';
+import { FormsModule } from '@angular/forms';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
-    standalone: false,
     selector: 'app-poll-editor',
     templateUrl: './poll-editor.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./poll-editor.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./poll-editor.component.scss'],
+    imports: [PollEntryComponent, FormsModule, FaIconComponent]
 })
 export class PollEditorComponent implements OnInit {
     faPlus = faPlus;
 
     private entryUuid: number = 0;
-    entries: PollEntry[] = [];
-    delayChoice: Delay[] = [];
-    selectedId: string;
+    readonly entries = signal<PollEntry[]>([]);
+    readonly delayChoice = signal<Delay[]>([]);
+    readonly selectedId = signal<string | undefined>(undefined);
     private multiSelected: boolean;
 
-    @Input() oldPoll: Poll;
+    readonly oldPoll = input<Poll>();
 
     constructor() {
-        this.entries.push(new PollEntry(this.getEntryUuid(), this.multiSelected));
-        this.entries.push(new PollEntry(this.getEntryUuid(), this.multiSelected));
+        this.entries.update(arr => [...arr, new PollEntry(this.getEntryUuid(), this.multiSelected)]);
+        this.entries.update(arr => [...arr, new PollEntry(this.getEntryUuid(), this.multiSelected)]);
 
-        this.delayChoice.push(new Delay(60 * 5, "5 minutes"));
-        this.delayChoice.push(new Delay(60 * 30, "30 minutes"));
-        this.delayChoice.push(new Delay(60 * 60, "1 hour"));
-        this.delayChoice.push(new Delay(60 * 60 * 6, "6 hours"));
-        this.delayChoice.push(new Delay(60 * 60 * 24, "1 day"));
-        this.delayChoice.push(new Delay(60 * 60 * 24 * 3, "3 days"));
-        this.delayChoice.push(new Delay(60 * 60 * 24 * 7, "7 days"));
-        this.delayChoice.push(new Delay(60 * 60 * 24 * 15, "15 days"));
-        this.delayChoice.push(new Delay(60 * 60 * 24 * 30, "30 days"));
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 5, "5 minutes")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 30, "30 minutes")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60, "1 hour")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60 * 6, "6 hours")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60 * 24, "1 day")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60 * 24 * 3, "3 days")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60 * 24 * 7, "7 days")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60 * 24 * 15, "15 days")]);
+        this.delayChoice.update(arr => [...arr, new Delay(60 * 60 * 24 * 30, "30 days")]);
 
-        this.selectedId = this.delayChoice[4].id;
+        this.selectedId.set(this.delayChoice()[4].id);
     }
 
     ngOnInit() {
@@ -46,7 +48,7 @@ export class PollEditorComponent implements OnInit {
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['oldPoll']) {
-            this.loadPollParameters(this.oldPoll);
+            this.loadPollParameters(this.oldPoll());
         }
     }
 
@@ -56,40 +58,40 @@ export class PollEditorComponent implements OnInit {
     }
 
     addEntry(): boolean {
-        this.entries.push(new PollEntry(this.getEntryUuid(), this.multiSelected));
+        this.entries.update(arr => [...arr, new PollEntry(this.getEntryUuid(), this.multiSelected)]);
         return false;
     }
 
     removeElement(entry: PollEntry) {
-        this.entries = this.entries.filter(x => x.id != entry.id);
+        this.entries.update(entries => entries.filter(x => x.id != entry.id));
     }
 
     toogleMulti() {
         this.multiSelected = !this.multiSelected;
-        this.entries.forEach((e: PollEntry) => {
+        this.entries().forEach((e: PollEntry) => {
             e.isMulti = this.multiSelected;
         });
     }
 
     getPollParameters(): PollParameters {
         let params = new PollParameters();
-        params.expires_in = this.delayChoice.find(x => x.id === this.selectedId).delayInSeconds;
+        params.expires_in = this.delayChoice().find(x => x.id === this.selectedId()).delayInSeconds;
         params.multiple = this.multiSelected;
-        params.options = this.entries.map(x => x.label);
+        params.options = this.entries().map(x => x.label);
         params.hide_totals = false;
         return params;
     }
 
     private loadPollParameters(poll: Poll) {
-        if(!this.oldPoll) return;
+        if(!this.oldPoll()) return;
 
         const isMulti = poll.multiple;
 
-        this.entries.length = 0;
+        this.entries.set([]);
         for (let o of poll.options) {
             const entry = new PollEntry(this.getEntryUuid(), isMulti);
             entry.label = o.title;
-            this.entries.push(entry);
+            this.entries.update(arr => [...arr, entry]);
         }
     }
 }

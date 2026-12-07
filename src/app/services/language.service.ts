@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { ILanguage } from '../states/settings.state';
@@ -9,13 +9,13 @@ import { SettingsService } from './settings.service';
     providedIn: 'root'
 })
 export class LanguageService {
+    private settingsService = inject(SettingsService);
+    private electronService = inject(MyElectronService);
+
     configuredLanguagesChanged = new BehaviorSubject<ILanguage[]>([]);
     selectedLanguageChanged = new BehaviorSubject<ILanguage>(null);
 
-    constructor(
-        private settingsService: SettingsService,
-        private electronService: MyElectronService
-    ) {
+    constructor() {
         this.configuredLanguagesChanged.next(this.getConfiguredLanguages());
         this.selectedLanguageChanged.next(this.getSelectedLanguage());
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -9,14 +9,13 @@ import { ToolsService } from './tools.service';
 
 @Injectable()
 export class NotificationService {
+    private readonly toolsService = inject(ToolsService);
+
     public restartNotificationStream = new Subject<string>();
     public notifactionStream = new Subject<NotificationData>();
     public newRespondPostedStream = new Subject<NewReplyData>();
     public hideAccountUrlStream = new Subject<string>();
     public deletedStatusStream = new Subject<StatusWrapper>();
-
-    constructor(private readonly toolsService: ToolsService) {
-    }
 
     public notify(avatar: string, errorCode: number, message: string, isError: boolean) {
         let newNotification = new NotificationData(avatar, errorCode, message, isError);

@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal } from '@angular/core';
 import { Subject, Subscription, Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
 
@@ -9,67 +9,70 @@ import { AccountInfo } from '../../../states/accounts.state';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
 
 @Component({
-    standalone: false,
     selector: 'app-hashtag',
     templateUrl: './hashtag.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./hashtag.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./hashtag.component.scss'],
+    imports: [StreamStatusesComponent]
 })
 export class HashtagComponent implements OnInit, OnDestroy {
-    @Input() refreshEventEmitter: EventEmitter<any>;
-    @Input() goToTopEventEmitter: EventEmitter<any>;
+    private readonly store = inject(Store);
+    private readonly toolsService = inject(ToolsService);
+    private readonly mastodonService = inject(MastodonWrapperService);
 
-    @Output() browseAccountEvent = new EventEmitter<string>();
-    @Output() browseHashtagEvent = new EventEmitter<string>();
-    @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
+    readonly refreshEventEmitter = input<EventEmitter<any>>(undefined);
+    readonly goToTopEventEmitter = input<EventEmitter<any>>(undefined);
 
-    private _hashtagElement: StreamElement;
+    readonly browseAccountEvent = output<string>();
+    readonly browseHashtagEvent = output<string>();
+    readonly browseThreadEvent = output<OpenThreadEvent>();
+
+    private readonly _hashtagElement = signal<StreamElement | undefined>(undefined);
     @Input()
     set hashtagElement(hashtagElement: StreamElement){
-        this._hashtagElement = hashtagElement;
+        this._hashtagElement.set(hashtagElement);
         this.lastUsedAccount = this.toolsService.getSelectedAccounts()[0];
     }
     get hashtagElement(): StreamElement{
-        return this._hashtagElement;
+        return this._hashtagElement()!;
     }
 
 
-    @ViewChild('appStreamStatuses') appStreamStatuses: StreamStatusesComponent;
+    readonly appStreamStatuses = viewChild<StreamStatusesComponent>('appStreamStatuses');
 
     goToTopSubject: Subject<void> = new Subject<void>();
 
     private lastUsedAccount: AccountInfo;
     private refreshSubscription: Subscription;
     private goToTopSubscription: Subscription;
-    isHashtagFollowingAvailable: boolean;
-    isFollowingHashtag: boolean;
+    readonly isHashtagFollowingAvailable = signal<boolean>(false);
+    readonly isFollowingHashtag = signal<boolean>(false);
 
     private accounts$: Observable<AccountInfo[]>;
 
     private accountSub: Subscription;
 
-    followingLoading: boolean;
-    unfollowingLoading: boolean;
+    readonly followingLoading = signal<boolean>(false);
+    readonly unfollowingLoading = signal<boolean>(false);
 
-    columnAdded: boolean;
+    readonly columnAdded = signal<boolean>(false);
 
-    constructor(
-        private readonly store: Store,
-        private readonly toolsService: ToolsService,
-        private readonly mastodonService: MastodonWrapperService) {
+    constructor() {
             this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
         }
 
 
     ngOnInit() {
-        if(this.refreshEventEmitter) {
-            this.refreshSubscription = this.refreshEventEmitter.subscribe(() => {
+        const refreshEventEmitter = this.refreshEventEmitter();
+        if(refreshEventEmitter) {
+            this.refreshSubscription = refreshEventEmitter.subscribe(() => {
                 this.refresh();
             })
         }
 
-        if(this.goToTopEventEmitter) {
-            this.goToTopSubscription = this.goToTopEventEmitter.subscribe(() => {
+        const goToTopEventEmitter = this.goToTopEventEmitter();
+        if(goToTopEventEmitter) {
+            this.goToTopSubscription = goToTopEventEmitter.subscribe(() => {
                 this.goToTop();
             })
         }
@@ -103,7 +106,7 @@ export class HashtagComponent implements OnInit, OnDestroy {
         const newStream = new StreamElement(StreamTypeEnum.tag, `${hashtag}`, this.lastUsedAccount.id, hashtag, null, null, this.lastUsedAccount.instance);
         this.store.dispatch([new AddStream(newStream)]);
 
-        this.columnAdded = true;
+        this.columnAdded.set(true);
 
         return false;
     }
@@ -111,59 +114,59 @@ export class HashtagComponent implements OnInit, OnDestroy {
     refresh(): any {
         this.lastUsedAccount = this.toolsService.getSelectedAccounts()[0];
         this.updateHashtagFollowStatus(this.lastUsedAccount);
-        if (this.isHashtagFollowingAvailable) {
+        if (this.isHashtagFollowingAvailable()) {
             this.checkIfFollowingHashtag(this.lastUsedAccount);
         }
-        this.appStreamStatuses.refresh();
+        this.appStreamStatuses().refresh();
     }
 
     browseAccount(account: string) {
-        this.browseAccountEvent.next(account);
+        this.browseAccountEvent.emit(account);
     }
 
     browseHashtag(hashtag: string) {
         if(this.hashtagElement.tag === hashtag) return false;
 
-        this.browseHashtagEvent.next(hashtag);
+        this.browseHashtagEvent.emit(hashtag);
     }
 
     browseThread(openThreadEvent: OpenThreadEvent): void {
-        this.browseThreadEvent.next(openThreadEvent);
+        this.browseThreadEvent.emit(openThreadEvent);
     }
 
     private updateHashtagFollowStatus(account: AccountInfo): void {
         this.toolsService.getInstanceInfo(account).then(instanceInfo => {
             if (instanceInfo.major >= 4) {
-                this.isHashtagFollowingAvailable = true;
+                this.isHashtagFollowingAvailable.set(true);
                 this.checkIfFollowingHashtag(account);
             } else {
-                this.isHashtagFollowingAvailable = false;
+                this.isHashtagFollowingAvailable.set(false);
             }
         });
     }
 
     private checkIfFollowingHashtag(account: AccountInfo): void {
         this.mastodonService.getHashtag(account, this.hashtagElement.tag).then(tag => {
-            this.isFollowingHashtag = tag.following;
+            this.isFollowingHashtag.set(tag.following);
         });
     }
 
     followThisHashtag(event): boolean {
-        this.followingLoading = true;
+        this.followingLoading.set(true);
         event.stopPropagation();
         this.mastodonService.followHashtag(this.lastUsedAccount, this.hashtagElement.tag).then(tag => {
-            this.isFollowingHashtag = tag.following;
-            this.followingLoading = false;
+            this.isFollowingHashtag.set(tag.following);
+            this.followingLoading.set(false);
         });
         return false
     }
 
     unfollowThisHashtag(event): boolean {
-        this.unfollowingLoading = true;
+        this.unfollowingLoading.set(true);
         event.stopPropagation();
         this.mastodonService.unfollowHashtag(this.lastUsedAccount, this.hashtagElement.tag).then(tag => {
-            this.isFollowingHashtag = tag.following;
-            this.unfollowingLoading = false;
+            this.isFollowingHashtag.set(tag.following);
+            this.unfollowingLoading.set(false);
         });
         return false
     }

@@ -1,66 +1,89 @@
-<div class="galery" *ngIf="imageAttachments.length > 0">
-    <div class="galery__image" *ngIf="imageAttachments.length === 1">
-        <app-attachement-image class="galery__img--1" [attachment]="imageAttachments[0]"
-            (openEvent)="attachmentSelected('image', 0)">
+@if (imageAttachments().length > 0) {
+  <div class="galery">
+    @if (imageAttachments().length === 1) {
+      <div class="galery__image">
+        <app-attachement-image class="galery__img--1" [attachment]="imageAttachments()[0]"
+          (openEvent)="attachmentSelected('image', 0)">
         </app-attachement-image>
-    </div>
-
-    <div class="galery__image" *ngIf="imageAttachments.length === 2">
-        <app-attachement-image class="galery__img--2" [attachment]="imageAttachments[0]"
-            (openEvent)="attachmentSelected('image', 0)">
+      </div>
+    }
+    @if (imageAttachments().length === 2) {
+      <div class="galery__image">
+        <app-attachement-image class="galery__img--2" [attachment]="imageAttachments()[0]"
+          (openEvent)="attachmentSelected('image', 0)">
         </app-attachement-image>
-        <app-attachement-image class="galery__img--2" [attachment]="imageAttachments[1]"
-            (openEvent)="attachmentSelected('image', 1)">
+        <app-attachement-image class="galery__img--2" [attachment]="imageAttachments()[1]"
+          (openEvent)="attachmentSelected('image', 1)">
         </app-attachement-image>
-    </div>
-
-    <div class="galery__image" *ngIf="imageAttachments.length === 3">
-        <app-attachement-image class="galery__img--3-1" [attachment]="imageAttachments[0]"
-            (openEvent)="attachmentSelected('image', 0)">
+      </div>
+    }
+    @if (imageAttachments().length === 3) {
+      <div class="galery__image">
+        <app-attachement-image class="galery__img--3-1" [attachment]="imageAttachments()[0]"
+          (openEvent)="attachmentSelected('image', 0)">
         </app-attachement-image>
-        <app-attachement-image class="galery__img--3-2" [attachment]="imageAttachments[1]"
-            (openEvent)="attachmentSelected('image', 1)">
+        <app-attachement-image class="galery__img--3-2" [attachment]="imageAttachments()[1]"
+          (openEvent)="attachmentSelected('image', 1)">
         </app-attachement-image>
-        <app-attachement-image class="galery__img--3-2" [attachment]="imageAttachments[2]"
-            (openEvent)="attachmentSelected('image', 2)">
+        <app-attachement-image class="galery__img--3-2" [attachment]="imageAttachments()[2]"
+          (openEvent)="attachmentSelected('image', 2)">
         </app-attachement-image>
-    </div>
-
-    <div class="galery__image" *ngIf="imageAttachments.length > 3">        
-        <app-attachement-image *ngFor="let image of imageAttachments; index as i" class="galery__img--4" 
-            [attachment]="imageAttachments[i]"
+      </div>
+    }
+    @if (imageAttachments().length > 3) {
+      <div class="galery__image">
+        @for (image of imageAttachments(); track image; let i = $index) {
+          <app-attachement-image class="galery__img--4"
+            [attachment]="imageAttachments()[i]"
             (openEvent)="attachmentSelected('image', i)">
-        </app-attachement-image>
-    </div>
-</div>
+          </app-attachement-image>
+        }
+      </div>
+    }
+  </div>
+}
 
-<div class="galery galery__hover" *ngIf="videoAttachments.length > 0">
+@if (videoAttachments().length > 0) {
+  <div class="galery galery__hover">
     <video #videoPlayer class="galery__video" role="application" loop>
-        <source src="{{ videoAttachments[0].url }}" type="video/mp4">
+      <source src="{{ videoAttachments()[0].url }}" type="video/mp4">
     </video>
     <div class="galery__play-control">
-        <a href class="galery__control--button" (click)="onPlay()" *ngIf="!isPlaying">
-            <fa-icon [icon]="faPlay"></fa-icon>
+      @if (!isPlaying) {
+        <a href class="galery__control--button" (click)="onPlay()">
+          <fa-icon [icon]="faPlay"></fa-icon>
         </a>
+      }
     </div>
     <div class="galery__control">
-        <a href class="galery__control--button" (click)="onPlay()">
-            <fa-icon [icon]="faPause" *ngIf="isPlaying"></fa-icon>
-        </a>
-        <a href class="galery__control--button galery__control--expand" (click)="onExpand()">
-            <fa-icon [icon]="faExpand"></fa-icon>
-        </a>
-        <a href class="galery__control--button galery__control--mute" (click)="onMute()">
-            <fa-icon [icon]="faVolumeUp" *ngIf="!isMuted"></fa-icon>
-            <fa-icon [icon]="faVolumeMute" *ngIf="isMuted"></fa-icon>
-        </a>
+      <a href class="galery__control--button" (click)="onPlay()">
+        @if (isPlaying) {
+          <fa-icon [icon]="faPause"></fa-icon>
+        }
+      </a>
+      <a href class="galery__control--button galery__control--expand" (click)="onExpand()">
+        <fa-icon [icon]="faExpand"></fa-icon>
+      </a>
+      <a href class="galery__control--button galery__control--mute" (click)="onMute()">
+        @if (!isMuted) {
+          <fa-icon [icon]="faVolumeUp"></fa-icon>
+        }
+        @if (isMuted) {
+          <fa-icon [icon]="faVolumeMute"></fa-icon>
+        }
+      </a>
     </div>
-</div>
-<div *ngIf="audioAttachments.length > 0">
-    <div *ngFor="let a of audioAttachments">
+  </div>
+}
+@if (audioAttachments().length > 0) {
+  <div>
+    @for (a of audioAttachments(); track a) {
+      <div>
         <audio controls class="audio">
-            <source src="{{ a.url }}" type="{{ a.audioType }}">
-            Your browser does not support the audio element.
+          <source src="{{ a.url }}" type="{{ a.audioType }}">
+          Your browser does not support the audio element.
         </audio>
-    </div>
-</div>
+      </div>
+    }
+  </div>
+}

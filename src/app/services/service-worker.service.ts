@@ -1,4 +1,4 @@
-import { Injectable, ApplicationRef } from '@angular/core';
+import { Injectable, ApplicationRef, inject } from '@angular/core';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { interval, concat, BehaviorSubject, filter, tap } from 'rxjs';
 
@@ -8,12 +8,15 @@ import { NotificationService } from './notification.service';
     providedIn: 'root'
 })
 export class ServiceWorkerService {
+    private updates = inject(SwUpdate);
+    private notificationService = inject(NotificationService);
+
     private isListening = false;
 
-    constructor(
-        appRef: ApplicationRef,
-        private updates: SwUpdate,
-        private notificationService: NotificationService) {
+    constructor() {
+        const appRef = inject(ApplicationRef);
+        const updates = this.updates;
+
 
         //https://angular.io/guide/service-worker-communications
 

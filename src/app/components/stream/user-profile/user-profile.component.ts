@@ -1,5 +1,7 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal } from '@angular/core';
+import { NgStyle, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUser, faHourglassHalf, faUserCheck, faExclamationTriangle, faLink, faLock } from "@fortawesome/free-solid-svg-icons";
 import { faUser as faUserRegular } from "@fortawesome/free-regular-svg-icons";
 import { Observable, Subscription } from 'rxjs';
@@ -15,15 +17,27 @@ import { EmojiConverter, EmojiTypeEnum } from '../../../tools/emoji.tools';
 import { scrollToTopAnimated } from '../../../tools/scroll.tools';
 import { NavigationService } from '../../../services/navigation.service';
 import { BrowseBase } from '../../common/browse-base';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
+import { StatusUserContextMenuComponent } from '../status/action-bar/status-user-context-menu/status-user-context-menu.component';
+import { DatabindedTextComponent } from '../status/databinded-text/databinded-text.component';
+import { StatusComponent } from '../status/status.component';
+import { AttachementImageComponent } from '../status/attachements/attachement-image/attachement-image.component';
+import { AccountEmojiPipe } from '../../../pipes/account-emoji.pipe';
 
 @Component({
-    standalone: false,
     selector: 'app-user-profile',
     templateUrl: './user-profile.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./user-profile.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./user-profile.component.scss'],
+    imports: [NgStyle, FaIconComponent, WaitingAnimationComponent, StatusUserContextMenuComponent, NgClass, DatabindedTextComponent, StatusComponent, AttachementImageComponent, AccountEmojiPipe]
 })
 export class UserProfileComponent extends BrowseBase {
+    private readonly store = inject(Store);
+    private readonly navigationService = inject(NavigationService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly toolsService = inject(ToolsService);
+
     private emojiConverter = new EmojiConverter();
 
     faUser = faUser;
@@ -34,25 +48,25 @@ export class UserProfileComponent extends BrowseBase {
     faLink = faLink;
     faLock = faLock;
 
-    displayedAccount: Account;
-    hasNote: boolean;
+    readonly displayedAccount = signal<Account | undefined>(undefined);
+    readonly hasNote = signal<boolean>(false);
 
-    note: string;
+    readonly note = signal<string | undefined>(undefined);
 
-    isLoading: boolean;
-    loadingRelationShip = false;
-    relationShipError = false;
-    showFloatingHeader = false;
-    showFloatingStatusMenu = false;
+    readonly isLoading = signal<boolean>(false);
+    readonly loadingRelationShip = signal(false);
+    readonly relationShipError = signal(false);
+    readonly showFloatingHeader = signal(false);
+    readonly showFloatingStatusMenu = signal(false);
 
     private maxReached = false;
     private maxId: string;
-    statusLoading: boolean;
+    readonly statusLoading = signal<boolean>(false);
     error: string;
 
-    relationship: Relationship;
-    statuses: StatusWrapper[] = [];
-    pinnedStatuses: StatusWrapper[] = [];
+    readonly relationship = signal<Relationship | undefined>(undefined);
+    readonly statuses = signal<StatusWrapper[]>([]);
+    readonly pinnedStatuses = signal<StatusWrapper[]>([]);
 
     profileSection: 'fields' | 'choices' | 'hashtags' = 'fields';
     statusSection: 'status' | 'replies' | 'media' = 'status';
@@ -66,47 +80,44 @@ export class UserProfileComponent extends BrowseBase {
     private refreshSubscription: Subscription;
     private goToTopSubscription: Subscription;
 
-    @ViewChild('statusstream') public statustream: ElementRef;
-    @ViewChild('profilestatuses') public profilestatuses: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
+    public readonly profilestatuses = viewChild<ElementRef>('profilestatuses');
 
-    @Input() refreshEventEmitter: EventEmitter<any>;
-    @Input() goToTopEventEmitter: EventEmitter<any>;
+    readonly refreshEventEmitter = input<EventEmitter<any>>(undefined);
+    readonly goToTopEventEmitter = input<EventEmitter<any>>(undefined);
 
     @Input('currentAccount')
     set currentAccount(accountName: string) {
         this.load(accountName);
     }
 
-    constructor(
-        private readonly store: Store,
-        private readonly navigationService: NavigationService,
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly toolsService: ToolsService) {
+    constructor() {
 
         super();
         this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
-        if (this.refreshEventEmitter) {
-            this.refreshSubscription = this.refreshEventEmitter.subscribe(() => {
+        const refreshEventEmitter = this.refreshEventEmitter();
+        if (refreshEventEmitter) {
+            this.refreshSubscription = refreshEventEmitter.subscribe(() => {
                 this.refresh();
             })
         }
 
-        if (this.goToTopEventEmitter) {
-            this.goToTopSubscription = this.goToTopEventEmitter.subscribe(() => {
+        const goToTopEventEmitter = this.goToTopEventEmitter();
+        if (goToTopEventEmitter) {
+            this.goToTopSubscription = goToTopEventEmitter.subscribe(() => {
                 this.goToTop();
             })
         }
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
-            if (this.displayedAccount) {
+            if (this.displayedAccount()) {
                 const userAccount = accounts.filter(x => x.isSelected)[0];
 
-                this.loadingRelationShip = true;
-                this.relationShipError = false;
+                this.loadingRelationShip.set(true);
+                this.relationShipError.set(false);
                 this.toolsService.findAccount(userAccount, this.lastAccountName)
                     .then((account: Account) => {
                         if (!account) throw Error(`Could not find ${this.lastAccountName}`);
@@ -115,19 +126,19 @@ export class UserProfileComponent extends BrowseBase {
                     })
                     .catch((err) => {
                         console.error(err);
-                        this.relationShipError = true;
+                        this.relationShipError.set(true);
                     })
                     .then(() => {
-                        this.loadingRelationShip = false;
+                        this.loadingRelationShip.set(false);
                     });
             }
         });
 
         this.deleteStatusSubscription = this.notificationService.deletedStatusStream.subscribe((status: StatusWrapper) => {
             if (status) {
-                this.statuses = this.statuses.filter(x => {
+                this.statuses.update(arr => arr.filter(x => {
                     return !(x.status.url.replace('https://', '').split('/')[0] === status.provider.instance && x.status.id === status.status.id);
-                });
+                }));
             }
         });
     }
@@ -140,40 +151,40 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     goToTop(): any {
-        const stream = this.statustream.nativeElement as HTMLElement;
+        const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
             scrollToTopAnimated(stream);
         }, 0);
     }
 
     private load(accountName: string) {
-        this.statuses.length = 0;
-        this.pinnedStatuses.length = 0;
+        this.statuses.set([]);
+        this.pinnedStatuses.set([]);
 
-        this.displayedAccount = null;
-        this.isLoading = true;
-        this.showFloatingHeader = false;
-        this.isSwitchingSection = false;
+        this.displayedAccount.set(null);
+        this.isLoading.set(true);
+        this.showFloatingHeader.set(false);
+        this.isSwitchingSection.set(false);
 
         this.lastAccountName = accountName;
         this.currentlyUsedAccount = this.toolsService.getSelectedAccounts()[0];
 
         return this.toolsService.findAccount(this.currentlyUsedAccount, this.lastAccountName)
             .then((account: Account) => {
-                this.isLoading = false;
-                this.statusLoading = true;
+                this.isLoading.set(false);
+                this.statusLoading.set(true);
 
                 if (!account) throw Error(`Could not find ${this.lastAccountName}`);
 
-                this.displayedAccount = this.fixPleromaFieldsUrl(account);
-                this.hasNote = account && account.note && account.note !== '<p></p>';
-                if (this.hasNote) {
-                    this.note = this.emojiConverter.applyEmojis(account.emojis, account.note, EmojiTypeEnum.medium);
+                this.displayedAccount.set(this.fixPleromaFieldsUrl(account));
+                this.hasNote.set(account && account.note && account.note !== '<p></p>');
+                if (this.hasNote()) {
+                    this.note.set(this.emojiConverter.applyEmojis(account.emojis, account.note, EmojiTypeEnum.medium));
                 }
 
-                const getFollowStatusPromise = this.getFollowStatus(this.currentlyUsedAccount, this.displayedAccount);
-                const getStatusesPromise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount, false, true, null);
-                const getPinnedStatusesPromise = this.getPinnedStatuses(this.currentlyUsedAccount, this.displayedAccount);
+                const getFollowStatusPromise = this.getFollowStatus(this.currentlyUsedAccount, this.displayedAccount());
+                const getStatusesPromise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount(), false, true, null);
+                const getPinnedStatusesPromise = this.getPinnedStatuses(this.currentlyUsedAccount, this.displayedAccount());
 
                 return Promise.all([getFollowStatusPromise, getStatusesPromise, getPinnedStatusesPromise]);
             })
@@ -181,8 +192,8 @@ export class UserProfileComponent extends BrowseBase {
                 console.error(err);
             })
             .then(() => {
-                this.isLoading = false;
-                this.statusLoading = false;
+                this.isLoading.set(false);
+                this.statusLoading.set(false);
             });
     }
 
@@ -205,7 +216,7 @@ export class UserProfileComponent extends BrowseBase {
                     status.pinned = true;
                     let cwPolicy = this.toolsService.checkContentWarning(status);
                     const wrapper = new StatusWrapper(cwPolicy.status, userAccount, cwPolicy.applyCw, cwPolicy.hide);
-                    this.pinnedStatuses.push(wrapper);
+                    this.pinnedStatuses.update(arr => [...arr, wrapper]);
                 }
             })
             .catch(err => {
@@ -214,7 +225,7 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     private getStatuses(userAccount: AccountInfo, account: Account, onlyMedia: boolean, excludeReplies: boolean, maxId: string): Promise<void> {
-        this.statusLoading = true;
+        this.statusLoading.set(true);
 
         return this.mastodonService.getAccountStatuses(userAccount, account.id, onlyMedia, false, excludeReplies, maxId, null, 40)
             .then((statuses: Status[]) => {
@@ -224,21 +235,21 @@ export class UserProfileComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, userAccount);
             })
             .then(() => {
-                this.statusLoading = false;
+                this.statusLoading.set(false);
             });
     }
 
     private getFollowStatus(userAccount: AccountInfo, account: Account): Promise<void> {
-        this.loadingRelationShip = true;
+        this.loadingRelationShip.set(true);
         return this.mastodonService.getRelationships(userAccount, [account])
             .then((result: Relationship[]) => {
-                this.relationship = result.filter(x => x.id === account.id)[0];
+                this.relationship.set(result.filter(x => x.id === account.id)[0]);
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, userAccount);
             })
             .then(() => {
-                this.loadingRelationShip = false;
+                this.loadingRelationShip.set(false);
             });
     }
 
@@ -264,19 +275,19 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     refresh(): any {
-        this.showFloatingHeader = false;
-        this.showFloatingStatusMenu = false;
+        this.showFloatingHeader.set(false);
+        this.showFloatingStatusMenu.set(false);
         this.load(this.lastAccountName);
     }
     
     relationshipChanged(relationship: Relationship){
-        this.relationship = relationship;
+        this.relationship.set(relationship);
     }
 
     browseAccount(accountName: string): void {
-        if (accountName === this.toolsService.getAccountFullHandle(this.displayedAccount)) return;
+        if (accountName === this.toolsService.getAccountFullHandle(this.displayedAccount())) return;
 
-        this.browseAccountEvent.next(accountName);
+        this.browseAccountEvent.emit(accountName);
     }
 
     openMigratedAccount(account: Account): boolean {
@@ -286,7 +297,7 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     follow(): boolean {
-        this.loadingRelationShip = true;
+        this.loadingRelationShip.set(true);
 
         const userAccount = this.toolsService.getSelectedAccounts()[0];
 
@@ -297,7 +308,7 @@ export class UserProfileComponent extends BrowseBase {
                 return this.mastodonService.follow(userAccount, account);
             })
             .then((relationship: Relationship) => {
-                this.relationship = relationship;                
+                this.relationship.set(relationship);                
             })
             .then(async () => {
                 // Double check for pleroma users
@@ -308,7 +319,7 @@ export class UserProfileComponent extends BrowseBase {
                     const relationships = await this.mastodonService.getRelationships(userAccount, [foundAccountToFollow]);
                     const relationship = relationships.find(x => x.id === foundAccountToFollow.id);
                     if(relationship){
-                        this.relationship = relationship;
+                        this.relationship.set(relationship);
                     }
                 }                
             })
@@ -316,13 +327,13 @@ export class UserProfileComponent extends BrowseBase {
                 this.notificationService.notifyHttpError(err, userAccount);
             })
             .then(() => {
-                this.loadingRelationShip = false;
+                this.loadingRelationShip.set(false);
             });
         return false;
     }
 
     unfollow(): boolean {
-        this.loadingRelationShip = true;
+        this.loadingRelationShip.set(true);
 
         const userAccount = this.toolsService.getSelectedAccounts()[0];
         this.toolsService.findAccount(userAccount, this.lastAccountName)
@@ -330,33 +341,34 @@ export class UserProfileComponent extends BrowseBase {
                 return this.mastodonService.unfollow(userAccount, account);
             })
             .then((relationship: Relationship) => {
-                this.relationship = relationship;
+                this.relationship.set(relationship);
             })
             .catch((err: HttpErrorResponse) => {
                 this.notificationService.notifyHttpError(err, userAccount);
             })
             .then(() => {
-                this.loadingRelationShip = false;
+                this.loadingRelationShip.set(false);
             });
         return false;
     }
 
     onScroll() {
-        var element = this.statustream.nativeElement as HTMLElement;
+        var element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (element.scrollTop > 135) {
-            this.showFloatingHeader = true;
+            this.showFloatingHeader.set(true);
         } else {
-            this.showFloatingHeader = false;
+            this.showFloatingHeader.set(false);
         }
 
-        if (this.profilestatuses) {
-            const menuPosition = element.scrollHeight - this.profilestatuses.nativeElement.offsetHeight - 30 - 31;
+        const profilestatuses = this.profilestatuses();
+        if (profilestatuses) {
+            const menuPosition = element.scrollHeight - profilestatuses.nativeElement.offsetHeight - 30 - 31;
             if (element.scrollTop > menuPosition) {
-                this.showFloatingStatusMenu = true;
+                this.showFloatingStatusMenu.set(true);
             } else {
-                this.showFloatingStatusMenu = false;
+                this.showFloatingStatusMenu.set(false);
             }
         }
 
@@ -366,12 +378,12 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     private scrolledToBottom() {
-        if (this.statusLoading || this.maxReached || !this.displayedAccount) return;
+        if (this.statusLoading() || this.maxReached || !this.displayedAccount()) return;
 
         const onlyMedia = this.statusSection === 'media';
         const excludeReplies = this.statusSection === 'status';
 
-        this.getStatuses(this.currentlyUsedAccount, this.displayedAccount, onlyMedia, excludeReplies, this.maxId);
+        this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, onlyMedia, excludeReplies, this.maxId);
     }
 
     private loadStatus(userAccount: AccountInfo, statuses: Status[]) {
@@ -383,14 +395,14 @@ export class UserProfileComponent extends BrowseBase {
         for (const status of statuses) {
             let cwPolicy = this.toolsService.checkContentWarning(status);
             const wrapper = new StatusWrapper(cwPolicy.status, userAccount, cwPolicy.applyCw, cwPolicy.hide);
-            this.statuses.push(wrapper);
+            this.statuses.update(arr => [...arr, wrapper]);
         }
 
-        this.maxId = this.statuses[this.statuses.length - 1].status.id;
+        this.maxId = this.statuses()[this.statuses().length - 1].status.id;
     }
 
     openAccount(): boolean {
-        window.open(this.displayedAccount.url, '_blank');
+        window.open(this.displayedAccount()!.url, '_blank');
         return false;
     }
 
@@ -399,12 +411,12 @@ export class UserProfileComponent extends BrowseBase {
         return false;
     }
 
-    isSwitchingSection: boolean;
+    isSwitchingSection = signal<boolean>(false);
     switchStatusSection(section: 'status' | 'replies' | 'media'): boolean {
-        this.isSwitchingSection = true;
+        this.isSwitchingSection.set(true);
 
         this.statusSection = section;
-        this.statuses.length = 0;
+        this.statuses.set([]);
         this.maxId = null;
 
         // this.showFloatingHeader = false;
@@ -413,13 +425,13 @@ export class UserProfileComponent extends BrowseBase {
         let promise: Promise<any>;
         switch (section) {
             case "status":
-                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount, false, true, this.maxId);
+                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, false, true, this.maxId);
                 break;
             case "replies":
-                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount, false, false, this.maxId);
+                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, false, false, this.maxId);
                 break;
             case "media":
-                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount, true, true, this.maxId);
+                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, true, true, this.maxId);
                 break;
         }
         if (promise) {
@@ -427,16 +439,16 @@ export class UserProfileComponent extends BrowseBase {
                 .catch(err => {
                 })
                 .then(() => {
-                    this.isSwitchingSection = false;
+                    this.isSwitchingSection.set(false);
                 });
         } else {
-            this.isSwitchingSection = false;
+            this.isSwitchingSection.set(false);
         }
 
-        if (this.showFloatingStatusMenu) {
+        if (this.showFloatingStatusMenu()) {
             setTimeout(() => {
-                var element = this.statustream.nativeElement as HTMLElement;
-                const menuPosition = element.scrollHeight - this.profilestatuses.nativeElement.offsetHeight - 30 - 29;
+                var element = this.statustream().nativeElement as HTMLElement;
+                const menuPosition = element.scrollHeight - this.profilestatuses().nativeElement.offsetHeight - 30 - 29;
                 element.scrollTop = menuPosition;
             }, 0);
         }
@@ -450,18 +462,18 @@ export class UserProfileComponent extends BrowseBase {
         return false;
     }
 
-    @Output() browseFollowsEvent = new EventEmitter<string>();
-    @Output() browseFollowersEvent = new EventEmitter<string>();
+    readonly browseFollowsEvent = output<string>();
+    readonly browseFollowersEvent = output<string>();
 
     browseFollows(): boolean {
-        let accountName = this.toolsService.getAccountFullHandle(this.displayedAccount);
-        this.browseFollowsEvent.next(accountName);
+        let accountName = this.toolsService.getAccountFullHandle(this.displayedAccount()!);
+        this.browseFollowsEvent.emit(accountName);
         return false;
     }
 
     browseFollowers(): boolean {
-        let accountName = this.toolsService.getAccountFullHandle(this.displayedAccount);
-        this.browseFollowersEvent.next(accountName);
+        let accountName = this.toolsService.getAccountFullHandle(this.displayedAccount()!);
+        this.browseFollowersEvent.emit(accountName);
         return false;
     }
 }

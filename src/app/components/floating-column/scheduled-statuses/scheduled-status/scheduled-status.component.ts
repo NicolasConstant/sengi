@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 
 import { AccountInfo } from '../../../../states/accounts.state';
 import { ScheduledStatus } from '../../../../services/models/mastodon.interfaces';
@@ -7,36 +8,38 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { NotificationService } from '../../../../services/notification.service';
 import { ScheduledStatusService } from '../../../../services/scheduled-status.service';
 import { StatusSchedulerComponent } from '../../../../components/create-status/status-scheduler/status-scheduler.component';
+//import { StatusSchedulerComponent as StatusSchedulerComponent_1 } from '../../../create-status/status-scheduler/status-scheduler.component';
+import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
+
 
 @Component({
-    standalone: false,
     selector: 'app-scheduled-status',
     templateUrl: './scheduled-status.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./scheduled-status.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./scheduled-status.component.scss'],
+    imports: [WaitingAnimationComponent, DatePipe] //StatusSchedulerComponent_1 //TODO: check this
 })
 export class ScheduledStatusComponent implements OnInit {
+    private readonly scheduledStatusService = inject(ScheduledStatusService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly toolsService = inject(ToolsService);
+
     deleting: boolean = false;
-    rescheduling: boolean = false;
-    isLoading: boolean = false;
+    readonly rescheduling = signal<boolean>(false);
+    readonly isLoading = signal<boolean>(false);
 
-    @ViewChild(StatusSchedulerComponent) statusScheduler: StatusSchedulerComponent;
+    readonly statusScheduler = viewChild(StatusSchedulerComponent);
 
-    avatar: string;
-    @Input() account: AccountInfo;
+    readonly avatar = signal<string | undefined>(undefined);
+    readonly account = input<AccountInfo>();
     @Input() status: ScheduledStatus;
-    @Output() rescheduledEvent = new EventEmitter<void>();
-
-    constructor(
-        private readonly scheduledStatusService: ScheduledStatusService,
-        private readonly notificationService: NotificationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly toolsService: ToolsService) { }
+    readonly rescheduledEvent = output<void>();
 
     ngOnInit() {
-        this.toolsService.getAvatar(this.account)
+        this.toolsService.getAvatar(this.account())
             .then((avatar: string) => {
-                this.avatar = avatar;
+                this.avatar.set(avatar);
             });
     }
 
@@ -51,48 +54,48 @@ export class ScheduledStatusComponent implements OnInit {
     }
 
     confirmDeletion(): boolean {
-        if(this.isLoading) return false;
-        this.isLoading = true;
+        if(this.isLoading()) return false;
+        this.isLoading.set(true);
 
-        this.mastodonService.deleteScheduledStatus(this.account, this.status.id)
+        this.mastodonService.deleteScheduledStatus(this.account(), this.status.id)
             .then(() => {
-                this.scheduledStatusService.removeStatus(this.account, this.status.id);
+                this.scheduledStatusService.removeStatus(this.account(), this.status.id);
             })
             .catch(err => {
-                this.notificationService.notifyHttpError(err, this.account);
+                this.notificationService.notifyHttpError(err, this.account());
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
             });
         return false;
     }
 
     reschedule(): boolean {
-        this.rescheduling = !this.rescheduling;
+        this.rescheduling.set(!this.rescheduling());
         return false;
     }
 
     cancelReschedule(): boolean {
-        this.rescheduling = false;
+        this.rescheduling.set(false);
         return false;
     }
 
     confirmReschedule(): boolean {
-        if(this.isLoading) return false;
-        this.isLoading = true;
+        if(this.isLoading()) return false;
+        this.isLoading.set(true);
 
-        let scheduledTime = this.statusScheduler.getScheduledDate();
-        this.mastodonService.changeScheduledStatus(this.account, this.status.id, scheduledTime)
+        let scheduledTime = this.statusScheduler().getScheduledDate();
+        this.mastodonService.changeScheduledStatus(this.account(), this.status.id, scheduledTime)
             .then(() => {
                 this.status.scheduled_at = scheduledTime;
-                this.rescheduling = false;
-                this.rescheduledEvent.next();
+                this.rescheduling.set(false);
+                this.rescheduledEvent.emit();
             })
             .catch(err => {
-                this.notificationService.notifyHttpError(err, this.account);
+                this.notificationService.notifyHttpError(err, this.account());
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
             });
         return false;
     }

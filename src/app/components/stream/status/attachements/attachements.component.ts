@@ -1,21 +1,25 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlay, faPause, faExpand, faVolumeUp, faVolumeMute } from "@fortawesome/free-solid-svg-icons";
 
 import { Attachment, PleromaAttachment } from '../../../../services/models/mastodon.interfaces';
 import { NavigationService } from '../../../../services/navigation.service';
 import { OpenMediaEvent } from '../../../../models/common.model';
+import { AttachementImageComponent } from './attachement-image/attachement-image.component';
 
 @Component({
-    standalone: false,
     selector: 'app-attachements',
     templateUrl: './attachements.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./attachements.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./attachements.component.scss'],
+    imports: [AttachementImageComponent, FaIconComponent]
 })
-export class AttachementsComponent implements OnInit {    
-    imageAttachments: Attachment[] = [];
-    videoAttachments: Attachment[] = [];
-    audioAttachments: AudioAttachment[] = [];
+export class AttachementsComponent implements OnInit {
+    private readonly navigationService = inject(NavigationService);
+    
+    readonly imageAttachments = signal<Attachment[]>([]);
+    readonly videoAttachments = signal<Attachment[]>([]);
+    readonly audioAttachments = signal<AudioAttachment[]>([]);
 
     private _attachments: Attachment[];
 
@@ -32,9 +36,9 @@ export class AttachementsComponent implements OnInit {
 
     @Input('attachments')
     set attachments(value: Attachment[]) {
-        this.imageAttachments = [];
-        this.videoAttachments = [];
-        this.audioAttachments = [];
+        this.imageAttachments.set([]);
+        this.videoAttachments.set([]);
+        this.audioAttachments.set([]);
 
         this._attachments = value;
         this.setAttachments(value);
@@ -43,9 +47,7 @@ export class AttachementsComponent implements OnInit {
         return this._attachments;
     }
 
-    @ViewChild('videoPlayer') videoplayer: ElementRef;
-
-    constructor(private readonly navigationService: NavigationService) { }
+    readonly videoplayer = viewChild<ElementRef>('videoPlayer');
 
     ngOnInit() {
     }
@@ -53,11 +55,11 @@ export class AttachementsComponent implements OnInit {
     private setAttachments(att: Attachment[]){
         att.forEach(a => {
             if(a.type === 'image' || a.type === 'gifv'){
-                this.imageAttachments.push(a);
+                this.imageAttachments.update(arr => [...arr, a]);
             } else if(a.type === 'video') {
-                this.videoAttachments.push(a);                
+                this.videoAttachments.update(arr => [...arr, a]);
             } else if(a.type === 'audio') {
-                this.audioAttachments.push(new AudioAttachment(a));
+                this.audioAttachments.update(arr => [...arr, new AudioAttachment(a)]);
             }
         });
     }
@@ -65,9 +67,9 @@ export class AttachementsComponent implements OnInit {
     attachmentSelected(type: 'image' | 'video', index: number): boolean {
         let openMediaEvent: OpenMediaEvent;
         if(type === 'image'){
-            openMediaEvent = new OpenMediaEvent(index, this.imageAttachments, null);
+            openMediaEvent = new OpenMediaEvent(index, this.imageAttachments(), null);
         } else if(type === 'video') {
-            openMediaEvent = new OpenMediaEvent(index, this.videoAttachments, null);
+            openMediaEvent = new OpenMediaEvent(index, this.videoAttachments(), null);
         }
 
         this.navigationService.openMedia(openMediaEvent);
@@ -75,7 +77,7 @@ export class AttachementsComponent implements OnInit {
     }
 
     private getVideo(): HTMLVideoElement {
-        return this.videoplayer.nativeElement;
+        return this.videoplayer().nativeElement;
     }
 
     onPlay(): boolean {

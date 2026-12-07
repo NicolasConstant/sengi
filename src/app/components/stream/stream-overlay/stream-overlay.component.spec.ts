@@ -10,9 +10,8 @@ describe.skip('StreamOverlayComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ StreamOverlayComponent ],
-      imports: [ CommonModule, FontAwesomeModule ]
-    })
+    imports: [CommonModule, FontAwesomeModule, StreamOverlayComponent]
+})
     .compileComponents();
   });
 

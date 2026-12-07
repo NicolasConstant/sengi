@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngxs/store';
 
 import { Account, Status, Results, Context, Relationship, Instance, Attachment, Notification, List, Poll, Emoji, Conversation, ScheduledStatus, TokenData, Tag, Translation } from "./models/mastodon.interfaces";
@@ -13,13 +13,12 @@ import { SettingsService } from './settings.service';
     providedIn: 'root'
 })
 export class MastodonWrapperService {
-    private refreshingToken: { [id: string]: Promise<AccountInfo> } = {};
+    private readonly settingsService = inject(SettingsService);
+    private readonly store = inject(Store);
+    private readonly authService = inject(AuthService);
+    private readonly mastodonService = inject(MastodonService);
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly store: Store,
-        private readonly authService: AuthService,
-        private readonly mastodonService: MastodonService) { }
+    private refreshingToken: { [id: string]: Promise<AccountInfo> } = {};
 
     refreshAccountIfNeeded(accountInfo: AccountInfo): Promise<AccountInfo> {
         if (this.refreshingToken[accountInfo.id]) {

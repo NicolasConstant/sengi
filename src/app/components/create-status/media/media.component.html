@@ -1,34 +1,45 @@
-<div *ngFor="let m of media" class="media">
-    <div *ngIf="m.attachment === null" class="media__loading" title="{{getName(m)}}">
+@for (m of media(); track m) {
+  <div class="media">
+    @if (m.attachment === null) {
+      <div class="media__loading" title="{{getName(m)}}">
         <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-    </div>
-    <div *ngIf="m.attachment !== null && m.attachment.type !== 'audio'" class="media__loaded" title="{{getName(m)}}"
+      </div>
+    }
+    @if (m.attachment !== null && m.attachment.type !== 'audio') {
+      <div class="media__loaded" title="{{getName(m)}}"
         (mouseleave)="updateMedia(m)">
-        <div class="media__loaded--migrating" *ngIf="m.isMigrating">
+        @if (m.isMigrating) {
+          <div class="media__loaded--migrating">
             <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-        </div>
+          </div>
+        }
         <div class="media__loaded--hover">
-            <a href class="media__loaded--button" title="remove" (click)="removeMedia(m)">
-                <fa-icon [icon]="faTimes"></fa-icon>
-            </a>
-            <input class="media__loaded--description" [(ngModel)]="m.description" autocomplete="off"
-                placeholder="Describe for the visually impaired" />
-        </div>
-        <img class="media__loaded--preview" src="{{m.attachment.preview_url}}" />
-    </div>
-    <div *ngIf="m.attachment !== null && m.attachment.type === 'audio'" class="audio">
-        <a href class="audio__button" title="remove" (click)="removeMedia(m)">
+          <a href class="media__loaded--button" title="remove" (click)="removeMedia(m)">
             <fa-icon [icon]="faTimes"></fa-icon>
-        </a>
-
-        <div *ngIf="m.isMigrating">
-            <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+          </a>
+          <input class="media__loaded--description" [(ngModel)]="m.description" autocomplete="off"
+            placeholder="Describe for the visually impaired" />
+          </div>
+          <img class="media__loaded--preview" src="{{m.attachment.preview_url}}" />
         </div>
-
-        <audio *ngIf="m.audioType && !m.isMigrating" controls class="audio__player">
-            <source src="{{ m.attachment.url }}" type="{{ m.audioType }}">
-            Your browser does not support the audio element.
-        </audio>
-
+      }
+      @if (m.attachment !== null && m.attachment.type === 'audio') {
+        <div class="audio">
+          <a href class="audio__button" title="remove" (click)="removeMedia(m)">
+            <fa-icon [icon]="faTimes"></fa-icon>
+          </a>
+          @if (m.isMigrating) {
+            <div>
+              <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+            </div>
+          }
+          @if (m.audioType && !m.isMigrating) {
+            <audio controls class="audio__player">
+              <source src="{{ m.attachment.url }}" type="{{ m.audioType }}">
+              Your browser does not support the audio element.
+            </audio>
+          }
+        </div>
+      }
     </div>
-</div>
+  }

@@ -1,7 +1,9 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
-import { CdkDragDrop, moveItemInArray } from "@angular/cdk/drag-drop";
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from "@angular/core";
+import { NgClass } from "@angular/common";
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from "@angular/cdk/drag-drop";
 import { Subscription, Observable } from "rxjs";
 import { Store } from "@ngxs/store";
+import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { faPlus, faCog, faSearch, faArrowsAltV } from "@fortawesome/free-solid-svg-icons";
 import { faCommentAlt, faCalendarAlt } from "@fortawesome/free-regular-svg-icons";
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
@@ -13,15 +15,25 @@ import { UserNotificationService, UserNotification } from '../../services/user-n
 import { ToolsService } from '../../services/tools.service';
 import { ScheduledStatusService, ScheduledStatusNotification } from '../../services/scheduled-status.service';
 import { SettingsService } from '../../services/settings.service';
+import { AccountIconComponent } from "./account-icon/account-icon.component";
+
 
 @Component({
-    standalone: false,
     selector: "app-left-side-bar",
     templateUrl: "./left-side-bar.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ["./left-side-bar.component.scss"]
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ["./left-side-bar.component.scss"],
+    imports: [FaIconComponent, AccountIconComponent, CdkDropList, CdkDrag, NgClass]
 })
 export class LeftSideBarComponent implements OnInit, OnDestroy {
+    private readonly settingsService = inject(SettingsService);
+    private readonly hotkeysService = inject(HotkeysService);
+    private readonly scheduledStatusService = inject(ScheduledStatusService);
+    private readonly toolsService = inject(ToolsService);
+    private readonly userNotificationServiceService = inject(UserNotificationService);
+    private readonly navigationService = inject(NavigationService);
+    private readonly store = inject(Store);
+
     faCommentAlt = faCommentAlt;
     faSearch = faSearch;
     faPlus = faPlus;
@@ -29,9 +41,9 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     faCalendarAlt = faCalendarAlt;
     faArrowsAltV = faArrowsAltV;
 
-    accounts: AccountWithNotificationWrapper[] = [];
-    hasAccounts: boolean;
-    hasScheduledStatuses: boolean;
+    readonly accounts = signal<AccountWithNotificationWrapper[]>([]);
+    readonly hasAccounts = signal<boolean>(false);
+    readonly hasScheduledStatuses = signal<boolean>(false);
     private accounts$: Observable<AccountInfo[]>;
 
     private accountSub: Subscription;
@@ -39,14 +51,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     private notificationSub: Subscription;
     private draggableIconMenuSub: Subscription;
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly hotkeysService: HotkeysService,
-        private readonly scheduledStatusService: ScheduledStatusService,
-        private readonly toolsService: ToolsService,
-        private readonly userNotificationServiceService: UserNotificationService,
-        private readonly navigationService: NavigationService,
-        private readonly store: Store) {
+    constructor() {
 
         this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
 
@@ -108,25 +113,25 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
         }
     }
 
-    iconMenuIsDraggable = false;
+    iconMenuIsDraggable = signal(false);
 
     ngOnInit() {
         this.draggableIconMenuSub = this.navigationService.enableDraggableIconMenu.subscribe(x => {
-            this.iconMenuIsDraggable = x;
+            this.iconMenuIsDraggable.set(x);
         });
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             if (accounts) {
                 //Update and Add
                 for (let acc of accounts) {
-                    const previousAcc = this.accounts.find(x => x.info.id === acc.id)
+                    const previousAcc = this.accounts().find(x => x.info.id === acc.id)
                     if (previousAcc) {
                         previousAcc.info.isSelected = acc.isSelected;
                     } else {
                         const accWrapper = new AccountWithNotificationWrapper();
                         accWrapper.info = acc;
 
-                        this.accounts.push(accWrapper);
+                        this.accounts.update(arr => [...arr, accWrapper]);
 
                         const avatarNotFoundImage = 'assets/img/avatar-not-found.png';
                         this.toolsService.getAvatar(acc)
@@ -136,33 +141,36 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
                                 } else {
                                     accWrapper.avatar = avatarNotFoundImage;
                                 }                                
+                                this.accounts.update(arr => [...arr]); //TODO: check this, don't like it
                             })
                             .catch(err => {
                                 console.error(err);
                                 accWrapper.avatar = avatarNotFoundImage;
+                                this.accounts.update(arr => [...arr]);
                             });
                     }
                 }
 
                 //Delete
-                const deletedAccounts = this.accounts.filter(x => accounts.findIndex(y => y.id === x.info.id) === -1);
+                const deletedAccounts = this.accounts().filter(x => accounts.findIndex(y => y.id === x.info.id) === -1);
                 for (let delAcc of deletedAccounts) {
-                    this.accounts = this.accounts.filter(x => x.info.id !== delAcc.info.id);
+                    this.accounts.update(arr => arr.filter(x => x.info.id !== delAcc.info.id));
                 }
 
-                this.hasAccounts = this.accounts.length > 0;
+                this.hasAccounts.set(this.accounts().length > 0);
             }
         });
 
         this.notificationSub = this.userNotificationServiceService.userNotifications.subscribe((notifications: UserNotification[]) => {
             const settings = this.settingsService.getSettings();
             notifications.forEach((notification: UserNotification) => {
-                const acc = this.accounts.find(x => x.info.id === notification.account.id);
+                const acc = this.accounts().find(x => x.info.id === notification.account.id);
 
                 if (acc) {
                     const accSettings = settings.accountSettings.find(x => x.accountId === acc.info.id);
                     if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
                         acc.hasActivityNotifications = notification.hasNewMentions || notification.hasNewNotifications;
+                        this.accounts.update(arr => [...arr]);
                     }
                 }
             });
@@ -176,7 +184,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
                 })
             })
 
-            this.hasScheduledStatuses = statuses.length > 0;
+            this.hasScheduledStatuses.set(statuses.length > 0);
         });
     }
 
@@ -193,7 +201,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
                 event.previousIndex,
                 event.currentIndex);
 
-            this.store.dispatch([new ReorderAccounts(this.accounts.map(x => x.info))])
+            this.store.dispatch([new ReorderAccounts(this.accounts().map(x => x.info))])
         }
     }
 

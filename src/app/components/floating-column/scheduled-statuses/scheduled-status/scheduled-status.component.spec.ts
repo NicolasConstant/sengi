@@ -8,8 +8,8 @@ describe.skip('ScheduledStatusComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ ScheduledStatusComponent ]
-    })
+    imports: [ScheduledStatusComponent]
+})
     .compileComponents();
   });
 
