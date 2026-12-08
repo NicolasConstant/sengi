@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ApplicationRef, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircle } from '@fortawesome/free-solid-svg-icons';
 
@@ -23,7 +23,6 @@ import { EnsureHttpsPipe } from '../../../../pipes/ensure-https.pipe';
     imports: [FaIconComponent, DatabindedTextComponent, PollComponent, AttachementsComponent, AccountEmojiPipe, EnsureHttpsPipe]
 })
 export class QuoteComponent implements OnInit {
-  private appRef = inject(ApplicationRef);
   private readonly settingsService = inject(SettingsService);
   private readonly toolsService = inject(ToolsService);
   private readonly mastodonService = inject(MastodonWrapperService);
@@ -72,12 +71,11 @@ export class QuoteComponent implements OnInit {
         this.mastodonService.getStatus(this.accountInfo(), this.shallowQuote.quoted_status_id)
         .then(status => {
           this.displayStatus.set(status);
-          this.appRef.tick();
+          this.displayStatusWrapper.set(new StatusWrapper(status, this.accountInfo(), false, false));
         })
         .catch(err => {
           console.error(err);
           this.error.set("Error retrieving status.");
-          this.appRef.tick();
         });
       }
     }

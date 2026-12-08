@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { State, Action, StateContext } from '@ngxs/store';
 import { TokenData } from '../services/models/mastodon.interfaces';
 
@@ -30,6 +31,7 @@ export interface AccountsStateModel {
     accounts: AccountInfo[];
 }
 
+@Injectable()
 @State<AccountsStateModel>({
     name: 'registeredaccounts',
     defaults: {

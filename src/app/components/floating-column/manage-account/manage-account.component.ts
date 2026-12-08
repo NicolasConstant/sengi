@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAt, faUserPlus } from "@fortawesome/free-solid-svg-icons";
@@ -49,7 +49,7 @@ export class ManageAccountComponent extends BrowseBase {
     readonly hasMentions = signal<boolean>(false);
     readonly isBookmarksAvailable = signal<boolean>(false);
 
-    userAccount: Account;
+    readonly userAccount = signal<Account | undefined>(undefined);
 
     @Input('account')
     set account(acc: AccountWrapper) {
@@ -85,7 +85,7 @@ export class ManageAccountComponent extends BrowseBase {
     private getUserUrl(account: AccountInfo) {
         this.mastodonService.retrieveAccountDetails(this.account.info)
             .then((acc: Account) => {
-                this.userAccount = acc;
+                this.userAccount.set(acc);
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, this.account.info);
@@ -165,7 +165,7 @@ export class ManageAccountComponent extends BrowseBase {
     }
 
     openLocalAccount(): boolean {
-        window.open(this.userAccount.url, '_blank');
+        window.open(this.userAccount()!.url, '_blank');
         return false;
     }
 }

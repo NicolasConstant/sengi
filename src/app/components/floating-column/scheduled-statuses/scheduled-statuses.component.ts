@@ -42,9 +42,7 @@ export class ScheduledStatusesComponent implements OnInit, OnDestroy {
 
     private sortStatuses() {
         this.scheduledStatuses.update(arr => {
-            const copy = [...arr];
-            copy.sort((x, y) => new Date(x.status.scheduled_at).getTime() - new Date(y.status.scheduled_at).getTime());
-            return copy;
+            return [...arr].sort((x, y) => new Date(x.status.scheduled_at).getTime() - new Date(y.status.scheduled_at).getTime());
         });
     }
 

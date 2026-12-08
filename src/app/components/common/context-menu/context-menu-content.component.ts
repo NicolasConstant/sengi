@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnDestroy, ChangeDetectionStrategy, output } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy, output } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Subscription } from 'rxjs';
 

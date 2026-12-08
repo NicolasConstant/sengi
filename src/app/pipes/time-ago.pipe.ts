@@ -77,7 +77,7 @@ export class TimeAgoPipe implements PipeTransform {
 
         let timeoutID: any;
 
-        return Observable.create((observer: Observer<string>) => {
+        return new Observable<string>((observer: Observer<string>) => {
             let latestText = '';
 
             // Repeatedly set new timeouts for new update checks.

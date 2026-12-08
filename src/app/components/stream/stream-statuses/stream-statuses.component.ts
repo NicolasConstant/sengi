@@ -256,7 +256,8 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     protected getNextStatuses(): Promise<Status[]> {
-        const lastStatus = this.statuses()[this.statuses().length - 1];
+        const statuses = this.statuses();
+        const lastStatus = statuses[statuses.length - 1];
 
         return this.mastodonService.getTimeline(this.account, this._streamElement.type, lastStatus.status.id, null, this.streamingService.nbStatusPerIteration, this._streamElement.tag, this._streamElement.listId)
             .then((status: Status[]) =>{

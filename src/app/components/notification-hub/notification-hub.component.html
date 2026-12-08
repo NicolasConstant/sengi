@@ -1,5 +1,5 @@
 <div class="notification-hub">
-  @for (notification of notifications(); track notification) {
+  @for (notification of notifications(); track notification.id) {
     <div class="notification-hub__notification"
       [ngClass]="{'notification-hub__notification--error':notification.isError}"
       (click)="onClick(notification)" title="close">

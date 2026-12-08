@@ -78,11 +78,7 @@ export class NotificationsComponent extends BrowseBase {
                 let cwPolicy = this.toolsService.checkContentWarning(n.status);
                 const notificationWrapper = new NotificationWrapper(n, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
                 if (!this.notifications().find(x => x.wrapperId === notificationWrapper.wrapperId)) {
-                    this.notifications.update(arr => {
-                        const copy = [...arr];
-                        copy.unshift(notificationWrapper);
-                        return copy;
-                    });
+                    this.notifications.update(arr => [notificationWrapper, ...arr]);
                 }
             }
         }
@@ -118,11 +114,7 @@ export class NotificationsComponent extends BrowseBase {
                     let cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
                     if (!this.notifications().find(x => x.wrapperId === wrapper.wrapperId)) {
-                        this.notifications.update(arr => {
-                            const copy = [...arr];
-                            copy.push(wrapper);
-                            return copy;
-                        });
+                        this.notifications.update(arr => [...arr, wrapper]);
                     }
                 }
 

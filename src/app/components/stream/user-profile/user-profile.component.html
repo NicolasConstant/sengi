@@ -159,11 +159,7 @@
       (relationshipChanged)="relationshipChanged($event)">
     </app-status-user-context-menu>
   </div>
-}
-
-@if (displayedAccount()) {
   <div class="profile-sub-header">
-    @if (displayedAccount()) { <!-- TODO: check this -->
       <div>
         <div class="profile-name">
           <h2 class="profile-name__link profile-name__display-name"
@@ -217,7 +213,6 @@
       </div>
     }
   </div>
-}
 @if (!isLoading()) {
   <div class="profile__extra-info profile__extra-info__preparefloating"
     [class.profile__extra-info__floating]="showFloatingStatusMenu()">

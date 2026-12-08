@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, Input, ElementRef, ViewContainerRef, ComponentRef, ChangeDetectionStrategy, inject, signal, output, viewChild, OutputRefSubscription, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ElementRef, ComponentRef, ChangeDetectionStrategy, inject, signal, output, viewChild, OutputRefSubscription, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Overlay, OverlayConfig, FullscreenOverlayContainer, OverlayRef, ɵɵDir } from '@angular/cdk/overlay';
-import { ComponentPortal, TemplatePortal } from '@angular/cdk/portal';
+import { Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import { Subscription, Observable } from 'rxjs';
@@ -41,13 +41,13 @@ import { MediaComponent } from './media/media.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./create-status.component.scss'],
     host: { '(window:resize)': 'onResize($event)' },
-    imports: [FormsModule, ɵɵDir, AutosuggestComponent, PollEditorComponent, StatusSchedulerComponent, WaitingAnimationComponent, FaIconComponent, ContextMenuComponent, ContextMenuItemDirective, MediaComponent]
+    imports: [FormsModule, AutosuggestComponent, PollEditorComponent, StatusSchedulerComponent, WaitingAnimationComponent, FaIconComponent, ContextMenuComponent, ContextMenuItemDirective, MediaComponent]
 })
 export class CreateStatusComponent implements OnInit, OnDestroy {
     private readonly navigationService = inject(NavigationService);
     private readonly languageService = inject(LanguageService);
     private readonly settingsService = inject(SettingsService);
-    private readonly statusStateService = inject(StatusesStateService);
+    private readonly statusesStateService = inject(StatusesStateService);
     private readonly scheduledStatusService = inject(ScheduledStatusService);
     private readonly contextMenuService = inject(ContextMenuService);
     private readonly store = inject(Store);
@@ -57,8 +57,6 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     private readonly instancesInfoService = inject(InstancesInfoService);
     private readonly mediaService = inject(MediaService);
     private readonly overlay = inject(Overlay);
-    viewContainerRef = inject(ViewContainerRef);
-    private readonly statusesStateService = inject(StatusesStateService);
 
     faPaperclip = faPaperclip;
     faGlobe = faGlobe;
@@ -85,9 +83,9 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     @Input('status')
     set status(value: string) {
         if (this.isRedrafting) {
-            this.statusStateService.setStatusContent(value, null);
+            this.statusesStateService.setStatusContent(value, null);
         } else {
-            this.statusStateService.setStatusContent(value, this.statusReplyingToWrapper);
+            this.statusesStateService.setStatusContent(value, this.statusReplyingToWrapper);
         }
         this.countStatusChar(value);
         this.detectAutosuggestion(value);
@@ -188,7 +186,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         }
     }
 
-    oldPoll = signal<Poll | undefined>(undefined);
+    readonly oldPoll = signal<Poll | undefined>(undefined);
 
     private maxCharLength: number;
     readonly charCountLeft = signal<number | undefined>(undefined);
@@ -285,7 +283,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         this.initLanguages();
 
         if (!this.isRedrafting) {
-            this.status = this.statusStateService.getStatusContent(this.statusReplyingToWrapper);
+            this.status = this.statusesStateService.getStatusContent(this.statusReplyingToWrapper);
         }
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
@@ -326,7 +324,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         if (this.isRedrafting) {
-            this.statusStateService.resetStatusContent(null);
+            this.statusesStateService.resetStatusContent(null);
         }
 
         this.accountSub.unsubscribe();
@@ -672,9 +670,9 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                 }
 
                 if (this.isRedrafting) {
-                    this.statusStateService.resetStatusContent(null);
+                    this.statusesStateService.resetStatusContent(null);
                 } else {
-                    this.statusStateService.resetStatusContent(this.statusReplyingToWrapper);
+                    this.statusesStateService.resetStatusContent(this.statusReplyingToWrapper);
                 }
             })
             .catch((err: HttpErrorResponse) => {
@@ -688,8 +686,9 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     private currentLang(): string  {
-        if(this.selectedLanguage()){
-            return this.selectedLanguage().iso639;
+        const lang = this.selectedLanguage();
+        if (lang) {
+            return lang.iso639;
         }
         return null;
     }

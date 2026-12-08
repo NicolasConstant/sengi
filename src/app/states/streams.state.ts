@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { State, Action, StateContext } from '@ngxs/store';
 
 export class AddStream {
@@ -34,6 +35,7 @@ export interface StreamsStateModel {
     streams: StreamElement[];
 }
 
+@Injectable()
 @State<StreamsStateModel>({
     name: 'streamsstatemodel',
     defaults: {

@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { State, Action, StateContext } from '@ngxs/store';
 import { AppData } from '../services/models/mastodon.interfaces';
 
@@ -10,6 +11,7 @@ export interface RegisteredAppsStateModel {
     apps: AppInfo[];
 }
 
+@Injectable()
 @State<RegisteredAppsStateModel>({
     name: 'registeredapps',
     defaults: {

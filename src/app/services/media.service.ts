@@ -27,8 +27,7 @@ export class MediaService {
         const uniqueId = `${file.name}${file.size}${Math.random()}`;
         const wrapper = new MediaWrapper(uniqueId, file, null);
 
-        let medias = this.mediaSubject.value;
-        medias.push(wrapper);
+        const medias = [...this.mediaSubject.value, wrapper];
         if (medias.length > 4) {
             medias.splice(0, 1);
         }
@@ -41,7 +40,7 @@ export class MediaService {
                 let currentMedia = currentMedias.filter(x => x.id === uniqueId)[0];
                 if (currentMedia) {
                     currentMedia.attachment = attachment;
-                    this.mediaSubject.next(currentMedias);
+                    this.mediaSubject.next(currentMedias.map(x => x.id === uniqueId ? this.cloneWrapper(x) : x));
                 }
             })
             .catch((err) => {
@@ -74,17 +73,16 @@ export class MediaService {
             let medias = this.mediaSubject.value;
             let updatedMedia = medias.filter(x => x.id === media.id)[0];
             updatedMedia.attachment.description = media.attachment.description;            
-            this.mediaSubject.next(medias);
+            this.mediaSubject.next(medias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
         } else {
             return this.mastodonService.updateMediaAttachment(account, media.attachment.id, media.description)
                 .then((att: Attachment) => {
                     let medias = this.mediaSubject.value;
                     let updatedMedia = medias.filter(x => x.id === media.id)[0];
                     updatedMedia.attachment.description = att.description;
-                    this.mediaSubject.next(medias);
+                    this.mediaSubject.next(medias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
                 })
                 .catch((err) => {
-                    console.error('failing update');
                     this.notificationService.notifyHttpError(err, account);
                 });
         }
@@ -108,9 +106,7 @@ export class MediaService {
         if (!this.fileCache[media.attachment.url]) return;
 
         media.file = this.fileCache[media.attachment.url];
-        let medias = this.mediaSubject.value;
-        medias.push(media);
-        this.mediaSubject.next(medias);
+        this.mediaSubject.next([...this.mediaSubject.value, media]);
     }
 
     remove(media: MediaWrapper) {
@@ -123,6 +119,14 @@ export class MediaService {
         this.mediaSubject.next([]);
     }
 
+    private cloneWrapper(wrapper: MediaWrapper): MediaWrapper {
+        const clone = new MediaWrapper(wrapper.id, wrapper.file, wrapper.attachment);
+        clone.description = wrapper.description;
+        clone.isMigrating = wrapper.isMigrating;
+        clone.isEdited = wrapper.isEdited;
+        return clone;
+    }
+
     migrateMedias(account: AccountInfo) {
         let medias = this.mediaSubject.value;
         medias.forEach(media => {
@@ -130,7 +134,7 @@ export class MediaService {
                 media.isMigrating = true;
             }
         });
-        this.mediaSubject.next(medias);
+        this.mediaSubject.next(medias.map(x => x.isEdited ? x : this.cloneWrapper(x)));
 
         for (let media of medias) {
             if (media.isEdited) continue;
@@ -143,7 +147,7 @@ export class MediaService {
                     if (currentMedia) {
                         currentMedia.attachment = attachment;
                         currentMedia.isMigrating = false;
-                        this.mediaSubject.next(currentMedias);
+                        this.mediaSubject.next(currentMedias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
                     }
                 })
                 .catch((err) => {

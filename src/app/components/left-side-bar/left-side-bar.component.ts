@@ -30,7 +30,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     private readonly hotkeysService = inject(HotkeysService);
     private readonly scheduledStatusService = inject(ScheduledStatusService);
     private readonly toolsService = inject(ToolsService);
-    private readonly userNotificationServiceService = inject(UserNotificationService);
+    private readonly userNotificationService = inject(UserNotificationService);
     private readonly navigationService = inject(NavigationService);
     private readonly store = inject(Store);
 
@@ -113,7 +113,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
         }
     }
 
-    iconMenuIsDraggable = signal(false);
+    readonly iconMenuIsDraggable = signal(false);
 
     ngOnInit() {
         this.draggableIconMenuSub = this.navigationService.enableDraggableIconMenu.subscribe(x => {
@@ -126,7 +126,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
                 for (let acc of accounts) {
                     const previousAcc = this.accounts().find(x => x.info.id === acc.id)
                     if (previousAcc) {
-                        previousAcc.info.isSelected = acc.isSelected;
+                        this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, info: { ...x.info, isSelected: acc.isSelected } } : x));
                     } else {
                         const accWrapper = new AccountWithNotificationWrapper();
                         accWrapper.info = acc;
@@ -136,17 +136,12 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
                         const avatarNotFoundImage = 'assets/img/avatar-not-found.png';
                         this.toolsService.getAvatar(acc)
                             .then((avatar: string) => {
-                                if(avatar){
-                                    accWrapper.avatar = avatar;
-                                } else {
-                                    accWrapper.avatar = avatarNotFoundImage;
-                                }                                
-                                this.accounts.update(arr => [...arr]); //TODO: check this, don't like it
+                                const resolvedAvatar = avatar ? avatar : avatarNotFoundImage;
+                                this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, avatar: resolvedAvatar } : x));
                             })
                             .catch(err => {
                                 console.error(err);
-                                accWrapper.avatar = avatarNotFoundImage;
-                                this.accounts.update(arr => [...arr]);
+                                this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, avatar: avatarNotFoundImage } : x));
                             });
                     }
                 }
@@ -161,7 +156,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
             }
         });
 
-        this.notificationSub = this.userNotificationServiceService.userNotifications.subscribe((notifications: UserNotification[]) => {
+        this.notificationSub = this.userNotificationService.userNotifications.subscribe((notifications: UserNotification[]) => {
             const settings = this.settingsService.getSettings();
             notifications.forEach((notification: UserNotification) => {
                 const acc = this.accounts().find(x => x.info.id === notification.account.id);
@@ -169,8 +164,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
                 if (acc) {
                     const accSettings = settings.accountSettings.find(x => x.accountId === acc.info.id);
                     if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
-                        acc.hasActivityNotifications = notification.hasNewMentions || notification.hasNewNotifications;
-                        this.accounts.update(arr => [...arr]);
+                        this.accounts.update(arr => arr.map(x => x.info.id === acc.info.id ? { ...x, hasActivityNotifications: notification.hasNewMentions || notification.hasNewNotifications } : x));
                     }
                 }
             });
@@ -197,9 +191,11 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
 
     onDrop(event: CdkDragDrop<AccountWithNotificationWrapper[]>) {
         if (event.previousContainer === event.container) {
-            moveItemInArray(event.container.data,
+            const data = [...event.container.data];
+            moveItemInArray(data,
                 event.previousIndex,
                 event.currentIndex);
+            this.accounts.set(data);
 
             this.store.dispatch([new ReorderAccounts(this.accounts().map(x => x.info))])
         }

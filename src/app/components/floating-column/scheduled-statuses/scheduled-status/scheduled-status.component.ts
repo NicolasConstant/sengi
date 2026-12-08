@@ -8,7 +8,6 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { NotificationService } from '../../../../services/notification.service';
 import { ScheduledStatusService } from '../../../../services/scheduled-status.service';
 import { StatusSchedulerComponent } from '../../../../components/create-status/status-scheduler/status-scheduler.component';
-//import { StatusSchedulerComponent as StatusSchedulerComponent_1 } from '../../../create-status/status-scheduler/status-scheduler.component';
 import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
 
@@ -17,7 +16,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     templateUrl: './scheduled-status.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./scheduled-status.component.scss'],
-    imports: [WaitingAnimationComponent, DatePipe] //StatusSchedulerComponent_1 //TODO: check this
+    imports: [WaitingAnimationComponent, DatePipe, StatusSchedulerComponent]
 })
 export class ScheduledStatusComponent implements OnInit {
     private readonly scheduledStatusService = inject(ScheduledStatusService);

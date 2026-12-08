@@ -21,16 +21,9 @@ export class NotificationHubComponent implements OnInit {
             const alreadyExistingNotification = this.notifications().find(x => x.avatar === notification.avatar && x.message === notification.message);
 
             if (alreadyExistingNotification) {
-                alreadyExistingNotification.count++;
-                this.notifications.update(arr => [...arr]); //TODO: check this
+                this.notifications.update(arr => arr.map(x => x === alreadyExistingNotification ? { ...x, count: x.count + 1 } : x));
             } else {
-                this.notifications.update(arr => {
-                    const copy = [...arr, new NotificationWrapper(notification)];
-                    if (copy.length > 3) {
-                        copy.length = 3;
-                    }
-                    return copy;
-                });
+                this.notifications.update(arr => [...arr, new NotificationWrapper(notification)].slice(0, 3));
 
                 setTimeout(() => {
                     this.notifications.update(arr => arr.filter(x => x.id !== notification.id));

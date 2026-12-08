@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ElementRef, OnDestroy, ChangeDetectionStrategy, inject, input, viewChild, signal } from '@angular/core';
+import { Component, ElementRef, ChangeDetectionStrategy, inject, input, viewChild, signal } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 
 import { Notification } from '../../../services/models/mastodon.interfaces';
@@ -48,11 +48,11 @@ export class StreamNotificationsComponent extends BrowseBase {
     private mentionsSubscription: Subscription;
     private notificationSubscription: Subscription;
 
-    isMentionsLoading = signal<boolean>(false);
+    readonly isMentionsLoading = signal<boolean>(false);
     mentionsMaxReached: boolean;
     lastMentionId: string;
 
-    isNotificationsLoading = signal(true);
+    readonly isNotificationsLoading = signal(true);
     notificationsMaxReached: boolean;
     lastNotificationId: string;
 
@@ -70,20 +70,15 @@ export class StreamNotificationsComponent extends BrowseBase {
         if (this.mentionsSubscription) this.mentionsSubscription.unsubscribe();
         if (this.notificationSubscription) this.notificationSubscription.unsubscribe();
     }
-
-    private reduceSize(elements: NotificationWrapper[]) {
-        if (elements.length > 2 * this.nbStatusPerIteration) {
-            elements.length = 2 * this.nbStatusPerIteration;
-        }
-    }
+    
 
     private applyGoToTop(): boolean {
         let stream: HTMLElement;
         if (this.displayingNotifications()) {
-            this.reduceSize([...this.notifications()]);
+            this.notifications.update(arr => arr.slice(0, 2 * this.nbStatusPerIteration));
             stream = this.notificationstream().nativeElement as HTMLElement;
         } else {
-            this.reduceSize([...this.mentions()]);
+            this.mentions.update(arr => arr.slice(0, 2 * this.nbStatusPerIteration));
             stream = this.mentionstream().nativeElement as HTMLElement;
         }
 
@@ -194,7 +189,7 @@ export class StreamNotificationsComponent extends BrowseBase {
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (atBottom) {
-            if (this.displayingMentions) {
+            if (this.displayingMentions()) {
                 this.mentionsScrolledToBottom();
             } else {
                 this.notificationsScrolledToBottom();

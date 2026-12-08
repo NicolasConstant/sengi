@@ -95,55 +95,39 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     private loadStreams(account: AccountWrapper){
         const instance = account.info.instance;
         const loadedStreams = <StreamElement[]>this.store.snapshot().streamsstatemodel.streams;
-        this.availableStreams.update(arr => {
-            const copy = [];
-            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance)));
-            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)));
-            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)));
-            copy.push(new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance)));
-
-            copy.forEach(s => {
-                if(loadedStreams.find(x => x.id === s.id)){
-                    s.isAdded = true;
-                } else {
-                    s.isAdded = false;
-                }
-            });
-            return copy;
-        });
+        this.availableStreams.set([
+            new StreamWrapper(new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance)),
+            new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)),
+            new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)),
+            new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance))
+        ].map(s => ({ ...s, isAdded: !!loadedStreams.find(x => x.id === s.id) })));
 
         // this.availableLists.length = 0;
         this.mastodonService.getLists(account.info)
             .then((streams: StreamElement[]) => {
-                // this.availableLists.length = 0;
+                const wrappedLists: StreamWrapper[] = [];
                 for (let stream of streams) {
-                    let wrappedStream =  this.availableLists().find(x => x.id === stream.id);
-                    if(!wrappedStream){
-                        wrappedStream = new StreamWrapper(stream);
-                        this.availableLists.update(arr => [...arr, wrappedStream!]);
-                    }
-                    
-                    if(loadedStreams.find(x => x.id == stream.id)){
-                        wrappedStream.isAdded = true;
+                    let existingWrapper = this.availableLists().find(x => x.id === stream.id);
+                    if(existingWrapper){
+                        wrappedLists.push({ ...existingWrapper, isAdded: !!loadedStreams.find(x => x.id == stream.id) });
                     } else {
-                        wrappedStream.isAdded = false;
-                    }                    
-                }                
+                        let wrappedStream = new StreamWrapper(stream);
+                        wrappedStream.isAdded = !!loadedStreams.find(x => x.id == stream.id);
+                        wrappedLists.push(wrappedStream);
+                    }
+                }
+                this.availableLists.set(wrappedLists);
             })
             .then(_ => {
-                this.availableLists.update(arr => {
-                    const copy = [...arr];
-                    copy.sort((a,b) => {
-                        if (a.name < b.name) {
-                            return -1;
-                          }
-                          if (a.name > b.name) {
-                            return 1;
-                          }
-                          return 0;
-                    });
-                    return copy;
-                });
+                this.availableLists.set([...this.availableLists()].sort((a,b) => {
+                    if (a.name < b.name) {
+                        return -1;
+                      }
+                      if (a.name > b.name) {
+                        return 1;
+                      }
+                      return 0;
+                }));
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, this.account.info);
@@ -155,7 +139,9 @@ export class MyAccountComponent implements OnInit, OnDestroy {
             lastValueFrom(this.store.dispatch([new AddStream(stream)]))
                 .then(() => {
                     stream.isAdded = true;
-                });            
+                    this.availableStreams.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: true } : x));
+                    this.availableLists.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: true } : x));
+                });
         }
         return false;
     }
@@ -165,7 +151,9 @@ export class MyAccountComponent implements OnInit, OnDestroy {
             lastValueFrom(this.store.dispatch([new RemoveStream(stream.id)]))
                 .then(() => {
                     stream.isAdded = false;
-                });            
+                    this.availableStreams.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: false } : x));
+                    this.availableLists.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: false } : x));
+                });
         }
         return false;
     }
@@ -200,12 +188,12 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     }
 
     editList(list: StreamWrapper): boolean {
-        list.editList = !list.editList;
+        this.availableLists.update(arr => arr.map(x => x.id === list.id ? { ...x, editList: !x.editList } : x));
         return false;
     }
 
     openCloseDeleteConfirmation(list: StreamWrapper, state: boolean): boolean {
-        list.confirmDeletion = state;
+        this.availableLists.update(arr => arr.map(x => x.id === list.id ? { ...x, confirmDeletion: state } : x));
         return false;
     }
 

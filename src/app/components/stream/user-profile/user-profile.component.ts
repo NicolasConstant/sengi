@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal } from '@angular/core';
 import { NgStyle, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -182,9 +182,10 @@ export class UserProfileComponent extends BrowseBase {
                     this.note.set(this.emojiConverter.applyEmojis(account.emojis, account.note, EmojiTypeEnum.medium));
                 }
 
-                const getFollowStatusPromise = this.getFollowStatus(this.currentlyUsedAccount, this.displayedAccount());
-                const getStatusesPromise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount(), false, true, null);
-                const getPinnedStatusesPromise = this.getPinnedStatuses(this.currentlyUsedAccount, this.displayedAccount());
+                const displayed = this.displayedAccount()!;
+                const getFollowStatusPromise = this.getFollowStatus(this.currentlyUsedAccount, displayed);
+                const getStatusesPromise = this.getStatuses(this.currentlyUsedAccount, displayed, false, true, null);
+                const getPinnedStatusesPromise = this.getPinnedStatuses(this.currentlyUsedAccount, displayed);
 
                 return Promise.all([getFollowStatusPromise, getStatusesPromise, getPinnedStatusesPromise]);
             })
@@ -398,7 +399,8 @@ export class UserProfileComponent extends BrowseBase {
             this.statuses.update(arr => [...arr, wrapper]);
         }
 
-        this.maxId = this.statuses()[this.statuses().length - 1].status.id;
+        const allStatuses = this.statuses();
+        this.maxId = allStatuses[allStatuses.length - 1].status.id;
     }
 
     openAccount(): boolean {
@@ -411,7 +413,7 @@ export class UserProfileComponent extends BrowseBase {
         return false;
     }
 
-    isSwitchingSection = signal<boolean>(false);
+    readonly isSwitchingSection = signal<boolean>(false);
     switchStatusSection(section: 'status' | 'replies' | 'media'): boolean {
         this.isSwitchingSection.set(true);
 
@@ -423,15 +425,16 @@ export class UserProfileComponent extends BrowseBase {
         // this.showFloatingStatusMenu = false;
 
         let promise: Promise<any>;
+        const account = this.displayedAccount()!;
         switch (section) {
             case "status":
-                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, false, true, this.maxId);
+                promise = this.getStatuses(this.currentlyUsedAccount, account, false, true, this.maxId);
                 break;
             case "replies":
-                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, false, false, this.maxId);
+                promise = this.getStatuses(this.currentlyUsedAccount, account, false, false, this.maxId);
                 break;
             case "media":
-                promise = this.getStatuses(this.currentlyUsedAccount, this.displayedAccount()!, true, true, this.maxId);
+                promise = this.getStatuses(this.currentlyUsedAccount, account, true, true, this.maxId);
                 break;
         }
         if (promise) {

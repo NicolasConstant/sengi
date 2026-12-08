@@ -94,10 +94,6 @@ export class ListEditorComponent implements OnInit {
                 return this.mastodonService.addAccountToList(this.account().info, this.list().listId, accountWrapper.account.id);
             })
             .then(() => {
-                //accountWrapper.isInList = true;
-                // this.accountsInList.update(arr => [...arr, accountWrapper]);
-                // this.accountsSearch.update(arr => arr.map(x => x === accountWrapper ? { ...x } : x));
-
                 this.accountsInList.update(arr => [...arr, { ...accountWrapper, isInList: true }]);
                 this.accountsSearch.update(arr => arr.map(x => x.account.id === id ? { ...x, isInList: true } : x));
             })
@@ -105,10 +101,6 @@ export class ListEditorComponent implements OnInit {
                 this.notificationService.notifyHttpError(err, this.account().info);
             })
             .then(() => {
-                // accountWrapper.isLoading = false;
-                // this.accountsInList.update(arr => arr.map(x => x === accountWrapper ? { ...x } : x));
-                // this.accountsSearch.update(arr => arr.map(x => x === accountWrapper ? { ...x } : x));
-
                 this.accountsInList.update(arr => arr.map(x => x.account.id === id ? { ...x, isLoading: false } : x));
                 this.accountsSearch.update(arr => arr.map(x => x.account.id === id ? { ...x, isLoading: false } : x));
             });
@@ -147,10 +139,6 @@ export class ListEditorComponent implements OnInit {
 
         this.mastodonService.removeAccountFromList(this.account().info, this.list().listId, accountWrapper.account.id)
             .then(() => {
-                // accountWrapper.isInList = false;
-                // this.accountsInList.set(this.accountsInList().filter(x => x.account.id !== accountWrapper.account.id));
-                // this.accountsSearch.update(arr => arr.map(x => x === accountWrapper ? { ...x } : x));
-
                 this.accountsInList.set(this.accountsInList().filter(x => x.account.id !== id));
                 this.accountsSearch.update(arr => arr.map(x => x.account.id === id ? { ...x, isInList: false } : x));
             })
@@ -158,9 +146,6 @@ export class ListEditorComponent implements OnInit {
                 this.notificationService.notifyHttpError(err, this.account().info);
             })
             .then(() => {
-                // accountWrapper.isLoading = false;
-                // this.accountsSearch.update(arr => arr.map(x => x === accountWrapper ? { ...x } : x));
-
                 this.accountsSearch.update(arr => arr.map(x => x.account.id === id ? { ...x, isLoading: false } : x));
             });
     }

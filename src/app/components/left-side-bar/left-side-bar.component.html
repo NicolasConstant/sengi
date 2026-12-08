@@ -12,7 +12,7 @@
 
   @if (!iconMenuIsDraggable()) {
     <div>
-      @for (account of accounts(); track account) {
+      @for (account of accounts(); track account.info.id) {
         <div>
           <app-account-icon [account]="account" (toogleAccountNotify)="onToogleAccountNotify($event)"
             (openMenuNotify)="onOpenMenuNotify($event)">
@@ -24,7 +24,7 @@
 
   @if (iconMenuIsDraggable()) {
     <div cdkDropList [cdkDropListData]="accounts()" (cdkDropListDropped)="onDrop($event)">
-      @for (account of accounts(); track account) {
+      @for (account of accounts(); track account.info.id) {
         <div cdkDrag class="draggable">
           <fa-icon class="draggable__icon" [icon]="faArrowsAltV"></fa-icon>
           <img class="draggable__avatar" src="{{ account.avatar }}" />

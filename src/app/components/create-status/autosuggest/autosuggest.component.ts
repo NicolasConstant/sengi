@@ -81,8 +81,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                 if (isAccount) {
                     for (let account of results.accounts) {
                         //if (account.acct != this.lastPatternUsed) {
-                            this.accounts.update(arr => [...arr, new SelectableAccount(account)]);
-                            this.accounts()[0].selected = true;
+                            this.accounts.update(arr => [...arr, new SelectableAccount(account, arr.length === 0)]);
                             if (this.accounts().length > 7) return;
                         //}
                     }
@@ -92,8 +91,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                         //if (hashtag !== this.lastPatternUsed) {
                         //if (hashtag.includes(this.lastPatternUsed.toLocaleLowerCase()) && hashtag !== this.lastPatternUsed) {
                         //if (hashtag.includes(this.lastPatternUsed) && hashtag !== this.lastPatternUsed) {
-                            this.hashtags.update(arr => [...arr, new SelectableHashtag(hashtag)]);
-                            this.hashtags()[0].selected = true;
+                            this.hashtags.update(arr => [...arr, new SelectableHashtag(hashtag, arr.length === 0)]);
                             if (this.hashtags().length > 7) return;
                         //}
                     }

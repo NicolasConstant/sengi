@@ -1,4 +1,4 @@
-@for (m of media(); track m) {
+@for (m of media(); track m.id) {
   <div class="media">
     @if (m.attachment === null) {
       <div class="media__loading" title="{{getName(m)}}">

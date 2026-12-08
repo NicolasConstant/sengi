@@ -154,14 +154,7 @@ export class PollComponent implements OnInit {
     }
 
     private setStatsAtZero() {
-        this.options.update(options => {
-            const copy = [...options];
-            for (const p of copy) {
-                p.votes_count = 0;
-                p.percentage = '0';
-            }
-            return copy;
-        });
+        this.options.update(options => options.map(p => ({ ...p, votes_count: 0, percentage: '0' })));
     }
 
     refresh(): boolean {

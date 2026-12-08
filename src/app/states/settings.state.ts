@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector, createSelector } from '@ngxs/store';
 
 export class RemoveAccountSettings {
@@ -101,6 +102,7 @@ export interface SettingsStateModel {
     settings: GlobalSettings;
 }
 
+@Injectable()
 @State<SettingsStateModel>({
     name: 'globalsettings',
     defaults: {

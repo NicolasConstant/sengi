@@ -68,9 +68,7 @@ export class PollEditorComponent implements OnInit {
 
     toogleMulti() {
         this.multiSelected = !this.multiSelected;
-        this.entries().forEach((e: PollEntry) => {
-            e.isMulti = this.multiSelected;
-        });
+        this.entries.update(arr => arr.map(x => ({ ...x, isMulti: this.multiSelected })));
     }
 
     getPollParameters(): PollParameters {

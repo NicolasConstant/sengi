@@ -19,7 +19,6 @@ import { TokenData, Account } from './services/models/mastodon.interfaces';
 import { NotificationService } from './services/notification.service';
 import { AppInfo, RegisteredAppsStateModel } from './states/registered-apps.state';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ThemeService } from './themes/theme.service';
 import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TutorialEnhancedComponent } from './components/tutorial-enhanced/tutorial-enhanced.component';
@@ -48,7 +47,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
     private readonly mediaService = inject(MediaService);
     private readonly navigationService = inject(NavigationService);
-    private readonly themeService = inject(ThemeService);
 
     faTimes = faTimes;
     title = 'Sengi';

@@ -161,11 +161,9 @@ export class MastodonWrapperService {
 
         let name;
         if (query.includes('twitter.com/')) {
-            console.log(query.replace('https://', '').replace('http://', '').split('/'));
             name = query.replace('https://', '').replace('http://', '').split('/')[1];
         }
         if (query.includes('@twitter.com')) {
-            console.log(query.split('@'));
             name = query.split('@')[0];
             if (name === '' || name == null) {
                 name = query.split('@')[1];

@@ -1,6 +1,6 @@
 <div class="poll-editor">
   <div class="poll-editor__entries">
-    @for (e of entries(); track e) {
+    @for (e of entries(); track e.id) {
       <div>
         <app-poll-entry class="poll-editor__entry" [entry]="e" (removeEvent)="removeElement(e)"
         (toogleMultiEvent)="toogleMulti()"></app-poll-entry>

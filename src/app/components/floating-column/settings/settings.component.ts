@@ -385,7 +385,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    isCheckingUpdates = signal<boolean>(false);
+    readonly isCheckingUpdates = signal<boolean>(false);
     checkForUpdates(): boolean {
         this.isCheckingUpdates.set(true);
         this.serviceWorkersService.checkForUpdates()

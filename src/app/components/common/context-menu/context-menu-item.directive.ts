@@ -1,4 +1,4 @@
-import { Directive, ElementRef, TemplateRef, inject, input, output } from '@angular/core';
+import { Directive, TemplateRef, inject, input, output } from '@angular/core';
 
 export interface ContextMenuItemExecuteEvent {
     event: Event;
@@ -8,7 +8,6 @@ export interface ContextMenuItemExecuteEvent {
 @Directive({ selector: '[contextMenuItem]' })
 export class ContextMenuItemDirective {
     template = inject<TemplateRef<any>>(TemplateRef);
-    elementRef = inject(ElementRef);
 
     public readonly divider = input<any>(false);
     public readonly enabled = input<any>(true);

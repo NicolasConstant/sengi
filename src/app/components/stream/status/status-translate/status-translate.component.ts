@@ -59,9 +59,9 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
     }
 
     private analyseAvailability() {
-        this.instancesInfoService.getTranslationAvailability(this.status().provider)
+        const status = this.status();
+        this.instancesInfoService.getTranslationAvailability(status.provider)
             .then(canTranslate => {                
-                const status = this.status();
                 if (canTranslate
                     && !status.isRemote
                     && status.status.language
@@ -87,7 +87,8 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
             return false;
         }
 
-        this.mastodonWrapperService.translate(this.status().provider, this.status().status.id, this.selectedLanguage.iso639)
+        const status = this.status();
+        this.mastodonWrapperService.translate(status.provider, status.status.id, this.selectedLanguage.iso639)
             .then(x => {
                 this.loadedTranslation = x;
                 this.translation.emit(x);
@@ -103,12 +104,13 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
 
     revertTranslation(): boolean {
         let revertTranslate: Translation;
+        const status = this.status();
         revertTranslate = {
-            content: this.status().status.content,
+            content: status.status.content,
             language: this.loadedTranslation.detected_source_language,
             detected_source_language: this.loadedTranslation.language,
             provider: this.loadedTranslation.provider,
-            spoiler_text: this.status().status.spoiler_text
+            spoiler_text: status.status.spoiler_text
         };
         this.translation.emit(revertTranslate);
 

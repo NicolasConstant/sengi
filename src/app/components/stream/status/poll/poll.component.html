@@ -2,7 +2,7 @@
   <div class="poll">
     @if (!poll.voted && !poll.expired) {
       <div>
-        @for (o of options(); track o) {
+        @for (o of options(); track o.id) {
           <div>
             <label class="poll__container">
               <span class="poll__container__title" title="{{o.title}}">{{o.title}}</span>
@@ -22,7 +22,7 @@
       }
       @if (poll.voted || poll.expired) {
         <div>
-          @for (o of options(); track o) {
+          @for (o of options(); track o.id) {
             <div>
               <div class="poll__result" title="{{ o.votes_count }} votes">
                 <div class="poll__result--progress-bar" [style.width]="o.percentage + '%'" [ngClass]="{ 'poll__result--progress-bar--most-votes': o.isMax }"></div>

@@ -300,6 +300,7 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
             this.mastodonService.blockDomain(acc, this.domain()!)
                 .then(_ => {
                     this.relationship = { ...this.relationship, domain_blocking: true };
+                    this.relationshipChanged.emit(this.relationship);
                 })
                 .catch(err => {
                     this.notificationService.notifyHttpError(err, acc);
@@ -314,6 +315,7 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
         this.mastodonService.blockDomain(acc, this.domain()!)
             .then(_ => {
                 this.relationship = { ...this.relationship, domain_blocking: false };
+                this.relationshipChanged.emit(this.relationship);
             })
             .catch(err => {
                 this.notificationService.notifyHttpError(err, acc);

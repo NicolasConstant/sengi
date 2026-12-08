@@ -32,8 +32,6 @@ export class AttachementsComponent implements OnInit {
     isPlaying: boolean = false;
     isMuted: boolean = false;
 
-    audioType: string;
-
     @Input('attachments')
     set attachments(value: Attachment[]) {
         this.imageAttachments.set([]);

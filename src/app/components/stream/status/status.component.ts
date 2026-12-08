@@ -308,8 +308,9 @@ export class StatusComponent implements OnInit {
     textSelected(): boolean {
         if (this.isSelected()) return false;
 
-        const status = this._statusWrapper()!.status;
-        const accountInfo = this._statusWrapper()!.provider;
+        const wrapper = this._statusWrapper()!;
+        const status = wrapper.status;
+        const accountInfo = wrapper.provider;
 
         let openThread: OpenThreadEvent;
         if (status.reblog) {
