@@ -40,6 +40,13 @@
     --status-editor-color: #14151a;
     --status-editor-footer-background: #3e455f;
     --status-editor-footer-link-color: #e2e2e2;
+    --status-editor-footer-counter-color: #e8eaf3;
+    --status-editor-footer-send-button-color: #e8eaf3;
+    --status-editor-lang-color: #a5a5a5;
+    --status-editor-lang-background: #ffffff00;
+    --status-editor-lang-color-hover: #000000;
+    --status-editor-lang-background-hover: #e6e6e6;
+    --status-editor-mention-error-color: #ff2222;
     --selected-status: #1e2734;
 
     --autosuggest-background: #ffffff;
@@ -87,9 +94,15 @@
 
     --status-content-warning-closed-color: #919bb1;
     --status-content-warning-closed-background: #171d2b;
+    --status-content-warning-border: #4e5572;
+    --status-content-warning-color: whitesmoke;
 
     --stream-edition-background: #222736;
     --stream-column-selector-color: whitesmoke;
+    --stream-selection-representation-background: #595c67;
+    --stream-selection-representation-hover-background: #8f93a2;
+    --stream-selection-representation-selected-background: #a8a8a8;
+    --stream-selection-representation-selected-hover-background: #ffffff;
 
     --stream-new-notification-1: #96c0ff83;
     --stream-new-notification-2: #ffffff00;
@@ -115,6 +128,7 @@
     --left-bar-link: #cbcbcb;
     --left-bar-link-hover: #8f93a2;
     --left-icon-cog-color: #cbcbcb;
+    --left-icon-cog-opacity: .3;
     --left-icon-scheduled-color: #cbcbcb;
 
     --loading-icon-background: #fff;
@@ -213,6 +227,8 @@
     --language-warning-link: #f0d124;
     --language-warning-link-hover: #d18800;
     --context-menu-icon: #1f1f1f;
+    --context-menu-link-profile-color: whitesmoke;
+    --context-menu-link-profile-color-hover: #c0c0c0;
 
     --card-provider: #f5f5f5;
     --card-image-overlay: rgba(0, 0, 0, 0.85);
@@ -265,6 +281,20 @@
     --poll-entry-remove-link: #8b8b8b;
     --poll-entry-text-primary: #000000;
     --poll-entry-border: #646464;
+
+    --poll-color: #e4e4e4;
+    --poll-error-color: #ff0000;
+    --poll-refresh-color: #6579a0;
+    --poll-color-statistics-color: #6579a0;
+    --poll-hover-checkmark-background: #ccc;
+    --poll-checked-checkmark-background: #3e4b64;
+    --poll-checkmark-box-background: #eee;
+    --poll-checkmark-round-background: #eee;
+    --poll-checkmark-round-after-background: #ffffff;
+    --poll-checkmark-border: #ffffff;
+    --poll-result-percentage-color: #ffffff;
+    --poll-result-progress-bar: #2f4464;
+    --poll-result-progress-bar-most-votes: #12769e;
 
     --stream-overlay-border: #f5f5f5;
     --stream-overlay-text-muted: #808080;

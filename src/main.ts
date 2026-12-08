@@ -1,4 +1,4 @@
-import { enableProdMode, provideZonelessChangeDetection } from '@angular/core';
+import { enableProdMode, inject, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Routes } from '@angular/router';
@@ -49,8 +49,8 @@ bootstrapApplication(AppComponent, {
         NotificationService,
         StreamingService,
         ContextMenuService,
-        ThemeService,
         { provide: HotkeyOptions, useValue: {} },
+        provideAppInitializer(() => { inject(ThemeService); }),
         provideZonelessChangeDetection(),
         provideServiceWorker('ngsw-worker.js', { enabled: environment.production })
     ]
