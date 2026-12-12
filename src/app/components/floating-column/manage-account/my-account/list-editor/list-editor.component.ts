@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { StreamWrapper } from '../my-account.component';
 import { MastodonWrapperService } from '../../../../../services/mastodon-wrapper.service';

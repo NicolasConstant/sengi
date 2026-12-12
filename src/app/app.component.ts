@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { Subscription, Observable, Subject, debounceTime, map } from 'rxjs';
 import { Select, Store } from '@ngxs/store';
 
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { NavigationService, LeftPanelType, OpenLeftPanelEvent } from './services/navigation.service';
 import { StreamElement } from './states/streams.state';

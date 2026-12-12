@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPlay, faPause, faExpand, faVolumeUp, faVolumeMute } from "@fortawesome/free-solid-svg-icons";
+import { faPlay, faPause, faExpand, faVolumeUp, faVolumeMute } from '@fortawesome/free-solid-svg-icons';
 
 import { Attachment, PleromaAttachment } from '../../../../services/models/mastodon.interfaces';
 import { NavigationService } from '../../../../services/navigation.service';

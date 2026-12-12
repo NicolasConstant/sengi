@@ -2,8 +2,8 @@ import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, input, o
 import { NgStyle, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faUser, faHourglassHalf, faUserCheck, faExclamationTriangle, faLink, faLock } from "@fortawesome/free-solid-svg-icons";
-import { faUser as faUserRegular } from "@fortawesome/free-regular-svg-icons";
+import { faUser, faHourglassHalf, faUserCheck, faExclamationTriangle, faLink, faLock } from '@fortawesome/free-solid-svg-icons';
+import { faUser as faUserRegular } from '@fortawesome/free-regular-svg-icons';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 

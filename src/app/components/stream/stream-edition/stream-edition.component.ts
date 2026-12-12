@@ -2,7 +2,7 @@ import { Component, OnInit, ElementRef, ChangeDetectionStrategy, inject, input, 
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngxs/store';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronLeft, faChevronRight, faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faChevronLeft, faChevronRight, faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream } from '../../../states/streams.state';
 

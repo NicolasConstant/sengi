@@ -3,9 +3,9 @@ import { NgClass } from "@angular/common";
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from "@angular/cdk/drag-drop";
 import { Subscription, Observable } from "rxjs";
 import { Store } from "@ngxs/store";
-import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { faPlus, faCog, faSearch, faArrowsAltV } from "@fortawesome/free-solid-svg-icons";
-import { faCommentAlt, faCalendarAlt } from "@fortawesome/free-regular-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faPlus, faCog, faSearch, faArrowsAltV } from '@fortawesome/free-solid-svg-icons';
+import { faCommentAlt, faCalendarAlt } from '@fortawesome/free-regular-svg-icons';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 import { AccountWrapper } from "../../models/account.models";

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from "@angular/core";
 import { NgClass, AsyncPipe, DatePipe } from "@angular/common";
-import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { faStar, faRetweet, faList, faThumbtack, faEdit } from "@fortawesome/free-solid-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faStar, faRetweet, faList, faThumbtack, faEdit } from '@fortawesome/free-solid-svg-icons';
 import { Subscription } from "rxjs";
 
 import { Status, Account, Translation } from "../../../services/models/mastodon.interfaces";

@@ -7,8 +7,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Store } from '@ngxs/store';
 import { Subscription, Observable } from 'rxjs';
 import { UP_ARROW, DOWN_ARROW, ENTER, ESCAPE } from '@angular/cdk/keycodes';
-import { faPaperclip, faGlobe, faGlobeAmericas, faLock, faLockOpen, faEnvelope, faPollH } from "@fortawesome/free-solid-svg-icons";
-import { faClock, faWindowClose as faWindowCloseRegular } from "@fortawesome/free-regular-svg-icons";
+import { faPaperclip, faGlobe, faGlobeAmericas, faLock, faLockOpen, faEnvelope, faPollH } from '@fortawesome/free-solid-svg-icons';
+import { faClock, faWindowClose as faWindowCloseRegular } from '@fortawesome/free-regular-svg-icons';
 import { ContextMenuService } from '../common/context-menu/context-menu.service';
 import { ContextMenuComponent } from '../common/context-menu/context-menu.component';
 

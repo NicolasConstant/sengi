@@ -1,8 +1,8 @@
 import { Component, Input, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faAt, faUserPlus } from "@fortawesome/free-solid-svg-icons";
-import { faBell, faEnvelope, faUser, faStar, faBookmark } from "@fortawesome/free-regular-svg-icons";
+import { faAt, faUserPlus } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faEnvelope, faUser, faStar, faBookmark } from '@fortawesome/free-regular-svg-icons';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../models/account.models';

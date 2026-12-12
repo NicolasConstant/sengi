@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CommonModule } from '@angular/common';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { StreamOverlayComponent } from './stream-overlay.component';
 
@@ -10,7 +10,7 @@ describe.skip('StreamOverlayComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-    imports: [CommonModule, FontAwesomeModule, StreamOverlayComponent]
+    imports: [CommonModule, FaIconComponent, StreamOverlayComponent]
 })
     .compileComponents();
   });

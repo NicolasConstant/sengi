@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Renderer2, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
 
-import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
+import { faAngleDown } from '@fortawesome/free-solid-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({

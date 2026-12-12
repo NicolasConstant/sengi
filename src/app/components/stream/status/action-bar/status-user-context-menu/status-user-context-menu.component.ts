@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEllipsisH } from "@fortawesome/free-solid-svg-icons";
+import { faEllipsisH } from '@fortawesome/free-solid-svg-icons';
 import { ContextMenuComponent } from '../../../../common/context-menu/context-menu.component';
 import { ContextMenuService } from '../../../../common/context-menu/context-menu.service';
 import { Observable, Subscription } from 'rxjs';

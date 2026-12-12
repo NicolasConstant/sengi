@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTimes, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faTimes, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 import { AccountListWrapper } from '../list-editor.component';
 import { AccountEmojiPipe } from '../../../../../../pipes/account-emoji.pipe';

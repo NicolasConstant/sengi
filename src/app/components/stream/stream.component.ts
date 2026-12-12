@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy, inject, viewChild, signal } from "@angular/core";
 import { Subject } from "rxjs";
-import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { faHome, faGlobe, faUser, faHashtag, faListUl, faBars, IconDefinition, faBell } from "@fortawesome/free-solid-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { faHome, faGlobe, faUser, faHashtag, faListUl, faBars, faBell } from '@fortawesome/free-solid-svg-icons';
 
 import { StreamElement, StreamTypeEnum } from "../../states/streams.state";
 import { OpenThreadEvent, ToolsService } from "../../services/tools.service";

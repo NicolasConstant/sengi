@@ -1,7 +1,7 @@
 import { Component, OnInit, ElementRef, OnDestroy, ChangeDetectionStrategy, inject, viewChild, output, input, effect, signal } from '@angular/core';
 import { SafeHtml } from '@angular/platform-browser';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTimes, faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
+import { faTimes, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 import { OpenMediaEvent } from '../../models/common.model';

@@ -1,6 +1,6 @@
 import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faUserFriends } from "@fortawesome/free-solid-svg-icons";
+import { faUserFriends } from '@fortawesome/free-solid-svg-icons';
 
 import { AccountWrapper } from '../../../../models/account.models';
 import { OpenThreadEvent, ToolsService } from '../../../../services/tools.service';

@@ -3,8 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, lastValueFrom } from 'rxjs';
 import { Store, Select } from '@ngxs/store';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCheckSquare } from "@fortawesome/free-regular-svg-icons";
-import { faPenAlt, faTrash, faPlus, faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faCheckSquare } from '@fortawesome/free-regular-svg-icons';
+import { faPenAlt, faTrash, faPlus, faCheck, faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { NotificationService } from '../../../../services/notification.service';
 import { StreamElement, StreamTypeEnum, AddStream, RemoveAllStreams, RemoveStream } from '../../../../states/streams.state';

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy, output } from '@angular/core';
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
 

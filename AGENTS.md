@@ -179,7 +179,7 @@ sass/                 # Global SCSS styles
 - **NGXS** - State management
 - **RxJS 7** - Reactive programming
 - **Bootstrap 4** - CSS framework
-- **FontAwesome 5** - Icons
+- **FontAwesome 7** - Icons
 - **Vitest** - Testing
 
 ## License

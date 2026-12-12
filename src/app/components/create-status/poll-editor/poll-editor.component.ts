@@ -1,5 +1,5 @@
 import { Component, OnInit, SimpleChanges, ChangeDetectionStrategy, input, signal } from '@angular/core';
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 
 import { PollEntry, PollEntryComponent } from './poll-entry/poll-entry.component';
 import { PollParameters } from '../../../services/mastodon.service';

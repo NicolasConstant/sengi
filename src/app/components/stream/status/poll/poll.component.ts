@@ -3,7 +3,7 @@ import { NgClass, AsyncPipe } from '@angular/common';
 import { Store } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { faLock } from '@fortawesome/free-solid-svg-icons';
 
 import { Poll, PollOption, Status } from '../../../../services/models/mastodon.interfaces';
 import { AccountInfo } from '../../../../states/accounts.state';

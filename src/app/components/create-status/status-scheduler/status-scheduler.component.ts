@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { faCalendarAlt } from "@fortawesome/free-regular-svg-icons";
+import { faCalendarAlt } from '@fortawesome/free-regular-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
