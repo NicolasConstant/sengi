@@ -150,26 +150,35 @@ export class MyState {
 
 - Test files: `*.spec.ts` alongside source files
 - Use `TestBed.configureTestingModule()` for unit tests
-- Skip incomplete tests with `xdescribe()` instead of deleting
+- Skip incomplete tests with `describe.skip()` instead of deleting
 - Structure: describe -> beforeEach -> it blocks
 
 ## Project Structure
 
 ```
 src/app/
-  components/          # UI components
-    stream/           # Stream-related components
-    floating-column/  # Floating panel components
-    create-status/    # Status creation components
-    common/           # Shared components
-  services/           # Business logic and API calls
-    models/           # Service interfaces
-  states/             # NGXS state management
-  models/             # Application models
-  pipes/              # Custom pipes
-  tools/              # Utility functions
-  themes/             # Theme implementations
-sass/                 # Global SCSS styles
+  components/               # UI components
+    common/                 # Shared components
+    create-status/          # Status creation components
+    floating-column/        # Floating panel components
+    left-side-bar/          # Left sidebar components
+    media-viewer/           # Media display components
+    notification-hub/       # Notification display components
+    stream/                 # Stream-related components
+    streams-selection-footer/ # Streams selection footer components
+    tutorial/               # Tutorial components
+    tutorial-enhanced/      # Enhanced tutorial components
+    waiting-animation/      # Loading/waiting animations
+  pages/                    # Routed page components
+    streams-main-display/   # Main streams display page
+  services/                 # Business logic and API calls
+    models/                 # Service interfaces
+  states/                   # NGXS state management
+  models/                   # Application models
+  pipes/                    # Custom pipes
+  tools/                    # Utility functions
+  themes/                   # Theme implementations
+sass/                       # Global SCSS styles
 ```
 
 ## Key Technologies

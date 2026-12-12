@@ -59,10 +59,9 @@ See [credits](https://github.com/NicolasConstant/sengi/blob/master/CREDITS.md)
 
 ## Dependencies 
 
-  * [Angular 7](https://github.com/angular/angular)
+  * [Angular 22](https://github.com/angular/angular)
   * [NGXS](https://github.com/ngxs/store)
   * [SASS](https://github.com/sass/dart-sass)
-  * [Electron 10](https://github.com/electron/electron)
 
 ## What's a sengi?!
 
