@@ -23,29 +23,30 @@ $height-button: 40px;
     display: block;
     width: $width-button;
     height: $height-button;
+    text-align: center;
     transition: all .2s;
-    
+
     // outline: 1px dotted greenyellow;
     &--status {
         //margin-top: 3px;
         font-size: 26px;
         font-size: 22px;
-        padding: 8px 0 2px 13px;
+        padding: 8px 0 2px 0;
     }
     &--search {
         // font-size: 28px;
         // font-size: 22px;
         font-size: 16px;
-        padding: 5px 0 0 16px;
+        padding: 5px 0 0 0;
     }
     &--add {
-        padding: 2px 0 5px 18px;
+        padding: 2px 0 5px 0;
         font-size: 14px;
     }
     &--scheduled {
         font-size: 24px;
         position: absolute;
-        left: 14px;
+        left: 0;
         bottom: 37px;
         color: var(--left-icon-scheduled-color);
         &:hover {
@@ -54,8 +55,9 @@ $height-button: 40px;
     }
     &--cog {
         font-size: 24px;
-        padding: 5px 0 0 12px;
+        padding: 5px 0 0 0;
         position: absolute;
+        left: 0;
         bottom: 7px;
 
         color: var(--left-icon-cog-color);
