@@ -72,7 +72,9 @@ export class NotificationsComponent extends BrowseBase {
 
     private processNewNotifications(userNotifications: UserNotification[]) {
         const userNotification = userNotifications.find(x => x.account.id === this.account.info.id);
-        if (userNotification && userNotification.notifications) {
+        if (!userNotification) return;
+
+        if (userNotification.notifications) {
             let orderedNotifications = [...userNotification.notifications].reverse();
             for (let n of orderedNotifications) {
                 let cwPolicy = this.toolsService.checkContentWarning(n.status);

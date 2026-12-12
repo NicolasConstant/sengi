@@ -207,6 +207,7 @@ export class UserNotificationService {
     markMentionsAsRead(account: AccountInfo) {
         let currentNotifications = this.userNotifications.value;
         const currentAccountNotifications = currentNotifications.find(x => x.account.id === account.id);
+        if (!currentAccountNotifications) return;
 
         const lastMention = currentAccountNotifications.mentions[0];
 
@@ -226,6 +227,7 @@ export class UserNotificationService {
     markNotificationAsRead(account: AccountInfo) {
         let currentNotifications = this.userNotifications.value;
         const currentAccountNotifications = currentNotifications.find(x => x.account.id === account.id);
+        if (!currentAccountNotifications) return;
 
         const lastNotification = currentAccountNotifications.notifications[0];
         if (lastNotification) {

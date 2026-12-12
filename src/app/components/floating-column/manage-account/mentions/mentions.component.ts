@@ -80,7 +80,9 @@ export class MentionsComponent extends TimelineBase {
 
     private processNewMentions(userNotifications: UserNotification[]) {
         const userNotification = userNotifications.find(x => x.account.id === this.account.id);
-        if (userNotification && userNotification.mentions) {
+        if (!userNotification) return;
+
+        if (userNotification.mentions) {
             let orderedMentions = [...userNotification.mentions.map(x => x.status)].reverse();
             for (let m of orderedMentions) {
                 if (m && !this.statuses().find(x => x.status.id === m.id)) {

@@ -27,6 +27,8 @@ export abstract class TimelineBase extends BrowseBase {
     protected account: AccountInfo;
     protected websocketStreaming: StreamingWrapper;
 
+    readonly context = signal<'home' | 'notifications' | 'public' | 'thread' | 'account' | undefined>(undefined);
+
     readonly statuses = signal<StatusWrapper[]>([]);
     readonly bufferStream = signal<Status[]>([]);
     protected bufferWasCleared: boolean;

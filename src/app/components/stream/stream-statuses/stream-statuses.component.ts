@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -33,8 +33,6 @@ export class StreamStatusesComponent extends TimelineBase {
     protected readonly mastodonService: MastodonWrapperService;
    
     protected _streamElement: StreamElement;
-
-    readonly context = signal<'home' | 'notifications' | 'public' | 'thread' | 'account' | undefined>(undefined);
 
     @Input()
     set streamElement(streamElement: StreamElement) {
