@@ -86,7 +86,7 @@ export class StreamsState {
         const sourceIndex = state.streams.findIndex(x => x.id === action.streamId);
         if(sourceIndex === 0) return;
 
-        let streamsCopy = [...state.streams];
+        const streamsCopy = [...state.streams];
         streamsCopy[sourceIndex - 1] = state.streams[sourceIndex];
         streamsCopy[sourceIndex] = state.streams[sourceIndex - 1];
 
@@ -100,7 +100,7 @@ export class StreamsState {
         const sourceIndex = state.streams.findIndex(x => x.id === action.streamId);
         if(sourceIndex === state.streams.length - 1) return;
 
-        let streamsCopy = [...state.streams];
+        const streamsCopy = [...state.streams];
         streamsCopy[sourceIndex + 1] = state.streams[sourceIndex];
         streamsCopy[sourceIndex] = state.streams[sourceIndex + 1];
 

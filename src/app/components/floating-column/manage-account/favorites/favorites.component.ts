@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
 
 import { StatusWrapper } from '../../../../models/common.model';
 import { ToolsService } from '../../../../services/tools.service';
@@ -18,7 +18,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './favorites.component.scss'],
     imports: [StatusComponent, WaitingAnimationComponent]
 })
-export class FavoritesComponent extends TimelineBase {
+export class FavoritesComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly toolsService: ToolsService;
     protected readonly notificationService: NotificationService;
     protected readonly mastodonService: MastodonWrapperService;
@@ -75,7 +75,7 @@ export class FavoritesComponent extends TimelineBase {
                 }
 
                 for (const s of result.favorites) {
-                    let cwPolicy = this.toolsService.checkContentWarning(s);
+                    const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
                     this.statuses.update(arr => [...arr, wrapper]);
                 }

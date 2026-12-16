@@ -43,7 +43,6 @@ export class SearchComponent implements OnInit {
     }
 
     onSubmit(): boolean {
-        this.searchHandle
         this.search(this.searchHandle);
         return false;
     }
@@ -103,8 +102,8 @@ export class SearchComponent implements OnInit {
                         this.hashtags.update(arr => [data.replace('#', ''), ...arr]);
                     }
 
-                    for (let status of results.statuses) {
-                        let cwPolicy = this.toolsService.checkContentWarning(status);
+                    for (const status of results.statuses) {
+                        const cwPolicy = this.toolsService.checkContentWarning(status);
                         const statusWrapper = new StatusWrapper(cwPolicy.status, this.lastAccountUsed, cwPolicy.applyCw, cwPolicy.hide);
                         this.statuses.update(arr => [...arr, statusWrapper]);
                     }

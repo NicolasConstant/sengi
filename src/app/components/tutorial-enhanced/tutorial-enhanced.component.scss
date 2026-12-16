@@ -65,7 +65,7 @@ $footer-height: 30px;
                 &:hover {
                     cursor: default;
                     text-decoration: none;
-                    background-color: rgba(0, 0, 0, 0);
+                    background-color: rgb(0 0 0 / 0%);
                 }
             }
         }
@@ -74,7 +74,6 @@ $footer-height: 30px;
 
 .tutorial-content {
     font-size: 14px;
-
     padding: 5px 10px;
     overflow-y: auto;
     height: calc(100%);
@@ -131,9 +130,10 @@ $footer-height: 30px;
 
 .clean-outline{
     display: block;
+
     &:focus {
         background: none !important;
-        border: 0px !important;
+        border: 0 !important;
         outline: none !important;
     }
 }

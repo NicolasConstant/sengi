@@ -7,10 +7,10 @@ export class EmojiOne {
     regShortNames;
 
     constructor() {
-        for (let emoji in this.emojioneList) {
+        for (const emoji in this.emojioneList) {
             //if (!this.emojioneList.hasOwnProperty(emoji) || (emoji === '')) continue;
             this.tmpShortNames.push(emoji.replace(/[+]/g, "\\$&"));
-            for (var i = 0; i < this.emojioneList[emoji].shortnames.length; i++) {
+            for (let i = 0; i < this.emojioneList[emoji].shortnames.length; i++) {
                 this.tmpShortNames.push(this.emojioneList[emoji].shortnames[i].replace(/[+]/g, "\\$&"));
             }
         }
@@ -34,23 +34,23 @@ export class EmojiOne {
     };
 
     toShort(str) {
-        var find = this.unicodeCharRegex();
+        const find = this.unicodeCharRegex();
         str = this.replaceAll(str, find);
         return str;
     };
 
     replaceAll(string, find) {
-        var escapedFind = this.escapeRegExp(find); //sorted largest output to smallest output
-        var search = new RegExp("<object[^>]*>.*?<\/object>|<span[^>]*>.*?<\/span>|<(?:object|embed|svg|img|div|span|p|a)[^>]*>|(" + escapedFind + ")", "gi");
+        const escapedFind = this.escapeRegExp(find); //sorted largest output to smallest output
+        const search = new RegExp("<object[^>]*>.*?<\/object>|<span[^>]*>.*?<\/span>|<(?:object|embed|svg|img|div|span|p|a)[^>]*>|(" + escapedFind + ")", "gi");
         // callback prevents replacing anything inside of these common html tags as well as between an <object></object> tag
-        var replace = (entire, m1) => {
+        const replace = (entire, m1) => {
             return ((typeof m1 === 'undefined') || (m1 === '')) ? entire : this.shortnameConversionMap()[m1];
         };
         return string.replace(search, replace);
     };
 
     shortnameConversionMap() {
-        var map = [], emoji;
+        let map = [], emoji;
         for (emoji in this.emojioneList) {
             if (!this.emojioneList.hasOwnProperty(emoji) || (emoji === '')) continue;
             map[this.convert(this.emojioneList[emoji].uc_output)] = emoji;
@@ -59,8 +59,8 @@ export class EmojiOne {
     };
 
     unicodeCharRegex() {
-        var map = [];
-        for (let emoji in this.emojioneList) {
+        const map = [];
+        for (const emoji in this.emojioneList) {
             if (!this.emojioneList.hasOwnProperty(emoji) || (emoji === '')) continue;
             map.push(this.convert(this.emojioneList[emoji].uc_output));
         }
@@ -70,8 +70,8 @@ export class EmojiOne {
     spriteSize;
     shortnameToImage(str, className) {
         // replace regular shortnames first
-        var replaceWith, shortname, unicode, fname, alt, category, title, size, ePath;
-        var mappedUnicode = this.mapUnicodeToShort();
+        let replaceWith, shortname, unicode, fname, alt, category, title, size, ePath;
+        const mappedUnicode = this.mapUnicodeToShort();
         str = str.replace(this.regShortNames, (shortname) => {
             if ((typeof shortname === 'undefined') || (shortname === '') || (this.shortnames.indexOf(shortname) === -1)) {
                 // if the shortname doesnt exist just return the entire match
@@ -80,7 +80,7 @@ export class EmojiOne {
             else {
                 // map shortname to parent
                 if (!this.emojioneList[shortname]) {
-                    for (var emoji in this.emojioneList) {
+                    for (const emoji in this.emojioneList) {
                         if (!this.emojioneList.hasOwnProperty(emoji) || (emoji === '')) continue;
                         if (this.emojioneList[emoji].shortnames.indexOf(shortname) === -1) continue;
                         shortname = emoji;
@@ -122,7 +122,7 @@ export class EmojiOne {
     }
 
     wipeVS16(str) {
-        var find = this.vs16Regex();
+        const find = this.vs16Regex();
         return this.replaceAllVS16(str, find);
     };
 
@@ -132,10 +132,10 @@ export class EmojiOne {
 
     convert(unicode) {
         if (unicode.indexOf("-") > -1) {
-            var parts = [];
+            const parts = [];
             var s = unicode.split('-');
-            for (var i = 0; i < s.length; i++) {
-                var part: any = parseInt(s[i], 16);
+            for (let i = 0; i < s.length; i++) {
+                let part: any = parseInt(s[i], 16);
                 if (part >= 0x10000 && part <= 0x10FFFF) {
                     var hi = Math.floor((part - 0x10000) / 0x400) + 0xD800;
                     var lo = ((part - 0x10000) % 0x400) + 0xDC00;
@@ -162,10 +162,10 @@ export class EmojiOne {
     };
 
     replaceAllVS16(string, find) {
-        var escapedFind = this.escapeRegExp(find); //sorted largest output to smallest output
-        var search = new RegExp("<object[^>]*>.*?<\/object>|<span[^>]*>.*?<\/span>|<(?:object|embed|svg|img|div|span|p|a)[^>]*>|(" + escapedFind + ")", "gi");
+        const escapedFind = this.escapeRegExp(find); //sorted largest output to smallest output
+        const search = new RegExp("<object[^>]*>.*?<\/object>|<span[^>]*>.*?<\/span>|<(?:object|embed|svg|img|div|span|p|a)[^>]*>|(" + escapedFind + ")", "gi");
         // callback prevents replacing anything inside of these common html tags as well as between an <object></object> tag
-        var replace = (entire, m1) => {
+        const replace = (entire, m1) => {
             return ((typeof m1 === 'undefined') || (m1 === '')) ? entire : '';
         };
         return string.replace(search, replace);
@@ -187,9 +187,9 @@ export class EmojiOne {
     };
 
     mapEmojioneList(addToMapStorage) {
-        for (var shortname in this.emojioneList) {
+        for (const shortname in this.emojioneList) {
             if (!this.emojioneList.hasOwnProperty(shortname)) { continue; }
-            var unicode = this.emojioneList[shortname].uc_base;
+            const unicode = this.emojioneList[shortname].uc_base;
             addToMapStorage(unicode, shortname);
         }
     };

@@ -46,7 +46,7 @@ export class StreamComponent implements OnInit {
     private readonly streamStatusesComponent = viewChild(StreamStatusesComponent);
     private readonly streamNotificationsComponent = viewChild(StreamNotificationsComponent);
 
-    @Input('streamElement')
+    @Input()
     set streamElement(stream: StreamElement) {
         switch (stream.type) {
             case StreamTypeEnum.personnal:
@@ -83,7 +83,7 @@ export class StreamComponent implements OnInit {
     }
 
     ngOnInit() {
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         this.timelineHeader.set(settings.timelineHeader);
     }
 

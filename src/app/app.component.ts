@@ -98,8 +98,8 @@ export class AppComponent implements OnInit, OnDestroy {
                     return this.mastodonService.retrieveAccountDetails({ 'instance': appDataWrapper.instance, 'id': '', 'username': '', 'order': 0, 'isSelected': true, 'token': tokenData });
                 })
                 .then((account: Account) => {
-                    var username = account.username.toLowerCase();
-                    var instance = appDataWrapper.instance.toLowerCase();
+                    const username = account.username.toLowerCase();
+                    const instance = appDataWrapper.instance.toLowerCase();
 
                     if (this.isAccountAlreadyPresent(username, instance)) {
                         this.notificationService.notify(null, null, `Account @${username}@${instance} is already registered`, true);
@@ -168,7 +168,7 @@ export class AppComponent implements OnInit, OnDestroy {
     readonly enhancedTutorialActive = signal<boolean>(false);
     readonly enhancedTutorialVisible = signal<boolean>(false);
     private checkEnhancedTutorial() {
-        let enhancedTutorialDesactivated = JSON.parse(localStorage.getItem('tutorial'));
+        const enhancedTutorialDesactivated = JSON.parse(localStorage.getItem('tutorial'));
         if (!this.floatingColumnActive() && !this.tutorialActive() && !enhancedTutorialDesactivated) {
             setTimeout(() => {
                 this.enhancedTutorialActive.set(true);
@@ -226,7 +226,7 @@ export class AppComponent implements OnInit, OnDestroy {
         event.preventDefault();
         this.drag.set(false);
 
-        let files = <File[]>event.dataTransfer.files;
+        const files = <File[]>event.dataTransfer.files;
         const selectedAccount = this.toolsService.getSelectedAccounts()[0];
         this.mediaService.uploadMedia(selectedAccount, files);
         return false;
@@ -259,7 +259,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     private isAccountAlreadyPresent(username: string, instance: string): boolean {
         const accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        for (let acc of accounts) {
+        for (const acc of accounts) {
             if (acc.instance === instance && acc.username == username) {
                 return true;
             }

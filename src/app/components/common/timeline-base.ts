@@ -60,7 +60,7 @@ export abstract class TimelineBase extends BrowseBase {
     protected abstract getNextStatuses(): Promise<Status[]>;
 
     onScroll() {
-        var element = this.statustream().nativeElement as HTMLElement;
+        const element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
         const atTop = element.scrollTop === 0;
 
@@ -88,7 +88,7 @@ export abstract class TimelineBase extends BrowseBase {
 
                 if (status) {
                     for (const s of status) {
-                        let cwPolicy = this.toolsService.checkContentWarning(s);
+                        const cwPolicy = this.toolsService.checkContentWarning(s);
                         const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
                         this.statuses.update(arr => [...arr, wrapper]);
                     }

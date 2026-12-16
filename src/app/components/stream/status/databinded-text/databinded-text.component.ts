@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Renderer2, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
+import { Component, OnInit, Input, Renderer2, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal, AfterViewInit } from '@angular/core';
 
 import { faAngleDown } from '@fortawesome/free-solid-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -10,7 +10,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     styleUrls: ['./databinded-text.component.scss'],
     imports: [FaIconComponent]
 })
-export class DatabindedTextComponent implements OnInit {
+export class DatabindedTextComponent implements OnInit, AfterViewInit {
     private renderer = inject(Renderer2);
 
     faAngleDown = faAngleDown;
@@ -31,12 +31,12 @@ export class DatabindedTextComponent implements OnInit {
     readonly textIsSelectable = input<boolean>(true);
     readonly selected = input<boolean>();
 
-    @Input('text')
+    @Input()
     set text(value: string) {
         // console.log(value);
 
-        let parser = new DOMParser();
-        var dom = parser.parseFromString(value, 'text/html')
+        const parser = new DOMParser();
+        const dom = parser.parseFromString(value, 'text/html')
         this.isCollapsed.set([...dom.body.textContent].length > 600);
 
         this.processedText.set('');
@@ -53,9 +53,9 @@ export class DatabindedTextComponent implements OnInit {
             value = value.replace('@<span class="h-card">', '<span class="h-card">'); //Zap sanitarization
         } while (value.includes('@<span class="h-card">'));
 
-        let linksSections = value.split('<a ');
+        const linksSections = value.split('<a ');
 
-        for (let section of linksSections) {
+        for (const section of linksSections) {
             if (!section.includes('href')) {
                 this.processedText.update(text => text + section);
                 continue;
@@ -97,11 +97,11 @@ export class DatabindedTextComponent implements OnInit {
     }
 
     private processHashtag(section: string) {
-        let extractedLinkAndNext = section.split('</a>');
-        let extractedHashtag = extractedLinkAndNext[0].split('#')[1].replace('<span class="article-type">', '').replace('<span>', '').replace('</span>', '');
-        let extractedUrl = extractedLinkAndNext[0].split('href="')[1].split('"')[0];
+        const extractedLinkAndNext = section.split('</a>');
+        const extractedHashtag = extractedLinkAndNext[0].split('#')[1].replace('<span class="article-type">', '').replace('<span>', '').replace('</span>', '');
+        const extractedUrl = extractedLinkAndNext[0].split('href="')[1].split('"')[0];
 
-        let classname = this.getClassNameForHastag(extractedHashtag);
+        const classname = this.getClassNameForHastag(extractedHashtag);
         this.processedText.update(text => text + `<a href="${extractedUrl}" class="${classname}" title="#${extractedHashtag}" target="_blank" rel="noopener noreferrer">#${extractedHashtag}</a>`);
         if (extractedLinkAndNext[1]) this.processedText.update(text => text + extractedLinkAndNext[1]);
         this.hashtags.push(extractedHashtag);
@@ -138,15 +138,15 @@ export class DatabindedTextComponent implements OnInit {
             extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '');
         }
 
-        let extractedAccountLink = extractedAccountAndNext[0].split('href="https://')[1].split('"')[0].replace(' ', '').replace('@', '').split('/');
+        const extractedAccountLink = extractedAccountAndNext[0].split('href="https://')[1].split('"')[0].replace(' ', '').replace('@', '').split('/');
 
-        let domain = extractedAccountLink[0];
+        const domain = extractedAccountLink[0];
         //let username = extractedAccountLink[extractedAccountLink.length - 1];
 
-        let extractedAccount = `@${extractedAccountName}@${domain}`;
-        let extractedUrl = section.split('href="')[1].split('"')[0];
+        const extractedAccount = `@${extractedAccountName}@${domain}`;
+        const extractedUrl = section.split('href="')[1].split('"')[0];
 
-        let classname = this.getClassNameForAccount(extractedAccount);
+        const classname = this.getClassNameForAccount(extractedAccount);
         this.processedText.update(text => text + `<a href="${extractedUrl}" class="${classname}" title="${extractedAccount}" target="_blank" rel="noopener noreferrer">@${extractedAccountName}</a>`);
 
         if (extractedAccountAndNext[1])
@@ -165,8 +165,8 @@ export class DatabindedTextComponent implements OnInit {
             return;
         }
 
-        let extractedLinkAndNext = section.split('</a>')
-        let extractedUrl = extractedLinkAndNext[0].split('"')[1];
+        const extractedLinkAndNext = section.split('</a>')
+        const extractedUrl = extractedLinkAndNext[0].split('"')[1];
 
         let extractedName = '';      
 
@@ -194,9 +194,9 @@ export class DatabindedTextComponent implements OnInit {
         }
         
         this.links.push(extractedUrl);
-        let classname = this.getClassNameForLink(extractedUrl);
+        const classname = this.getClassNameForLink(extractedUrl);
 
-        let sanitizedLink = this.sanitizeLink(extractedUrl);
+        const sanitizedLink = this.sanitizeLink(extractedUrl);
 
         this.processedText.update(text => text + `<a href="${sanitizedLink}" class="${classname}" title="open link" target="_blank" rel="noopener noreferrer">${extractedName}</a>`);
         if (extractedLinkAndNext.length > 1) this.processedText.update(text => text + extractedLinkAndNext[1]);
@@ -211,8 +211,8 @@ export class DatabindedTextComponent implements OnInit {
 
     processEventBindings(){
         for (const hashtag of this.hashtags) {
-            let classname = this.getClassNameForHastag(hashtag);
-            let els = <Element[]>this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
+            const classname = this.getClassNameForHastag(hashtag);
+            const els = <Element[]>this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
 
             for (const el of els) {
                 this.renderer.listen(el, 'click', (event) => {
@@ -226,8 +226,8 @@ export class DatabindedTextComponent implements OnInit {
         }
 
         for (const account of this.accounts) {
-            let classname = this.getClassNameForAccount(account);
-            let els = this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
+            const classname = this.getClassNameForAccount(account);
+            const els = this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
 
             for (const el of els) {
                 this.renderer.listen(el, 'click', (event) => {
@@ -241,10 +241,10 @@ export class DatabindedTextComponent implements OnInit {
         }
 
         for (const link of this.links) {
-            let classname = this.getClassNameForLink(link);
-            let els = this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
+            const classname = this.getClassNameForLink(link);
+            const els = this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
 
-            let sanitizedLink = this.sanitizeLink(link);
+            const sanitizedLink = this.sanitizeLink(link);
 
             for (const el of els) {
                 this.renderer.listen(el, 'click', (event) => {
@@ -267,12 +267,12 @@ export class DatabindedTextComponent implements OnInit {
     }
 
     private sanitizeLink(link: string): string {
-        let res = link.replace(/&amp;/g, '&');
+        const res = link.replace(/&amp;/g, '&');
         return res;
     }
 
     private getClassNameForHastag(value: string): string {
-        let res = value.replace(/[.,\/#?!@$%+\^&\*;:{}=\-_`~()]/g, "");
+        const res = value.replace(/[.,\/#?!@$%+\^&\*;:{}=\-_`~()]/g, "");
         return `hashtag-${res}`;
     }
 
@@ -284,7 +284,7 @@ export class DatabindedTextComponent implements OnInit {
     }
 
     private getClassNameForLink(value: string): string {
-        let res = value.replace(/[.,\/#?!@°$%+\'\^&\*;:{}=\-_`~()]/g, "");
+        const res = value.replace(/[.,\/#?!@°$%+\'\^&\*;:{}=\-_`~()]/g, "");
         return `link-${res}`;
     }
 

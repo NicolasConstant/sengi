@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -24,7 +24,7 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     styleUrls: ['./stream-statuses.component.scss'],
     imports: [StatusComponent, WaitingAnimationComponent]
 })
-export class StreamStatusesComponent extends TimelineBase {
+export class StreamStatusesComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly settingsService = inject(SettingsService);
     protected readonly store = inject(Store);
     protected readonly toolsService: ToolsService;
@@ -71,7 +71,7 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     ngOnInit() {
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         this.timelineLoadingMode.set(settings.timelineMode);
 
         this.goToTopSubscription = this.goToTop().subscribe(() => {
@@ -79,7 +79,7 @@ export class StreamStatusesComponent extends TimelineBase {
         });
 
         this.streamsSubscription = this.streams$.subscribe((streams: StreamElement[]) => {
-            let updatedStream = streams.find(x => x.id === this.streamElement.id);
+            const updatedStream = streams.find(x => x.id === this.streamElement.id);
             if (!updatedStream) return;
 
             if (this.hideBoosts !== updatedStream.hideBoosts
@@ -185,7 +185,7 @@ export class StreamStatusesComponent extends TimelineBase {
                                 return;
                             }
 
-                            let cwPolicy = this.toolsService.checkContentWarning(update.status);
+                            const cwPolicy = this.toolsService.checkContentWarning(update.status);
                             const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
                             this.statuses.update(arr => [wrapper, ...arr]);
                         } else {
@@ -243,7 +243,7 @@ export class StreamStatusesComponent extends TimelineBase {
                 continue;
             }
 
-            let cwPolicy = this.toolsService.checkContentWarning(status);
+            const cwPolicy = this.toolsService.checkContentWarning(status);
             const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
             this.statuses.update(arr => [wrapper, ...arr]);
         }
@@ -283,14 +283,14 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     private getRegisteredAccounts(): AccountInfo[] {
-        var regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts;
     }
 
     // @ViewChildren('status') private statusEls: QueryList<ElementRef>;
     focus(): boolean {
         setTimeout(() => {
-            var element = this.statustream().nativeElement as HTMLElement;
+            const element = this.statustream().nativeElement as HTMLElement;
             element.focus({ preventScroll: true });
         }, 0);
         return false;
@@ -305,7 +305,7 @@ export class StreamStatusesComponent extends TimelineBase {
                         continue;
                     }
 
-                    let cwPolicy = this.toolsService.checkContentWarning(s);
+                    const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
                     this.statuses.update(arr => [...arr, wrapper]);
                 }

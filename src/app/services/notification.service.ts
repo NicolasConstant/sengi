@@ -18,7 +18,7 @@ export class NotificationService {
     public deletedStatusStream = new Subject<StatusWrapper>();
 
     public notify(avatar: string, errorCode: number, message: string, isError: boolean) {
-        let newNotification = new NotificationData(avatar, errorCode, message, isError);
+        const newNotification = new NotificationData(avatar, errorCode, message, isError);
         this.notifactionStream.next(newNotification);
     }
 

@@ -1,11 +1,11 @@
-import { Component, Input, OnDestroy, ChangeDetectionStrategy, output } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy, output, OnInit } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Subscription } from 'rxjs';
 
 import { ContextMenuItemDirective } from './context-menu-item.directive';
 
 @Component({
-    selector: 'context-menu-content',
+    selector: 'app-context-menu-content',
     styles: [`
         .passive {
             display: block;
@@ -37,7 +37,7 @@ import { ContextMenuItemDirective } from './context-menu-item.directive';
                   </a>
                 }
                 @if (!isMenuItemDivider(menuItem) && isMenuItemPassive(menuItem)) {
-                  <span (click)="stopEvent($event)" (contextmenu)="stopEvent($event)" class="passive"
+                  <span (click)="stopEvent($event)" (contextmenu)="stopEvent($event)" role="presentation" class="passive"
                     >
                     <ng-template [ngTemplateOutlet]="menuItem.template" [ngTemplateOutletContext]="{ $implicit: item }"></ng-template>
                   </span>
@@ -49,7 +49,7 @@ import { ContextMenuItemDirective } from './context-menu-item.directive';
         `,
     imports: [NgClass, NgTemplateOutlet]
 })
-export class ContextMenuContentComponent implements OnDestroy {
+export class ContextMenuContentComponent implements OnDestroy, OnInit {
     @Input() public menuItems: ContextMenuItemDirective[];
     @Input() public item: any;
     @Input() public event: MouseEvent;

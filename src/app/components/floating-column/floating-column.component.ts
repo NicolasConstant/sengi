@@ -78,7 +78,7 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
                         this.openPanel.set('createNewStatus');
                     }
                     break;
-                case LeftPanelType.ManageAccount:
+                case LeftPanelType.ManageAccount: {
                     let lastUserAccountId = '';
                     if (this.userAccountUsed() && this.userAccountUsed()!.info) {
                         lastUserAccountId = this.userAccountUsed()!.info.id;
@@ -91,6 +91,7 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
                         this.openPanel.set('manageAccount');
                     }
                     break;
+                }
                 case LeftPanelType.Search:
                     if (this.openPanel() === 'search') {
                         this.closePanel();

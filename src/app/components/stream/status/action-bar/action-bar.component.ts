@@ -130,7 +130,7 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     }
 
     private analyseMemoryStatus() {
-        let memoryStatusState = this.statusStateService.getStateForStatus(this.displayedStatus.url);
+        const memoryStatusState = this.statusStateService.getStateForStatus(this.displayedStatus.url);
         if (!memoryStatusState) return;
 
         memoryStatusState.forEach((state: StatusState) => {

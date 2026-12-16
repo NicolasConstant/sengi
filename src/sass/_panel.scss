@@ -3,8 +3,9 @@
     width: calc(100%);
     height: calc(100%);
     padding: 10px 10px 0 7px;
-    font-size: $small-font-size; //FIXME: remove this
+    font-size: $small-font-size; // FIXME: remove this
     white-space: normal;
+
     &__title {
         font-size: 13px;
         text-transform: uppercase;
@@ -21,7 +22,6 @@
 .sliding-column {
     transition: all .25s;    
     transition-timing-function: ease-out;
-
     width: calc(2 * #{$stream-column-width});
     height: calc(100%);
     position: relative;

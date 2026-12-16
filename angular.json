@@ -43,9 +43,9 @@
             },
             "scripts": [],
             "allowedCommonJsDependencies": [
-                "mousetrap",
-                "howler",
-                "emoji-toolkit"
+              "mousetrap",
+              "howler",
+              "emoji-toolkit"
             ]
           },
           "configurations": {
@@ -90,6 +90,15 @@
               "src/test-setup.ts"
             ]
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
         }
       }
     }
@@ -102,5 +111,10 @@
     "@schematics/angular:directive": {
       "prefix": "app"
     }
+  },
+  "cli": {
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   }
 }

@@ -4,107 +4,107 @@
   title="More">
   <fa-icon [icon]="faEllipsisH"></fa-icon>
 </a>
-<context-menu #contextMenu>
+<app-context-menu #contextMenu>
   @if (statusWrapper()) {
-    <ng-template contextMenuItem (execute)="expandStatus()">
+    <ng-template appContextMenuItem (execute)="expandStatus()">
       Expand status
     </ng-template>
-    <ng-template contextMenuItem (execute)="copyStatusLink()">
+    <ng-template appContextMenuItem (execute)="copyStatusLink()">
       Copy link to status
     </ng-template>
-    <ng-template contextMenuItem (execute)="copyAllData()">
+    <ng-template appContextMenuItem (execute)="copyAllData()">
       Copy all data
     </ng-template>
-    <ng-template contextMenuItem divider="true"></ng-template>
+    <ng-template appContextMenuItem divider="true"></ng-template>
   }
   @if (!isOwnerSelected()) {
-    <ng-template contextMenuItem (execute)="mentionAccount()">
+    <ng-template appContextMenuItem (execute)="mentionAccount()">
       Mention @{{ this.username() }}
     </ng-template>
-    <ng-template contextMenuItem (execute)="dmAccount()">
+    <ng-template appContextMenuItem (execute)="dmAccount()">
       Direct message @{{ this.username() }}
     </ng-template>
   }
   @if (statusWrapper() && isOwnerSelected() && !displayedStatus()!.muted) {
-    <ng-template contextMenuItem (execute)="muteConversation()">
+    <ng-template appContextMenuItem (execute)="muteConversation()">
       Mute conversation
     </ng-template>
   }
   @if (statusWrapper() && isOwnerSelected() && displayedStatus()!.muted) {
-    <ng-template contextMenuItem (execute)="unmuteConversation()">
+    <ng-template appContextMenuItem (execute)="unmuteConversation()">
       Unmute conversation
     </ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && this.relationship.following && this.relationship.showing_reblogs) {
-    <ng-template contextMenuItem (execute)="hideBoosts()">
+    <ng-template appContextMenuItem (execute)="hideBoosts()">
       Hide boosts from @{{ this.username() }}
     </ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && this.relationship.following && !this.relationship.showing_reblogs) {
-    <ng-template contextMenuItem (execute)="unhideBoosts()">
+    <ng-template appContextMenuItem (execute)="unhideBoosts()">
       Unhide boosts from @{{ this.username() }}
     </ng-template>
   }
   @if (!isOwnerSelected()) {
-    <ng-template contextMenuItem divider="true"></ng-template>
+    <ng-template appContextMenuItem divider="true"></ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && !this.relationship.muting) {
-    <ng-template contextMenuItem (execute)="muteAccount()">
+    <ng-template appContextMenuItem (execute)="muteAccount()">
       Mute @{{ this.username() }}
     </ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && this.relationship.muting) {
-    <ng-template contextMenuItem (execute)="unmuteAccount()">
+    <ng-template appContextMenuItem (execute)="unmuteAccount()">
       Unmute @{{ this.username() }}
     </ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && !this.relationship.blocking) {
-    <ng-template contextMenuItem (execute)="blockAccount()">
+    <ng-template appContextMenuItem (execute)="blockAccount()">
       Block @{{ this.username() }}
     </ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && this.relationship.blocking) {
-    <ng-template contextMenuItem (execute)="unblockAccount()">
+    <ng-template appContextMenuItem (execute)="unblockAccount()">
       Unblock @{{ this.username() }}
     </ng-template>
   }
   @if (!isOwnerSelected()) {
-    <ng-template contextMenuItem divider="true"></ng-template>
+    <ng-template appContextMenuItem divider="true"></ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && !this.relationship.domain_blocking) {
-    <ng-template contextMenuItem (execute)="blockDomain()">
+    <ng-template appContextMenuItem (execute)="blockDomain()">
       Block domain {{ this.domain() }}
     </ng-template>
   }
   @if (!isOwnerSelected() && this.relationship && this.relationship.domain_blocking) {
-    <ng-template contextMenuItem (execute)="unblockDomain()">
+    <ng-template appContextMenuItem (execute)="unblockDomain()">
       Unblock domain {{ this.domain() }}
     </ng-template>
   }
   @if (isOwnerSelected()) {
-    <ng-template contextMenuItem divider="true"></ng-template>
+    <ng-template appContextMenuItem divider="true"></ng-template>
   }
   @if (statusWrapper() && isOwnerSelected() && !displayedStatus()!.pinned && displayedStatus()!.visibility === 'public') {
-    <ng-template contextMenuItem (execute)="pinOnProfile()">
+    <ng-template appContextMenuItem (execute)="pinOnProfile()">
       Pin on profile
     </ng-template>
   }
   @if (statusWrapper() && isOwnerSelected() && displayedStatus()!.pinned && displayedStatus()!.visibility === 'public') {
-    <ng-template contextMenuItem (execute)="unpinFromProfile()">
+    <ng-template appContextMenuItem (execute)="unpinFromProfile()">
       Unpin from profile
     </ng-template>
   }
   @if (statusWrapper() && isOwnerSelected() && isEditingAvailable()) {
-    <ng-template contextMenuItem (execute)="edit()">
+    <ng-template appContextMenuItem (execute)="edit()">
       Edit
     </ng-template>
   }
   @if (statusWrapper() && isOwnerSelected()) {
-    <ng-template contextMenuItem (execute)="delete(false)">
+    <ng-template appContextMenuItem (execute)="delete(false)">
       Delete
     </ng-template>
-    <ng-template contextMenuItem (execute)="delete(true)">
+    <ng-template appContextMenuItem (execute)="delete(true)">
       Delete & re-draft
     </ng-template>
   }
-</context-menu>
+</app-context-menu>

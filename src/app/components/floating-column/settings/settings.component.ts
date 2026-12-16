@@ -96,7 +96,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     private twitterBridgeInstance: string;
     set setTwitterBridgeInstance(value: string) {
-        let instance = value.replace('https://', '').replace('http://', '').replace('/', '').trim();
+        const instance = value.replace('https://', '').replace('http://', '').replace('/', '').trim();
         this.setBridgeInstance(instance);
         this.twitterBridgeInstance = instance;
     }
@@ -206,7 +206,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.columnShortcutEnabled.set(id);
         this.notifyRestartNeeded();
 
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.columnSwitchingWinAlt = id === ColumnShortcut.Win;
         this.settingsService.saveSettings(settings);
     }
@@ -215,7 +215,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.timeLineHeader.set(id);
         this.notifyRestartNeeded();
 
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.timelineHeader = id;
         this.settingsService.saveSettings(settings);
     }
@@ -224,7 +224,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.timeLineMode.set(id);
         this.notifyRestartNeeded();
 
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.timelineMode = id;
         this.settingsService.saveSettings(settings);
     }
@@ -238,8 +238,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     private setCwPolicy(id: ContentWarningPolicyEnum = null, addCw: string = null, removeCw: string = null, hide: string = null){
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();        
-        let cwPolicySettings = new ContentWarningPolicy();
+        const settings = this.settingsService.getSettings();        
+        const cwPolicySettings = new ContentWarningPolicy();
 
         if(id !== null){
             cwPolicySettings.policy = id;
@@ -273,7 +273,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     private setBridgeInstance(instance: string){
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.twitterBridgeInstance = instance;
         this.settingsService.saveSettings(settings);
     }
@@ -285,7 +285,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     onChange(soundId: string) {
         this.notificationSoundId = soundId;
-        let settings = this.settingsService.getSettings()
+        const settings = this.settingsService.getSettings()
         settings.notificationSoundFileId = soundId;
         this.settingsService.saveSettings(settings);
     }
@@ -298,9 +298,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     playNotificationSound(): boolean {
-        let soundData = this.notificationSounds()!.find(x => x.id === this.notificationSoundId);
+        const soundData = this.notificationSounds()!.find(x => x.id === this.notificationSoundId);
 
-        let sound = new Howl({
+        const sound = new Howl({
             src: [soundData.path]
         });
         sound.play();
@@ -310,60 +310,60 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
     onEnableFreezeAvatarChanged(){
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.enableFreezeAvatar = this.enableFreezeAvatarEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onEnableAltLabelChanged(){
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.enableAltLabel = this.enableAltLabelEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableLangAutodetectChanged() {
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.disableLangAutodetec = this.disableLangAutodetectEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableAutofocusChanged() {
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.disableAutofocus = this.disableAutofocusEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableRemoteStatusFetchingChanged() {
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.disableRemoteStatusFetching = this.disableRemoteStatusFetchingEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableAvatarNotificationsChanged() {
         this.notifyRestartNeeded();
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.disableAvatarNotifications = this.disableAvatarNotificationsEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onDisableSoundsEnabledChanged() {
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.disableSounds = this.disableSoundsEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onAutoFollowOnListChanged(){
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.autoFollowOnListEnabled = this.autoFollowOnListEnabled();
         this.settingsService.saveSettings(settings);
     }
 
     onTwitterBridgeEnabledChanged(){
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.twitterBridgeEnabled = this.twitterBridgeEnabled();
         this.settingsService.saveSettings(settings);
     }

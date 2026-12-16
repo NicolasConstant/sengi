@@ -26,7 +26,7 @@ export class MastodonWrapperService {
         }
 
         let isExpired = false;
-        let storedAccountInfo = this.getStoreAccountInfo(accountInfo.id);
+        const storedAccountInfo = this.getStoreAccountInfo(accountInfo.id);
 
         if (!storedAccountInfo || !(storedAccountInfo.token))
             return Promise.resolve(accountInfo);
@@ -44,7 +44,7 @@ export class MastodonWrapperService {
                         expire_in = 3600;
                     }
 
-                    let expire_on = expire_in + storedAccountInfo.token.created_at;
+                    const expire_on = expire_in + storedAccountInfo.token.created_at;
                     isExpired = expire_on - nowEpoch <= 60 * 2;
                 }
             }
@@ -54,7 +54,7 @@ export class MastodonWrapperService {
 
         if (storedAccountInfo.token.refresh_token && isExpired) {
             const app = this.getAllSavedApps().find(x => x.instance === storedAccountInfo.instance);
-            let p = this.authService.refreshToken(storedAccountInfo.instance, app.app.client_id, app.app.client_secret, storedAccountInfo.token.refresh_token)
+            const p = this.authService.refreshToken(storedAccountInfo.instance, app.app.client_id, app.app.client_secret, storedAccountInfo.token.refresh_token)
                 .then((tokenData: TokenData) => {
                     if (tokenData.refresh_token && !tokenData.created_at) {
                         const nowEpoch = Date.now() / 1000 | 0;
@@ -87,7 +87,7 @@ export class MastodonWrapperService {
     }
 
     private getStoreAccountInfo(accountId: string): AccountInfo {
-        var regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts.find(x => x.id === accountId);
     }
 

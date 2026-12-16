@@ -103,9 +103,8 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
     }
 
     revertTranslation(): boolean {
-        let revertTranslate: Translation;
         const status = this.status();
-        revertTranslate = {
+        const revertTranslate: Translation = {
             content: status.status.content,
             language: this.loadedTranslation.detected_source_language,
             detected_source_language: this.loadedTranslation.language,

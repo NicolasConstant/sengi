@@ -53,7 +53,7 @@ export class StreamingWrapper {
                 return account;
             })
             .then((refreshedAccount: AccountInfo) => {
-                let getInstanceProms = this.toolsService.getInstanceInfo(refreshedAccount);
+                const getInstanceProms = this.toolsService.getInstanceInfo(refreshedAccount);
                 return getInstanceProms.then(inst => {                    
                     return new StreamingAccountInfo(inst, refreshedAccount);
                 });
@@ -96,7 +96,7 @@ export class StreamingWrapper {
         this.mastodonService.getNotifications(this.account, [], null, this.since_id_notifications, 10)
             .then((notifications: Notification[]) => {
                 //notifications = notifications.sort((a, b) => a.id.localeCompare(b.id));
-                let soundMuted = !this.since_id_notifications;
+                const soundMuted = !this.since_id_notifications;
 
                 notifications = notifications.reverse();
                 for (const n of notifications) {

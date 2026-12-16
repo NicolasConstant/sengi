@@ -6,13 +6,13 @@
       <h2 class="comrade__title">Welcome Comrade!</h2>
     }
     <form (ngSubmit)="onSubmit()">
-      <label [class.comrade__text]="isComrade()">Please provide your @if (isComrade()) {
+      <label for="instance" [class.comrade__text]="isComrade()">Please provide your @if (isComrade()) {
         <span>comrade</span>
       }
     instance:</label>
 
     <div>
-      <input type="text" class="form-control form-control-sm form-with-button"
+      <input type="text" id="instance" class="form-control form-control-sm form-with-button"
         [(ngModel)]="setInstance" name="instance" [class.comrade__input]="isComrade()"
         placeholder="mastodon.social" />
 

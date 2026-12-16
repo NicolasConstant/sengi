@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal, OnInit, OnDestroy } from '@angular/core';
 import { NgStyle, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -31,7 +31,7 @@ import { AccountEmojiPipe } from '../../../pipes/account-emoji.pipe';
     styleUrls: ['./user-profile.component.scss'],
     imports: [NgStyle, FaIconComponent, WaitingAnimationComponent, StatusUserContextMenuComponent, NgClass, DatabindedTextComponent, StatusComponent, AttachementImageComponent, AccountEmojiPipe]
 })
-export class UserProfileComponent extends BrowseBase {
+export class UserProfileComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly store = inject(Store);
     private readonly navigationService = inject(NavigationService);
     private readonly notificationService = inject(NotificationService);
@@ -86,7 +86,7 @@ export class UserProfileComponent extends BrowseBase {
     readonly refreshEventEmitter = input<EventEmitter<any>>(undefined);
     readonly goToTopEventEmitter = input<EventEmitter<any>>(undefined);
 
-    @Input('currentAccount')
+    @Input()
     set currentAccount(accountName: string) {
         this.load(accountName);
     }
@@ -215,7 +215,7 @@ export class UserProfileComponent extends BrowseBase {
             .then((statuses: Status[]) => {
                 for (const status of statuses) {
                     status.pinned = true;
-                    let cwPolicy = this.toolsService.checkContentWarning(status);
+                    const cwPolicy = this.toolsService.checkContentWarning(status);
                     const wrapper = new StatusWrapper(cwPolicy.status, userAccount, cwPolicy.applyCw, cwPolicy.hide);
                     this.pinnedStatuses.update(arr => [...arr, wrapper]);
                 }
@@ -354,7 +354,7 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     onScroll() {
-        var element = this.statustream().nativeElement as HTMLElement;
+        const element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (element.scrollTop > 135) {
@@ -394,7 +394,7 @@ export class UserProfileComponent extends BrowseBase {
         }
 
         for (const status of statuses) {
-            let cwPolicy = this.toolsService.checkContentWarning(status);
+            const cwPolicy = this.toolsService.checkContentWarning(status);
             const wrapper = new StatusWrapper(cwPolicy.status, userAccount, cwPolicy.applyCw, cwPolicy.hide);
             this.statuses.update(arr => [...arr, wrapper]);
         }
@@ -450,7 +450,7 @@ export class UserProfileComponent extends BrowseBase {
 
         if (this.showFloatingStatusMenu()) {
             setTimeout(() => {
-                var element = this.statustream().nativeElement as HTMLElement;
+                const element = this.statustream().nativeElement as HTMLElement;
                 const menuPosition = element.scrollHeight - this.profilestatuses().nativeElement.offsetHeight - 30 - 29;
                 element.scrollTop = menuPosition;
             }, 0);
@@ -460,7 +460,7 @@ export class UserProfileComponent extends BrowseBase {
     }
 
     openAttachment(attachment: Attachment): boolean {
-        let openMediaEvent = new OpenMediaEvent(0, [attachment], null);
+        const openMediaEvent = new OpenMediaEvent(0, [attachment], null);
         this.navigationService.openMedia(openMediaEvent);
         return false;
     }
@@ -469,13 +469,13 @@ export class UserProfileComponent extends BrowseBase {
     readonly browseFollowersEvent = output<string>();
 
     browseFollows(): boolean {
-        let accountName = this.toolsService.getAccountFullHandle(this.displayedAccount()!);
+        const accountName = this.toolsService.getAccountFullHandle(this.displayedAccount()!);
         this.browseFollowsEvent.emit(accountName);
         return false;
     }
 
     browseFollowers(): boolean {
-        let accountName = this.toolsService.getAccountFullHandle(this.displayedAccount()!);
+        const accountName = this.toolsService.getAccountFullHandle(this.displayedAccount()!);
         this.browseFollowersEvent.emit(accountName);
         return false;
     }

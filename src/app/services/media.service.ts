@@ -18,7 +18,7 @@ export class MediaService {
     fileCache: { [url: string]: File } = {};
 
     uploadMedia(account: AccountInfo, files: File[]) {
-        for (let file of files) {
+        for (const file of files) {
             this.postMedia(account, file);
         }
     }
@@ -36,8 +36,8 @@ export class MediaService {
         this.mastodonService.uploadMediaAttachment(account, file, null)
             .then((attachment: Attachment) => {
                 this.fileCache[attachment.url] = file;
-                let currentMedias = this.mediaSubject.value;
-                let currentMedia = currentMedias.filter(x => x.id === uniqueId)[0];
+                const currentMedias = this.mediaSubject.value;
+                const currentMedia = currentMedias.filter(x => x.id === uniqueId)[0];
                 if (currentMedia) {
                     currentMedia.attachment = attachment;
                     this.mediaSubject.next(currentMedias.map(x => x.id === uniqueId ? this.cloneWrapper(x) : x));
@@ -70,15 +70,15 @@ export class MediaService {
         if (media.isEdited) {            
             media.attachment.description = media.description;
 
-            let medias = this.mediaSubject.value;
-            let updatedMedia = medias.filter(x => x.id === media.id)[0];
+            const medias = this.mediaSubject.value;
+            const updatedMedia = medias.filter(x => x.id === media.id)[0];
             updatedMedia.attachment.description = media.attachment.description;            
             this.mediaSubject.next(medias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
         } else {
             return this.mastodonService.updateMediaAttachment(account, media.attachment.id, media.description)
                 .then((att: Attachment) => {
-                    let medias = this.mediaSubject.value;
-                    let updatedMedia = medias.filter(x => x.id === media.id)[0];
+                    const medias = this.mediaSubject.value;
+                    const updatedMedia = medias.filter(x => x.id === media.id)[0];
                     updatedMedia.attachment.description = att.description;
                     this.mediaSubject.next(medias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
                 })
@@ -90,10 +90,10 @@ export class MediaService {
 
     async retrieveUpToDateMedia(account: AccountInfo): Promise<MediaWrapper[]> {
         const allMedia = this.mediaSubject.value;
-        let allPromises: Promise<any>[] = [];
+        const allPromises: Promise<any>[] = [];
 
         for (const m of allMedia) {
-            let t = this.update(account, m);
+            const t = this.update(account, m);
             allPromises.push(t);
         }
 
@@ -110,8 +110,8 @@ export class MediaService {
     }
 
     remove(media: MediaWrapper) {
-        let medias = this.mediaSubject.value;
-        let filteredMedias = medias.filter(x => x.id !== media.id);
+        const medias = this.mediaSubject.value;
+        const filteredMedias = medias.filter(x => x.id !== media.id);
         this.mediaSubject.next(filteredMedias);
     }
 
@@ -128,7 +128,7 @@ export class MediaService {
     }
 
     migrateMedias(account: AccountInfo) {
-        let medias = this.mediaSubject.value;
+        const medias = this.mediaSubject.value;
         medias.forEach(media => {
             if (!media.isEdited) {
                 media.isMigrating = true;
@@ -136,14 +136,14 @@ export class MediaService {
         });
         this.mediaSubject.next(medias.map(x => x.isEdited ? x : this.cloneWrapper(x)));
 
-        for (let media of medias) {
+        for (const media of medias) {
             if (media.isEdited) continue;
 
             this.mastodonService.uploadMediaAttachment(account, media.file, media.description)
                 .then((attachment: Attachment) => {
                     this.fileCache[attachment.url] = media.file;
-                    let currentMedias = this.mediaSubject.value;
-                    let currentMedia = currentMedias.filter(x => x.id === media.id)[0];
+                    const currentMedias = this.mediaSubject.value;
+                    const currentMedia = currentMedias.filter(x => x.id === media.id)[0];
                     if (currentMedia) {
                         currentMedia.attachment = attachment;
                         currentMedia.isMigrating = false;

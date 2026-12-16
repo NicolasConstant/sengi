@@ -1,10 +1,12 @@
 @import "variables";
 @import "panel";
 @import "commons";
+
 $account-header-height: 60px;
+
 .panel {
-    padding-left: 0px;
-    padding-right: 0px;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 .account {
@@ -13,8 +15,9 @@ $account-header-height: 60px;
         padding-left: 5px;
         padding-right: 10px;
         padding-bottom: 5px;
-        height: $account-header-height; //border-top: 1px solid #222736;
+        height: $account-header-height; // border-top: 1px solid #222736;
         border-bottom: 1px solid var(--floating-column-manage-account-header-border);
+
         &--button {
             // outline: 1px greenyellow solid;
             margin-top: 20px;
@@ -22,35 +25,41 @@ $account-header-height: 60px;
             height: 35px;
             float: right;
             margin-left: 5px;
-            font-size: 22px;
             font-size: 20px;
             color: $font-link-primary;
             padding-left: 6px;
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
+            text-rendering: optimizelegibility;
             transition: all .2s;
+
             &:hover {
                 color: $font-link-primary-hover;
             }
+
             &--selected {
                 color: var(--floating-column-manage-account-header-selected);
+
                 &:hover {
                     color: var(--floating-column-manage-account-header-selected-hover);
                 }
             }
+
             &--notification {
                 color: var(--floating-column-manage-account-header-notification);
+
                 &:hover {
                     color: var(--floating-column-manage-account-header-notification-hover);
                 }
             }
         }
     }
+
     &__avatar {
         width: 50px;
         border-radius: 3px;
     }
+
     &__body {
         overflow: auto;
         height: calc(100% - #{$account-header-height} - 31px);

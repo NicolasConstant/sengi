@@ -32,7 +32,7 @@ export class AttachementsComponent implements OnInit {
     isPlaying: boolean = false;
     isMuted: boolean = false;
 
-    @Input('attachments')
+    @Input()
     set attachments(value: Attachment[]) {
         this.imageAttachments.set([]);
         this.videoAttachments.set([]);

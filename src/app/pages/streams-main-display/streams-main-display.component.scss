@@ -1,18 +1,20 @@
 @import "variables";
+
 .main-display {
     width: calc(100%);
     height: calc(100%);
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: auto hidden;
+
     &__stream-column {
         height: calc(100%);
         width: calc(#{$stream-column-width} + #{$stream-column-separator});
         display: inline-block;
-        overflow-x: hidden;
-        overflow-y: hidden;
+        overflow: hidden;
         white-space: normal;
+
         // margin: 0 0 0 $stream-column-separator;
         margin: 0;
+
         // border: 1px solid greenyellow;
     }
 }
@@ -21,10 +23,9 @@
 .flexcroll {
     // scrollbar-color: $scrollbar-color-thumb #0f111a;
     // scrollbar-color: #090b10 #0f111a;
-    //scrollbar-color: var(--scrollbar-color-2) var(--scrollbar-color-3);
+    // scrollbar-color: var(--scrollbar-color-2) var(--scrollbar-color-3);
     scrollbar-color: var(--scrollbar-color-second-2) var(--scrollbar-color-second-3);
     scrollbar-width: thin;
-
     scrollbar-face-color: $scrollbar-color;
     scrollbar-shadow-color: $scrollbar-color;
     scrollbar-highlight-color: $scrollbar-color;
@@ -36,12 +37,12 @@
     &::-webkit-scrollbar {
         height: $scroll-bar-width;
     }
-    &::-webkit-scrollbar-thumb {
-        -webkit-border-radius: 0px;
-        border-radius: 0px;
-        //background: #08090d;
-        background: $scrollbar-color-thumb;
 
-        -webkit-box-shadow: inset 0 0 3px var(--streams-shadow);
+    &::-webkit-scrollbar-thumb {
+        border-radius: 0;
+
+        // background: #08090d;
+        background: $scrollbar-color-thumb;
+        box-shadow: inset 0 0 3px var(--streams-shadow);
     }
 }

@@ -92,23 +92,23 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     }
 
     private selectPreviousAccount() {
-        let accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        let selectedAccount = accounts.find(x => x.isSelected);
-        let selectedIndex = accounts.indexOf(selectedAccount);
+        const accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const selectedAccount = accounts.find(x => x.isSelected);
+        const selectedIndex = accounts.indexOf(selectedAccount);
 
         if (selectedIndex > 0) {
-            let previousAccount = accounts[selectedIndex - 1];
+            const previousAccount = accounts[selectedIndex - 1];
             this.store.dispatch([new SelectAccount(previousAccount)]);
         }
     }
 
     private selectNextAccount() {
-        let accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        let selectedAccount = accounts.find(x => x.isSelected);
-        let selectedIndex = accounts.indexOf(selectedAccount);
+        const accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const selectedAccount = accounts.find(x => x.isSelected);
+        const selectedIndex = accounts.indexOf(selectedAccount);
 
         if (selectedIndex < accounts.length - 1) {
-            let nextAccount = accounts[selectedIndex + 1];
+            const nextAccount = accounts[selectedIndex + 1];
             this.store.dispatch([new SelectAccount(nextAccount)]);
         }
     }
@@ -123,7 +123,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             if (accounts) {
                 //Update and Add
-                for (let acc of accounts) {
+                for (const acc of accounts) {
                     const previousAcc = this.accounts().find(x => x.info.id === acc.id)
                     if (previousAcc) {
                         this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, info: { ...x.info, isSelected: acc.isSelected } } : x));
@@ -148,7 +148,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
 
                 //Delete
                 const deletedAccounts = this.accounts().filter(x => accounts.findIndex(y => y.id === x.info.id) === -1);
-                for (let delAcc of deletedAccounts) {
+                for (const delAcc of deletedAccounts) {
                     this.accounts.update(arr => arr.filter(x => x.info.id !== delAcc.info.id));
                 }
 
@@ -171,7 +171,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
         });
 
         this.scheduledSub = this.scheduledStatusService.scheduledStatuses.subscribe((notifications: ScheduledStatusNotification[]) => {
-            let statuses = [];
+            const statuses = [];
             notifications.forEach(n => {
                 n.statuses.forEach(x => {
                     statuses.push(x);

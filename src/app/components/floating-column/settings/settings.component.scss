@@ -5,8 +5,8 @@
 @import "buttons";
 
 .panel {
-    padding-left: 0px;
-    padding-right: 0px;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 .content {
@@ -28,7 +28,7 @@
 }
 
 .sub-section {
-    padding: 0 5px 15px 5px;
+    padding: 0 5px 15px;
     position: relative;
 
     &__content {
@@ -47,7 +47,7 @@
 
     &__text {
         display: block;
-        margin: 0 6px 9px 6px;
+        margin: 0 6px 9px;
         color: var(--floating-column-settings-subsection-text);
     }
 
@@ -66,10 +66,6 @@
         }
     }   
 
-    &__text-input {
-
-    }
-
     &__cw-settings {
         padding: 0 0 10px 15px;
     }
@@ -82,8 +78,7 @@
 
     &__entry {
         display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
+        flex-flow: row nowrap;
         justify-content: space-between;
 
         &:not(:last-child){
@@ -106,7 +101,7 @@
 
     &__search {
         display: block;
-        margin: 5px 0 5px 0;
+        margin: 5px 0;
     }
 }
 
@@ -131,7 +126,6 @@
         width: calc(100% - 75px);
         padding: 3px 0;
         margin-left: 5px;
-
         background-color: var(--floating-column-settings-sound-select-background);
         color: var(--floating-column-settings-sound-select-color);
         border: 1px solid var(--floating-column-settings-sound-select-border);
@@ -144,10 +138,9 @@
         padding: 3px 0;
         text-align: center;
         text-decoration: none;
-
         background-color: var(--floating-column-settings-sound-play-background);
         color: var(--floating-column-settings-sound-play-color);
-        -webkit-appearance: none;
+        appearance: none;
 
         &:hover {
             background-color: var(--floating-column-settings-sound-play-background-hover);
@@ -159,11 +152,8 @@
     display: block;
     padding: 3px 40px;
     width: 170px;
-    
     float: right;
-    
     text-align: center;
-
     color: var(--floating-column-settings-toggle-lock);
     background-color: var(--floating-column-settings-toggle-lock-background);
 

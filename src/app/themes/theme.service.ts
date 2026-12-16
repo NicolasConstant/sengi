@@ -21,7 +21,7 @@ export class ThemeService {
     constructor() {
         const settingsService = this.settingsService;
 
-        let settings = settingsService.getSettings();
+        const settings = settingsService.getSettings();
 
         if(!settings.selectedTheme){
             settings.selectedTheme = 0;
@@ -70,7 +70,7 @@ export class ThemeService {
         });
 
         // Save
-        let settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.selectedTheme = theme.theme_type;
         this.settingsService.saveSettings(settings);
     }

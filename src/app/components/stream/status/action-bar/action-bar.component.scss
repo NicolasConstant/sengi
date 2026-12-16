@@ -1,16 +1,17 @@
 @import "variables";
 
 .action-bar {
-    //outline: 1px solid greenyellow; // height: 20px;
-    margin: 5px 0px 5px $avatar-column-space;
+    // outline: 1px solid greenyellow; // height: 20px;
+    margin: 5px 0 5px $avatar-column-space;
     padding: 0;
     font-size: 18px;
     height: 30px;
     position: relative;
+
     // transform: rotate(0.03deg);
 
     &__link {
-        //outline: 1px solid greenyellow;
+        // outline: 1px solid greenyellow;
         color: $status-secondary-color;
         padding: 0 4px;
 
@@ -29,6 +30,7 @@
         &--boost {
             position: relative;
             bottom: -1px;
+
             // font-size: 22px;
         }
 
@@ -40,6 +42,7 @@
             display: inline-block;  
             position: relative;
             padding: 0 8px;
+
             // bottom: -1px;
             font-size: 16px;
         }
@@ -53,6 +56,7 @@
         &--more {
             position: absolute;
             right: 11px;
+
             // left: 155px;
             bottom: -2px;
         }
@@ -117,7 +121,7 @@
     }
 }
 
-@-o-keyframes loadingAnimation {
+@keyframes loadingAnimation {
     0% {
         opacity: 0;
     }
@@ -131,7 +135,7 @@
     }
 }
 
-@-moz-keyframes loadingAnimation {
+@keyframes loadingAnimation {
     0% {
         opacity: 0;
     }
@@ -145,7 +149,7 @@
     }
 }
 
-@-webkit-keyframes loadingAnimation {
+@keyframes loadingAnimation {
     0% {
         opacity: 0;
     }
@@ -161,8 +165,5 @@
 
 .boosting,
 .favoriting {
-    -webkit-animation: loadingAnimation 1s infinite;
-    -moz-animation: loadingAnimation 1s infinite;
-    -o-animation: loadingAnimation 1s infinite;
     animation: loadingAnimation 1s infinite;
 }

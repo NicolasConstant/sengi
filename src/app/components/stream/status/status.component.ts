@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from "@angular/core";
+import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal, OnDestroy } from "@angular/core";
 import { NgClass, AsyncPipe, DatePipe } from "@angular/common";
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faStar, faRetweet, faList, faThumbtack, faEdit } from '@fortawesome/free-solid-svg-icons';
@@ -30,7 +30,7 @@ import { EnsureHttpsPipe } from "../../../pipes/ensure-https.pipe";
     styleUrls: ["./status.component.scss"],
     imports: [FaIconComponent, NgClass, DatabindedTextComponent, StatusTranslateComponent, PollComponent, CardComponent, AttachementsComponent, QuoteComponent, ActionBarComponent, CreateStatusComponent, AsyncPipe, DatePipe, TimeAgoPipe, AccountEmojiPipe, EnsureHttpsPipe]
 })
-export class StatusComponent implements OnInit {
+export class StatusComponent implements OnInit, OnDestroy {
     elem = inject(ElementRef);
     private readonly toolsService = inject(ToolsService);
     private readonly settingsService = inject(SettingsService);
@@ -84,7 +84,7 @@ export class StatusComponent implements OnInit {
 
     private statusesStateServiceSub: Subscription;
 
-    @Input('statusWrapper')
+    @Input()
     set statusWrapper(value: StatusWrapper) {
         if(!value || !value.status) {
             console.error('null status provided');
@@ -105,7 +105,7 @@ export class StatusComponent implements OnInit {
         }
 
         this.isDirectMessage.set(this.displayedStatus()!.visibility === 'direct');
-        let cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus()!);
+        const cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus()!);
         this.displayedStatusWrapper.set(new StatusWrapper(cwPolicy.status, value.provider, cwPolicy.applyCw, cwPolicy.hide));
         this.displayedStatusWrapper()!.isRemote = value.isRemote;
 
@@ -122,7 +122,7 @@ export class StatusComponent implements OnInit {
 
         // const instanceUrl = 'https://' + this.status.uri.split('https://')[1].split('/')[0];
         // this.statusAccountName = this.emojiConverter.applyEmojis(this.displayedStatus.account.emojis, this.displayedStatus.account.display_name, EmojiTypeEnum.small);
-        let statusContent = this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, this.displayedStatus()!.content, EmojiTypeEnum.medium);
+        const statusContent = this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, this.displayedStatus()!.content, EmojiTypeEnum.medium);
         this.statusContent.set(this.ensureMentionAreDisplayed(statusContent));
 
         this.validateFilteringStatus();
@@ -155,7 +155,7 @@ export class StatusComponent implements OnInit {
         //     console.warn(this.context);
         // }
 
-        for (let filter of filterStatus) {
+        for (const filter of filterStatus) {
             const context = this.context();
             if(context && filter.filter.context && filter.filter.context.length > 0){
                 if(!filter.filter.context.includes(context)) continue;
@@ -165,7 +165,7 @@ export class StatusComponent implements OnInit {
                 this.isContentWarned.set(true);
 
                 let filterTxt = `FILTERED:`;
-                for(let w of filter.keyword_matches){
+                for(const w of filter.keyword_matches){
                     filterTxt += ` ${w}`;
                 }
 
@@ -204,12 +204,12 @@ export class StatusComponent implements OnInit {
         this.hideStatus.set(status.hide);
         this.isContentWarned.set(status.applyCw);
 
-        let spoiler = this.htmlEncode(status.status.spoiler_text);
+        const spoiler = this.htmlEncode(status.status.spoiler_text);
         this.contentWarningText.set(this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, spoiler, EmojiTypeEnum.medium));
     }
 
     private htmlEncode(str: string): string {
-        var encodedStr = str.replace(/[\u00A0-\u9999<>\&]/gim, function (i) {
+        const encodedStr = str.replace(/[\u00A0-\u9999<>\&]/gim, function (i) {
             return '&#' + i.charCodeAt(0) + ';';
         });
         return encodedStr;
@@ -272,8 +272,8 @@ export class StatusComponent implements OnInit {
 
         this.hasReply.set(status.replies_count > 0);
 
-        let createdAt = new Date(status.created_at);
-        let now = new Date();
+        const createdAt = new Date(status.created_at);
+        const now = new Date();
         now.setMonth(now.getMonth() - 3);
         if (now > createdAt) {
             this.isOld.set(true);
@@ -281,7 +281,7 @@ export class StatusComponent implements OnInit {
     }
 
     openAccount(account: Account): boolean {
-        let accountName = this.toolsService.getAccountFullHandle(account);
+        const accountName = this.toolsService.getAccountFullHandle(account);
         this.browseAccountEvent.emit(accountName);
         return false;
     }

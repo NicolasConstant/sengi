@@ -4,16 +4,15 @@
     background-color: $column-color;
     border: 1px $button-border-color solid;
     padding: 2px 0 2px 5px;
+
     // border-width: 1px;
     color: #fff;    
+
     &:focus {
-        -webkit-box-shadow: none;
-        -moz-box-shadow: none;
         box-shadow: none;
-        outline: 0px;
+        outline: 0;
     }
-    -webkit-box-shadow: none;
-    -moz-box-shadow: none;
+
     box-shadow: none;
 }
 
@@ -25,11 +24,9 @@
 }
 
 .flexcroll {
-    //scrollbar-color:  $scrollbar-color-thumb #0f111a;
+    // scrollbar-color:  $scrollbar-color-thumb #0f111a;
     scrollbar-color: var(--scrollbar-color-2) var(--scrollbar-color-3);
     scrollbar-width: thin;
-    
-
     scrollbar-face-color: $scrollbar-color;
     scrollbar-shadow-color: $scrollbar-color;
     scrollbar-highlight-color: $scrollbar-color;
@@ -43,8 +40,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-        -webkit-border-radius: 0px;
-        border-radius: 0px;        
+        border-radius: 0;        
         background: $scrollbar-color-thumb;
     }
 }
@@ -64,15 +60,17 @@
 
 .noselect {
     -webkit-touch-callout: none;
+
     /* iOS Safari */
-    -webkit-user-select: none;
+
     /* Safari */
-    -khtml-user-select: none;
+
     /* Konqueror HTML */
-    -moz-user-select: none;
+
     /* Firefox */
-    -ms-user-select: none;
+
     /* Internet Explorer/Edge */
     user-select: none;
+
     /* Non-prefixed version, currently supported by Chrome and Opera */
 }

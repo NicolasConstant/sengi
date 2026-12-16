@@ -10,7 +10,7 @@
                 (change)="onSelectionChange(o)">
                 @if (!pollLocked()) {
                   <span class="poll__container__checkmark"
-                  [ngClass]="{'poll__container__checkmark--box' : choiceType()=='checkbox', 'poll__container__checkmark--round': choiceType()=='radio'}"></span>
+                  [ngClass]="{'poll__container__checkmark--box' : choiceType()==='checkbox', 'poll__container__checkmark--round': choiceType()==='radio'}"></span>
                 }
                 @if (pollLocked()) {
                   <fa-icon class="poll__container__lock" title="Account can't access this poll" [icon]="faLock"></fa-icon>

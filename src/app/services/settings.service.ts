@@ -15,10 +15,10 @@ export class SettingsService {
 
 
     getSettings(): GlobalSettings {
-        let settings = <GlobalSettings>this.store.snapshot().globalsettings.settings;
+        const settings = <GlobalSettings>this.store.snapshot().globalsettings.settings;
 
         if (!settings.contentWarningPolicy) {
-            var newCwPolicy = new ContentWarningPolicy();
+            const newCwPolicy = new ContentWarningPolicy();
             this.saveContentWarningPolicy(newCwPolicy);
             return <GlobalSettings>this.store.snapshot().globalsettings.settings;
         }
@@ -54,7 +54,7 @@ export class SettingsService {
     }
     
     getAccountSettings(account: AccountInfo): AccountSettings {
-        let accountsSettings = <AccountSettings[]>this.store.snapshot().globalsettings.settings.accountSettings;
+        const accountsSettings = <AccountSettings[]>this.store.snapshot().globalsettings.settings.accountSettings;
         let accountSettings = accountsSettings.find(x => x.accountId === account.id);
         if (!accountSettings) {
             accountSettings = new AccountSettings();

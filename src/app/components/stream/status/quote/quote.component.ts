@@ -50,7 +50,7 @@ export class QuoteComponent implements OnInit {
     this.quoteState.set(value.state);
     //this.quoteState = "revoked";
 
-    let quoteValue = <Quote>value;
+    const quoteValue = <Quote>value;
 
     if (quoteValue.quoted_status) { // Quote
 
@@ -160,7 +160,7 @@ export class QuoteComponent implements OnInit {
   }
 
   openAccount(account: Account): boolean {
-    let accountName = this.toolsService.getAccountFullHandle(account);
+    const accountName = this.toolsService.getAccountFullHandle(account);
     this.browseAccountEvent.emit(accountName);
     return false;
   }

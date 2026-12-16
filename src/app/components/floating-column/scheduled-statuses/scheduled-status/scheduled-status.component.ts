@@ -83,7 +83,7 @@ export class ScheduledStatusComponent implements OnInit {
         if(this.isLoading()) return false;
         this.isLoading.set(true);
 
-        let scheduledTime = this.statusScheduler().getScheduledDate();
+        const scheduledTime = this.statusScheduler().getScheduledDate();
         this.mastodonService.changeScheduledStatus(this.account(), this.status.id, scheduledTime)
             .then(() => {
                 this.status.scheduled_at = scheduledTime;

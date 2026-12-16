@@ -28,7 +28,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
     readonly hasSuggestionsEvent = output<boolean>();
 
     private _pattern: string;
-    @Input('pattern')
+    @Input()
     set pattern(value: string) {
         if (value) {
             this._pattern = value;
@@ -79,7 +79,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                 this.hashtags.set([]);
 
                 if (isAccount) {
-                    for (let account of results.accounts) {
+                    for (const account of results.accounts) {
                         //if (account.acct != this.lastPatternUsed) {
                             this.accounts.update(arr => [...arr, new SelectableAccount(account, arr.length === 0)]);
                             if (this.accounts().length > 7) return;
@@ -87,7 +87,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                     }
                 }
                 else {
-                    for (let hashtag of results.hashtags) {
+                    for (const hashtag of results.hashtags) {
                         //if (hashtag !== this.lastPatternUsed) {
                         //if (hashtag.includes(this.lastPatternUsed.toLocaleLowerCase()) && hashtag !== this.lastPatternUsed) {
                         //if (hashtag.includes(this.lastPatternUsed) && hashtag !== this.lastPatternUsed) {
@@ -115,16 +115,16 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
         switch (action) {
             case AutosuggestUserActionEnum.Validate:
                 if (isAutosuggestingHashtag) {
-                    let selection = this.hashtags().find(x => x.selected);
+                    const selection = this.hashtags().find(x => x.selected);
                     this.hashtagSelected(selection);
                 } else {
-                    let selection = this.accounts().find(x => x.selected);
+                    const selection = this.accounts().find(x => x.selected);
                     this.accountSelected(selection);
                 }
                 break;
             case AutosuggestUserActionEnum.MoveDown:
                 if (isAutosuggestingHashtag) {
-                    let selectionIndex = this.hashtags().findIndex(x => x.selected);
+                    const selectionIndex = this.hashtags().findIndex(x => x.selected);
                     if (selectionIndex < (this.hashtags().length - 1)) {
                         this.hashtags.update(arr => {
                             const copy = [...arr];
@@ -134,7 +134,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                         });
                     }
                 } else {
-                    let selectionIndex = this.accounts().findIndex(x => x.selected);
+                    const selectionIndex = this.accounts().findIndex(x => x.selected);
                     if (selectionIndex < (this.accounts().length - 1)) {
                         this.accounts.update(arr => {
                             const copy = [...arr];
@@ -147,7 +147,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                 break;
             case AutosuggestUserActionEnum.MoveUp:
                 if (isAutosuggestingHashtag) {
-                    let selectionIndex = this.hashtags().findIndex(x => x.selected);
+                    const selectionIndex = this.hashtags().findIndex(x => x.selected);
                     if (selectionIndex > 0) {
                         this.hashtags.update(arr => {
                             const copy = [...arr];
@@ -157,7 +157,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                         });
                     }
                 } else {
-                    let selectionIndex = this.accounts().findIndex(x => x.selected);
+                    const selectionIndex = this.accounts().findIndex(x => x.selected);
                     if (selectionIndex > 0) {
                         this.accounts.update(arr => {
                             const copy = [...arr];

@@ -49,6 +49,33 @@ It's available in ```https://your-host/start/index.html```
 
 Please see the [contributing guidelines](https://github.com/NicolasConstant/sengi/blob/master/CONTRIBUTING.md)
 
+## Linting and formatting
+
+The project uses [angular-eslint](https://github.com/angular-eslint/angular-eslint) for TypeScript and Angular template linting, [Stylelint](https://stylelint.io/) for SCSS, and [Prettier](https://prettier.io/) for formatting:
+
+```
+npm run lint         # ESLint (TS + templates) and Stylelint
+npm run lint:fix     # same, with auto-fix enabled
+npm run format       # format the whole codebase with Prettier
+npm run format:check # verify formatting without writing files
+```
+
+### Visual Studio Code setup
+
+Install the following extensions:
+
+* [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) (`dbaeumer.vscode-eslint`) — lints TypeScript and Angular templates, including inline templates
+* [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) (`esbenp.prettier-vscode`) — formats on save (use this one, not the deprecated `prettier.prettier-vscode` variant)
+* [Stylelint](https://marketplace.visualstudio.com/items?itemName=stylelint.vscode-stylelint) (`stylelint.vscode-stylelint`, optional) — SCSS lint feedback in the editor
+
+The repository already contains a `.vscode/settings.json` which wires everything up, so no manual configuration is needed:
+
+* `editor.formatOnSave` is enabled, with Prettier as the default formatter for TypeScript, HTML and SCSS
+* ESLint reads the flat config (`eslint.config.js`) and applies available fixes on save
+* Stylelint validates `.scss` files
+
+Once the extensions are installed, opening the project provides in-editor linting and automatic formatting out of the box.
+
 ## License
 
 This project is licensed under the AGPLv3 License - see [LICENSE](https://github.com/NicolasConstant/sengi/blob/master/LICENSE) for details

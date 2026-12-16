@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, OnInit, OnDestroy } from '@angular/core';
 
 import { StatusWrapper } from '../../../../models/common.model';
 import { ToolsService } from '../../../../services/tools.service';
@@ -18,7 +18,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss'],
     imports: [StatusComponent, WaitingAnimationComponent]
 })
-export class BookmarksComponent extends TimelineBase {
+export class BookmarksComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly toolsService: ToolsService;
     protected readonly notificationService: NotificationService;
     protected readonly mastodonService: MastodonWrapperService;
@@ -77,7 +77,7 @@ export class BookmarksComponent extends TimelineBase {
                 }
 
                 for (const s of result.bookmarked) {
-                    let cwPolicy = this.toolsService.checkContentWarning(s);
+                    const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
                     this.statuses.update(arr => [...arr, wrapper]);
                 }

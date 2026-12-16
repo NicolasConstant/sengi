@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal, OnInit, OnDestroy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserFriends } from '@fortawesome/free-solid-svg-icons';
 
@@ -21,7 +21,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './direct-messages.component.scss'],
     imports: [FaIconComponent, StatusComponent, WaitingAnimationComponent]
 })
-export class DirectMessagesComponent extends BrowseBase {
+export class DirectMessagesComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
     private readonly notificationService = inject(NotificationService);
     private readonly mastodonService = inject(MastodonWrapperService);
@@ -39,7 +39,7 @@ export class DirectMessagesComponent extends BrowseBase {
     private maxReached = false;
     private _account: AccountWrapper;
 
-    @Input('account')
+    @Input()
     set account(acc: AccountWrapper) {
         this._account = acc;
         this.getDirectMessages();
@@ -68,7 +68,7 @@ export class DirectMessagesComponent extends BrowseBase {
         this.mastodonService.getConversations(this.account.info)
             .then((conversations: Conversation[]) => {
                 for (const c of conversations) {
-                    let cwPolicy = this.toolsService.checkContentWarning(c.last_status);
+                    const cwPolicy = this.toolsService.checkContentWarning(c.last_status);
                     const wrapper = new ConversationWrapper(c, this.account.info, this.account.avatar, cwPolicy.applyCw, cwPolicy.hide);
                     this.conversations.update(arr => [...arr, wrapper]);
                 }
@@ -82,7 +82,7 @@ export class DirectMessagesComponent extends BrowseBase {
     }
 
     onScroll() {
-        var element = this.statustream().nativeElement as HTMLElement;
+        const element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (atBottom && !this.isProcessingInfiniteScroll) {
@@ -106,7 +106,7 @@ export class DirectMessagesComponent extends BrowseBase {
                 }
 
                 for (const c of conversations) {
-                    let cwPolicy = this.toolsService.checkContentWarning(c.last_status);
+                    const cwPolicy = this.toolsService.checkContentWarning(c.last_status);
                     const wrapper = new ConversationWrapper(c, this.account.info, this.account.avatar, cwPolicy.applyCw, cwPolicy.hide);
                     this.conversations.update(arr => [...arr, wrapper]);
                 }

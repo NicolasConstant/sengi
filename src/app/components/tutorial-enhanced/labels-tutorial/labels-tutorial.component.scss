@@ -4,10 +4,11 @@
 
 .doc-label {
     width: 70px;
+
     // height: 15px;
     color: white;
     text-align: center;
-    padding: 3px 0 2px 0;
+    padding: 3px 0 2px;
     font-size: 11px;
     border-radius: 3px;
     float: left;
@@ -40,6 +41,7 @@
 .doc-label-definition {
     margin-left: 85px;
     position: relative;
+
     // top: -1px;
 
     & a {

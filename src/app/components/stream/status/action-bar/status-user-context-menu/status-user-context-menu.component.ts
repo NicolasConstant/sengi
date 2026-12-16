@@ -133,7 +133,7 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     }
 
     copyStatusLink(): boolean {
-        let selBox = document.createElement('textarea');
+        const selBox = document.createElement('textarea');
         selBox.style.position = 'fixed';
         selBox.style.left = '0';
         selBox.style.top = '0';
@@ -151,15 +151,15 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     copyAllData(): boolean {
         const newLine = String.fromCharCode(13, 10);
 
-        let selBox = document.createElement('textarea');
+        const selBox = document.createElement('textarea');
         selBox.style.position = 'fixed';
         selBox.style.left = '0';
         selBox.style.top = '0';
         selBox.style.opacity = '0';
         selBox.value = `${this.displayedStatus()!.url}${newLine}${newLine}${this.displayedStatus()!.content}${newLine}${newLine}`;
 
-        let parser = new DOMParser();
-        var dom = parser.parseFromString(this.displayedStatus()!.content, 'text/html')
+        const parser = new DOMParser();
+        const dom = parser.parseFromString(this.displayedStatus()!.content, 'text/html')
         selBox.value += `${dom.body.textContent}${newLine}${newLine}`;
 
         for (const att of this.displayedStatus()!.media_attachments) {
@@ -404,7 +404,7 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
                     this.navigationService.redraft(this.statusWrapper())
                 }
 
-                let cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus()!);
+                const cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus()!);
                 const deletedStatus = new StatusWrapper(cwPolicy.status, selectedAccount, cwPolicy.applyCw, cwPolicy.hide);
                 this.notificationService.deleteStatus(deletedStatus);
             })

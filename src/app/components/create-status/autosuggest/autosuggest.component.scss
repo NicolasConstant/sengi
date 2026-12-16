@@ -3,6 +3,7 @@
 
 .autosuggest {
     background-color: $autosuggest-background;
+
     // border: solid $autosuggest-background;
     // border-width: 0 1px 1px 1px;
     
@@ -24,10 +25,10 @@
     }
 
     &__account {
-        padding: 5px 5px 5px 5px;
+        padding: 5px;
 
         &:last-child{
-            padding: 5px 5px 5px 5px;
+            padding: 5px;
         }
 
         &--avatar {
@@ -43,6 +44,7 @@
         &--handle {
             color: $autosuggest-entry-handle-color;
         }
+
         // &--acct {
         //     color: $autosuggest-entry-color;
         // }

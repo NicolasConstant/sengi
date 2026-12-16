@@ -241,7 +241,7 @@
     </div>
   }
   <div [class.profile__status-switching-section]="isSwitchingSection()">
-    @if (!isLoading() && !statusLoading() && statuses().length == 0) {
+    @if (!isLoading() && !statusLoading() && statuses().length === 0) {
       <div class="profile-no-toots">
         no status found
       </div>

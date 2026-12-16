@@ -13,7 +13,7 @@ export class MyElectronService {
                 (<any>window).api.receive("detectedLang", (data) => {
                     const result = [];
                     for (const l of data) {
-                        let newLang = new DetectedLang(l[0], l[1]);
+                        const newLang = new DetectedLang(l[0], l[1]);
                         result.push(newLang);
                     }
                     this.detectedLangSubject.next(result);

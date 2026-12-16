@@ -1,4 +1,4 @@
-import { Component, OnInit, SimpleChanges, ChangeDetectionStrategy, input, signal } from '@angular/core';
+import { Component, OnInit, SimpleChanges, ChangeDetectionStrategy, input, signal, OnChanges } from '@angular/core';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 
 import { PollEntry, PollEntryComponent } from './poll-entry/poll-entry.component';
@@ -14,7 +14,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     styleUrls: ['./poll-editor.component.scss'],
     imports: [PollEntryComponent, FormsModule, FaIconComponent]
 })
-export class PollEditorComponent implements OnInit {
+export class PollEditorComponent implements OnInit, OnChanges {
     faPlus = faPlus;
 
     private entryUuid: number = 0;
@@ -72,7 +72,7 @@ export class PollEditorComponent implements OnInit {
     }
 
     getPollParameters(): PollParameters {
-        let params = new PollParameters();
+        const params = new PollParameters();
         params.expires_in = this.delayChoice().find(x => x.id === this.selectedId()).delayInSeconds;
         params.multiple = this.multiSelected;
         params.options = this.entries().map(x => x.label);
@@ -86,7 +86,7 @@ export class PollEditorComponent implements OnInit {
         const isMulti = poll.multiple;
 
         this.entries.set([]);
-        for (let o of poll.options) {
+        for (const o of poll.options) {
             const entry = new PollEntry(this.getEntryUuid(), isMulti);
             entry.label = o.title;
             this.entries.update(arr => [...arr, entry]);

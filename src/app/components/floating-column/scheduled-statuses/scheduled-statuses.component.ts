@@ -25,7 +25,7 @@ export class ScheduledStatusesComponent implements OnInit, OnDestroy {
                 const wrappers = [];
                 value.forEach(notification => {
                     notification.statuses.forEach(status => {
-                        let wrapper = new ScheduledStatusWrapper(notification.account, status);
+                        const wrapper = new ScheduledStatusWrapper(notification.account, status);
                         wrappers.push(wrapper);
                     });
                 });

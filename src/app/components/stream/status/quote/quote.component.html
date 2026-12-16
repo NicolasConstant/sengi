@@ -1,4 +1,4 @@
-@if (quoteState() == 'accepted' && displayStatus()) {
+@if (quoteState() === 'accepted' && displayStatus()) {
   <div class="quote">
     <a href class="quote__open-quote-btn" title="Open Status" (click)="textSelected()">
       <fa-icon [icon]="faCircle"></fa-icon>
@@ -30,7 +30,7 @@
     }
   </div>
 }
-@if (quoteState() != 'accepted' && !error()) {
+@if (quoteState() !== 'accepted' && !error()) {
   <div class="quote quote__unaccepted">
     {{ getReadableStatus(quoteState()) }}
   </div>

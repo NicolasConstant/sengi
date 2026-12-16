@@ -37,7 +37,7 @@ export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
     private focusOnColumn(columnIndex: number): void {
         if (columnIndex > -1) {
             setTimeout(() => {
-                let element = this.streamsElementRef()[columnIndex].nativeElement;
+                const element = this.streamsElementRef()[columnIndex].nativeElement;
                 //element.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
 
                 const scrolling = <Promise<any>><any>scrollIntoView(element, { behavior: 'smooth', block: 'nearest', inline: 'start'});

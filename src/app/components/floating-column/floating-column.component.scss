@@ -10,14 +10,12 @@
     top: 0;
     bottom: $stream-selector-height;
     padding: 0;
-
     white-space: normal;
 
     &__inner {
         position: relative;
         width: $stream-column-width;
         height: calc(100%);
-
         margin: 0 0 0 $stream-column-separator;
         overflow: hidden;
 
@@ -36,7 +34,6 @@
     font-size: 14px;
     color: var(--floating-column-close-button);
     margin: 5px 5px 0 0;
-
     width: 40px;
     height: 34px;
 

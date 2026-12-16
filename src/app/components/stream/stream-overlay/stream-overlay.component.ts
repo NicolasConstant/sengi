@@ -39,17 +39,17 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
 
     readonly closeOverlay = output<void>();
 
-    @Input('browseAccountData')
+    @Input()
     set browseAccountData(accountName: string) {
         this.browseAccount(accountName);
     }
 
-    @Input('browseThreadData')
+    @Input()
     set browseThreadData(openThread: OpenThreadEvent) {
         this.browseThread(openThread);
     }
 
-    @Input('browseHashtagData')
+    @Input()
     set browseHashtagData(hashtag: string) {
         this.browseHashtag(hashtag);
     }
@@ -89,7 +89,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
         }    
 
         this.loadedElements()[this.visibleElementIndex].hide();
-        let newIndex = this.visibleElementIndex + 1;
+        const newIndex = this.visibleElementIndex + 1;
         this.loadedElements()[newIndex].show();
         this.visibleElementIndex = newIndex;
 
@@ -106,7 +106,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
         }
 
         this.loadedElements()[this.visibleElementIndex].hide();
-        let newIndex = this.visibleElementIndex - 1;
+        const newIndex = this.visibleElementIndex - 1;
         this.loadedElements()[newIndex].show();
         this.visibleElementIndex = newIndex;
 

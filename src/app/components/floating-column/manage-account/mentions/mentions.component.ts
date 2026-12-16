@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -20,7 +20,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './mentions.component.scss'],
     imports: [StatusComponent, WaitingAnimationComponent]
 })
-export class MentionsComponent extends TimelineBase {
+export class MentionsComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly toolsService: ToolsService;
     protected readonly notificationService: NotificationService;
     protected readonly userNotificationService = inject(UserNotificationService);
@@ -83,10 +83,10 @@ export class MentionsComponent extends TimelineBase {
         if (!userNotification) return;
 
         if (userNotification.mentions) {
-            let orderedMentions = [...userNotification.mentions.map(x => x.status)].reverse();
-            for (let m of orderedMentions) {
+            const orderedMentions = [...userNotification.mentions.map(x => x.status)].reverse();
+            for (const m of orderedMentions) {
                 if (m && !this.statuses().find(x => x.status.id === m.id)) {
-                    let cwPolicy = this.toolsService.checkContentWarning(m);
+                    const cwPolicy = this.toolsService.checkContentWarning(m);
                     const statusWrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
                     this.statuses.update(arr => [statusWrapper, ...arr]);
                 }

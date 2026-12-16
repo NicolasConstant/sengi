@@ -6,7 +6,7 @@ $avatar-size: 40px;
 
 .scheduled-status {
     margin: 0 5px;
-    padding: 5px 5px 5px 5px;
+    padding: 5px;
 
     &__date {
         margin-bottom: 1px;
@@ -14,6 +14,7 @@ $avatar-size: 40px;
 
     &__avatar {
         float: left;
+
         &--image {
             width: $avatar-size;
         }
@@ -29,7 +30,7 @@ $avatar-size: 40px;
 
         &--spoiler {
             color: var(--scheduled-status-content-spoiler);
-            min-height: 0px;
+            min-height: 0;
         }
     }
 
@@ -38,11 +39,11 @@ $avatar-size: 40px;
 
         &--button {
             @include clearButton;
+
             transition: all .2s;
             float: right;
             margin: 5px 0 5px 5px;
             padding: 5px 10px;
-
             background-color: $scheduler-background;
 
             &:hover {
@@ -61,12 +62,12 @@ $avatar-size: 40px;
         &--label{
             height: 30px;
             float: right;
-            padding: 9px 5px 0 5px;            
+            padding: 9px 5px 0;            
         }
 
         &--scheduler {
             display: block;
-            margin: 5px 0 0 0;
+            margin: 5px 0 0;
         }
     }
 }

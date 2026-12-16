@@ -35,7 +35,7 @@ export class EmojiPickerComponent implements OnInit {
     }
 
     ngOnInit() {
-        let currentAccount = this.toolsService.getSelectedAccounts()[0];
+        const currentAccount = this.toolsService.getSelectedAccounts()[0];
         this.toolsService.getCustomEmojis(currentAccount)
             .then(emojis => {                
                 this.customEmojis.set(emojis.map(x => this.convertEmoji(x)));

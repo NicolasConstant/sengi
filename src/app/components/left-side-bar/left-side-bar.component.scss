@@ -1,4 +1,5 @@
 @import "variables";
+
 $width-button: 50px;
 $height-button: 40px;
 
@@ -12,8 +13,9 @@ $height-button: 40px;
 .left-bar-link {
     color: var(--left-bar-link);
     text-decoration: none;
+
     &:hover {
-        //color: $font-link-primary-hover;
+        // color: $font-link-primary-hover;
         color: var(--left-bar-link-hover);
     }
 }
@@ -28,38 +30,41 @@ $height-button: 40px;
 
     // outline: 1px dotted greenyellow;
     &--status {
-        //margin-top: 3px;
-        font-size: 26px;
+        // margin-top: 3px;
         font-size: 22px;
-        padding: 8px 0 2px 0;
+        padding: 8px 0 2px;
     }
+
     &--search {
         // font-size: 28px;
         // font-size: 22px;
         font-size: 16px;
-        padding: 5px 0 0 0;
+        padding: 5px 0 0;
     }
+
     &--add {
-        padding: 2px 0 5px 0;
+        padding: 2px 0 5px;
         font-size: 14px;
     }
+
     &--scheduled {
         font-size: 24px;
         position: absolute;
         left: 0;
         bottom: 37px;
         color: var(--left-icon-scheduled-color);
+
         &:hover {
             color: var(--left-icon-scheduled-color);
         }
     }
+
     &--cog {
         font-size: 24px;
-        padding: 5px 0 0 0;
+        padding: 5px 0 0;
         position: absolute;
         left: 0;
         bottom: 7px;
-
         color: var(--left-icon-cog-color);
 
         &:hover {
@@ -71,6 +76,7 @@ $height-button: 40px;
         opacity: var(--left-icon-cog-opacity);
         transition: all .3s;
         filter: alpha(opacity=30);
+
         &:hover{
             filter: alpha(opacity=100);
             opacity: 1;
@@ -82,6 +88,7 @@ $height-button: 40px;
     width: $width-button;
     height: 30px;
     padding-top: 7px;
+
     &__link {
         font-size: 2em;
         height: 10px;
@@ -92,22 +99,22 @@ $height-button: 40px;
 
 .no-accounts {
     padding-top: 10px;
+
     // color: cornflowerblue;   
 }
 
 
 $draggable-accent-color: var(--draggable-accent);
+
 // $draggable-accent-color: #a8ff97;
 .draggable {
     width: 40px;
     height: 40px;
     margin: auto;
     margin-bottom: 5px;
-
     border: 2px solid var(--draggable-accent);
     border: 2px solid $draggable-accent-color;
     border-radius: 2px;
-
     position: relative;
 
     &__avatar {
@@ -117,14 +124,11 @@ $draggable-accent-color: var(--draggable-accent);
 
     &__icon {
         position: absolute;
-
         float: left;        
         z-index: 5;
         color:$draggable-accent-color;
-
         top: 6px;
         left: 12px;
-
         font-size: 18px;
     }
 }

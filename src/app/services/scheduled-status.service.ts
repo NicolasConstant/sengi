@@ -23,11 +23,11 @@ export class ScheduledStatusService {
     }
 
     private fetchScheduledStatus() {
-        let accounts = this.store.snapshot().registeredaccounts.accounts;
-        let promises: Promise<any>[] = [];
+        const accounts = this.store.snapshot().registeredaccounts.accounts;
+        const promises: Promise<any>[] = [];
 
         accounts.forEach((account: AccountInfo) => {
-            let promise = this.getStatusFromAccount(account);
+            const promise = this.getStatusFromAccount(account);
             promises.push(promise);
         });
 

@@ -5,7 +5,7 @@ import { ContextMenuItemDirective } from './context-menu-item.directive';
 import { ContextMenuService, ContextMenuShowEvent } from './context-menu.service';
 
 @Component({
-    selector: 'context-menu',
+    selector: 'app-context-menu',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: ' '
 })

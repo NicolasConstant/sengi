@@ -67,7 +67,7 @@ export class AccountsState {
     UpdateAccount(ctx: StateContext<AccountsStateModel>, action: UpdateAccount){
         const state = ctx.getState();
         
-        let editedAcc = state.accounts.find(x => x.id === action.account.id);
+        const editedAcc = state.accounts.find(x => x.id === action.account.id);
         editedAcc.token = action.account.token;
 
         ctx.patchState({

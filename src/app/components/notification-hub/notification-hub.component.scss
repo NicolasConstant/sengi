@@ -2,7 +2,7 @@
     position: fixed;    
     bottom: 30px;
     z-index: 9999999;
-    margin: 0 0 10px 0;
+    margin: 0 0 10px;
     
     &__notification{
         background-color: var(--notification-success-bg);
@@ -13,7 +13,7 @@
         max-width: 305px;
         min-height: 40px;
         white-space: pre-line;        
-        word-wrap: break-word;        
+        overflow-wrap: break-word;        
         cursor: pointer;
 
         &--error{
@@ -31,7 +31,6 @@
             margin-left: 37px;
 
             &--no-avatar {
-                margin-left: 0px;
                 margin-left: 5px;
             }
         }

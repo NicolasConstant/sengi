@@ -60,7 +60,7 @@
         height: 100%;
 
         &--link {            
-            //display: inline;
+            // display: inline;
             cursor: zoom-in;
             outline: 1px solid var(--attachment-outline-warning);
         }
@@ -163,6 +163,7 @@
         position: absolute;
         bottom: 5px;
         left: 0;
+
         // outline: 1px greenyellow solid;    
     }
 
@@ -182,7 +183,6 @@
             color: var(--attachment-icon);
             font-size: 16px;
             padding: 10px 15px;
-
             width: 40px;
             height: 40px;
 
@@ -204,10 +204,11 @@
         &--mute {
             position: absolute;
             left: 40px;
+
             // margin-left: 40px;
         }
 
-        background-image: linear-gradient(var(--attachment-gradient-start), rgba(0, 0, 0, .1), rgba(0, 0, 0, .6), var(--attachment-gradient-end));
+        background-image: linear-gradient(var(--attachment-gradient-start), rgb(0 0 0 / 10%), rgb(0 0 0 / 60%), var(--attachment-gradient-end));
     }
 
     &__hover {

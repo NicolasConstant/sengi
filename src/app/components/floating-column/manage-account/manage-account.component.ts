@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, viewChild, signal, OnInit, OnDestroy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faAt, faUserPlus } from '@fortawesome/free-solid-svg-icons';
@@ -29,7 +29,7 @@ import { MyAccountComponent } from './my-account/my-account.component';
     styleUrls: ['./manage-account.component.scss'],
     imports: [NgClass, FaIconComponent, BookmarksComponent, DirectMessagesComponent, FavoritesComponent, MentionsComponent, MyAccountComponent, NotificationsComponent]
 })
-export class ManageAccountComponent extends BrowseBase {
+export class ManageAccountComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly settingsService = inject(SettingsService);
     private readonly toolsService = inject(ToolsService);
     private readonly mastodonService = inject(MastodonWrapperService);
@@ -51,7 +51,7 @@ export class ManageAccountComponent extends BrowseBase {
 
     readonly userAccount = signal<Account | undefined>(undefined);
 
-    @Input('account')
+    @Input()
     set account(acc: AccountWrapper) {
         this._account = acc;
         this.checkIfBookmarksAreAvailable();
@@ -100,8 +100,8 @@ export class ManageAccountComponent extends BrowseBase {
         this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
             const userNotification = userNotifications.find(x => x.account.id === this.account.info.id);
             if (userNotification) {
-                let settings = this.settingsService.getSettings();
-                let accSettings = this.settingsService.getAccountSettings(this.account.info);
+                const settings = this.settingsService.getSettings();
+                const accSettings = this.settingsService.getAccountSettings(this.account.info);
 
                 if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
                     this.hasNotifications.set(userNotification.hasNewNotifications);
@@ -110,11 +110,11 @@ export class ManageAccountComponent extends BrowseBase {
             }
         });
 
-        let current = this.userNotificationService.userNotifications.value;
+        const current = this.userNotificationService.userNotifications.value;
         const userNotification = current.find(x => x.account.id === this.account.info.id);
         if (userNotification) {
-            let settings = this.settingsService.getSettings();
-            let accSettings = this.settingsService.getAccountSettings(this.account.info);
+            const settings = this.settingsService.getSettings();
+            const accSettings = this.settingsService.getAccountSettings(this.account.info);
 
             if (!settings.disableAutofocus && !settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
                 if (userNotification.hasNewNotifications) {
@@ -159,7 +159,7 @@ export class ManageAccountComponent extends BrowseBase {
     }
 
     browseLocalAccount(): boolean {
-        var accountName = `@${this.account.info.username}@${this.account.info.instance}`;
+        const accountName = `@${this.account.info.username}@${this.account.info.instance}`;
         this.browseAccountEvent.emit(accountName);
         return false;
     }

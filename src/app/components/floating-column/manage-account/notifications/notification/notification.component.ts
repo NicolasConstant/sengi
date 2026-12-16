@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserPlus, faUserClock, faCheck, faTimes, faTruckMoving } from '@fortawesome/free-solid-svg-icons';
 
@@ -18,7 +18,7 @@ import { AccountEmojiPipe } from '../../../../../pipes/account-emoji.pipe';
     styleUrls: ['./notification.component.scss'],
     imports: [FaIconComponent, StatusComponent, AccountEmojiPipe]
 })
-export class NotificationComponent extends BrowseBase {
+export class NotificationComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly notificationsService = inject(NotificationService);
     private readonly mastodonService = inject(MastodonWrapperService);
     private readonly toolsService = inject(ToolsService);
@@ -38,7 +38,7 @@ export class NotificationComponent extends BrowseBase {
     }
 
     openAccount(account: Account): boolean {
-        let accountName = this.toolsService.getAccountFullHandle(account);
+        const accountName = this.toolsService.getAccountFullHandle(account);
         this.browseAccountEvent.emit(accountName);
         return false;
     }

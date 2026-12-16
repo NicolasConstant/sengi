@@ -22,10 +22,11 @@
 
     &__close-search {
         position: absolute;
-        top: 0px;
+        top: 0;
         right: 5px;
         color: var(--list-editor-close-search);
         padding: 5px;
+
         &:hover {
             color: var(--list-editor-close-search-hover);
         }
@@ -39,6 +40,7 @@
 
     &__account {
         display: block;
+
         &:not(:last-child){
             border-bottom: 1px solid var(--list-editor-border);
         }

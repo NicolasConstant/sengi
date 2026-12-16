@@ -27,22 +27,22 @@ export class ToolsService {
         let applyCw = false;
         let hideStatus = false;
         
-        let cwPolicy = this.settingsService.getSettings().contentWarningPolicy;
+        const cwPolicy = this.settingsService.getSettings().contentWarningPolicy;
 
         let splittedContent = [];
         if ((cwPolicy.policy === ContentWarningPolicyEnum.HideAll && cwPolicy.addCwOnContent.length > 0)
             || (cwPolicy.policy === ContentWarningPolicyEnum.AddOnAllContent && cwPolicy.removeCwOnContent.length > 0)
             || (cwPolicy.hideCompletlyContent && cwPolicy.hideCompletlyContent.length > 0)) {
-            let parser = new DOMParser();
-            let dom = parser.parseFromString((status.content + ' ' + status.spoiler_text).replace("<br/>", " ").replace("<br>", " ").replace(/\n/g, ' '), 'text/html')
-            let contentToParse = dom.body.textContent;
+            const parser = new DOMParser();
+            const dom = parser.parseFromString((status.content + ' ' + status.spoiler_text).replace("<br/>", " ").replace("<br>", " ").replace(/\n/g, ' '), 'text/html')
+            const contentToParse = dom.body.textContent;
             splittedContent = contentToParse.toLowerCase().split(' ');
         }
 
         if (cwPolicy.policy === ContentWarningPolicyEnum.None && (status.sensitive || status.spoiler_text)) {
             applyCw = true;            
         } else if (cwPolicy.policy === ContentWarningPolicyEnum.HideAll) {
-            let detected = cwPolicy.addCwOnContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
+            const detected = cwPolicy.addCwOnContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
             if (!detected || detected.length === 0) {
                 applyCw = false;                
             } else {
@@ -52,7 +52,7 @@ export class ToolsService {
                 applyCw = true;                
             }
         } else if (cwPolicy.policy === ContentWarningPolicyEnum.AddOnAllContent) {
-            let detected = cwPolicy.removeCwOnContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
+            const detected = cwPolicy.removeCwOnContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
 
             if (detected && detected.length > 0) {
                 applyCw = false;                
@@ -62,7 +62,7 @@ export class ToolsService {
         }
 
         if (cwPolicy.hideCompletlyContent && cwPolicy.hideCompletlyContent.length > 0) {
-            let detected = cwPolicy.hideCompletlyContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
+            const detected = cwPolicy.hideCompletlyContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
             if (detected && detected.length > 0) {
                 hideStatus = true;
             }
@@ -133,7 +133,7 @@ export class ToolsService {
                             streamingApi = instanceV1.urls.streaming_api;
                     }
 
-                    let instanceInfo = new InstanceInfo(type, major, minor, streamingApi, altMajor, altMinor);
+                    const instanceInfo = new InstanceInfo(type, major, minor, streamingApi, altMajor, altMinor);
                     this.instanceInfos[acc.instance] = instanceInfo;
 
                     return instanceInfo;
@@ -176,22 +176,22 @@ export class ToolsService {
     }
 
     getSelectedAccounts(): AccountInfo[] {
-        let regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts.filter(x => x.isSelected);
     }
 
     getAllAccounts(): AccountInfo[] {
-        let regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts;
     }
 
     getAccountById(accountId: string): AccountInfo {
-        let regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts.find(x => x.id === accountId);
     }
 
     findAccount(account: AccountInfo, accountName: string): Promise<Account> {
-        let findAccountFunc = (result: Results) => {
+        const findAccountFunc = (result: Results) => {
             if (accountName[0] === '@') accountName = accountName.substr(1);
 
             const foundAccount = result.accounts.find(
@@ -216,7 +216,7 @@ export class ToolsService {
             .then((foundAccount: Account) => {
                 if (foundAccount != null) return Promise.resolve(foundAccount);
 
-                let fullName = `https://${accountName.split('@')[1]}/@${accountName.split('@')[0]}`;
+                const fullName = `https://${accountName.split('@')[1]}/@${accountName.split('@')[0]}`;
                 return this.mastodonService.search(account, fullName, searchVersion, true)
                     .then((results: Results) => {
                         return findAccountFunc(results);

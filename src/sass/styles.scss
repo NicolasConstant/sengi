@@ -1,9 +1,7 @@
 @import './variables';
 @import './mixins';
-
 @import "bootstrap";
-
-@import '../assets/scss/modules/_fonts.scss';
+@import '../assets/scss/modules/fonts';
 
 *,
 *::after,
@@ -21,12 +19,12 @@ body {
 html, body {
     width: 100%;
     height: 100%;
+
     // padding: 0;
     // margin: 0;
   
-    font-family: 'Roboto', sans-serif;
+    font-family: Roboto, sans-serif;
     font-size: $default-font-size; 
-    
     color: $font-color-primary; 
     background-color: var(--color-primary);
     overflow: hidden;
@@ -39,6 +37,7 @@ p {
 //   .invisible {
 //     display: none;
 //   } 
+
   /* .ellipsis {
   } */
   

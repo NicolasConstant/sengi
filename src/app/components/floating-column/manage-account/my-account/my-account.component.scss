@@ -3,7 +3,7 @@
 
 
 $list-width: 60px;
-$button-width: $list-width/2;
+$button-width: $list-width / 2;
 
 .my-account {
     transition: all .2s;
@@ -15,7 +15,8 @@ $button-width: $list-width/2;
         padding-right: 10px;
         font-size: $small-font-size;
         padding-bottom: 20px;
-        //outline: 1px dotted greenyellow;
+
+        // outline: 1px dotted greenyellow;
     }
 
     &__label {
@@ -36,6 +37,7 @@ $button-width: $list-width/2;
 
     &__red {
         $red-button-color: var(--floating-column-manage-account-myaccount-red-background);
+
         background-color: $red-button-color !important;
         color: var(--floating-column-manage-account-myaccount-red);
 
@@ -63,9 +65,9 @@ $button-width: $list-width/2;
         &--disabled {
             cursor: default;
             background-color: var(--color-primary-darker-4);
-
             width: calc(100% - #{$button-width} - 1px);
-            //outline: 1px solid greenyellow;
+
+            // outline: 1px solid greenyellow;
 
             &:hover {
                 background-color: var(--color-primary-darker-4);
@@ -80,21 +82,20 @@ $button-width: $list-width/2;
     }
 
     &__list {
-       
         width: calc(100% - #{$list-width} - 2px);
 
         &--remove {
             position: relative;
-            top: 0px;
+            top: 0;
             right: 1px;
         }
 
         &--disabled {
             cursor: default;
             background-color: var(--color-primary-darker-4);
-
             width: calc(100% - #{$button-width} * 3 - 3px);
-            //outline: 1px solid greenyellow;
+
+            // outline: 1px solid greenyellow;
 
             &:hover {
                 background-color: var(--color-primary-darker-4);
@@ -144,14 +145,9 @@ $button-width: $list-width/2;
         margin-right: 7px;
     }
 
-    &__label {
-
-
-    }
-
     &__text {
         display: block;
-        margin: 0 6px 9px 6px;
+        margin: 0 6px 9px;
         color: var(--floating-column-manage-account-myaccount-advanced-text);
     }
 

@@ -14,7 +14,7 @@ $translation-color-hover: #9fa5ca;
 
         &__link {
             display: block;
-            padding: 5px 5px 0 5px;
+            padding: 5px 5px 0;
         }
     }
 
@@ -23,13 +23,14 @@ $translation-color-hover: #9fa5ca;
         justify-content: space-between;
 
         &__link {
-            padding: 5px 0 0 0;       
+            padding: 5px 0 0;       
         }
     }
 
     &__link {
         color: $translation-color;
         transition: all .2s;
+
         &:hover {
             text-decoration: none;
             color: $translation-color-hover;
@@ -39,6 +40,6 @@ $translation-color-hover: #9fa5ca;
     &__by {
         display: block;
         text-align: left;
-        padding: 5px 0 0 0;
+        padding: 5px 0 0;
     }   
 }

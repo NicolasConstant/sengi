@@ -124,28 +124,28 @@
       </div>
     }
 
-    <context-menu #contextMenu>
-      <ng-template contextMenuItem (execute)="changePrivacy('Public')">
+    <app-context-menu #contextMenu>
+      <ng-template appContextMenuItem (execute)="changePrivacy('Public')">
         <fa-icon [icon]="faGlobeAmericas" class="context-menu-icon"></fa-icon> Public
       </ng-template>
-      <ng-template contextMenuItem (execute)="changePrivacy('Unlisted')">
+      <ng-template appContextMenuItem (execute)="changePrivacy('Unlisted')">
         <fa-icon [icon]="faLockOpen" class="context-menu-icon"></fa-icon> Unlisted
       </ng-template>
-      <ng-template contextMenuItem (execute)="changePrivacy('Follows-only')">
+      <ng-template appContextMenuItem (execute)="changePrivacy('Follows-only')">
         <fa-icon [icon]="faLock" class="context-menu-icon"></fa-icon> Followers-only
       </ng-template>
-      <ng-template contextMenuItem (execute)="changePrivacy('DM')">
+      <ng-template appContextMenuItem (execute)="changePrivacy('DM')">
         <fa-icon [icon]="faEnvelope" class="context-menu-icon"></fa-icon> Direct
       </ng-template>
-    </context-menu>
+    </app-context-menu>
 
-    <context-menu #langContextMenu>
-      <ng-template contextMenuItem passive="true">
+    <app-context-menu #langContextMenu>
+      <ng-template appContextMenuItem passive="true">
         @for (l of configuredLanguages(); track l) {
           <a class="context-menu-item-link" (click)="setLanguage(l); langContextMenu.closeAll()">{{ l.name }}</a>
         }
       </ng-template>
-    </context-menu>
+    </app-context-menu>
 
     <app-media></app-media>
   </form>

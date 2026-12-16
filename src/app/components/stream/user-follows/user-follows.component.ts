@@ -40,7 +40,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
         return this._type;
     }
 
-    @Input('currentAccount')
+    @Input()
     set currentAccount(accountName: string) {
         this._currentAccount = accountName;
         this.load(this._type, this._currentAccount);
@@ -86,7 +86,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
             this.accounts.set([]);
             this.isLoading.set(true);
 
-            let currentAccount = this.toolsService.getSelectedAccounts()[0];
+            const currentAccount = this.toolsService.getSelectedAccounts()[0];
             this.toolsService.findAccount(currentAccount, accountName)
                 .then((acc: Account) => {
                     if (type === 'followers') {
@@ -116,7 +116,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
         this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
 
-        let currentAccount = this.toolsService.getSelectedAccounts()[0];
+        const currentAccount = this.toolsService.getSelectedAccounts()[0];
         this.toolsService.findAccount(currentAccount, this._currentAccount)
             .then((acc: Account) => {
                 if (this._type === 'followers') {
@@ -130,14 +130,14 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
             .then((result: FollowingResult) => {
                 if(!result) return;
 
-                let accounts = result.follows;
+                const accounts = result.follows;
 
                 if (!accounts || accounts.length === 0 || this.maxReached) {
                     this.maxReached = true;
                     return;
                 }
                 
-                for (let a of accounts) {
+                for (const a of accounts) {
                     this.accounts.update(arr => [...arr, a]);
                 }
 
@@ -172,12 +172,12 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
     }
 
     browseAccount(account: Account) {
-        let acc = this.toolsService.getAccountFullHandle(account);
+        const acc = this.toolsService.getAccountFullHandle(account);
         this.browseAccountEvent.emit(acc);
     }
 
     onScroll() {
-        var element = this.accountslist().nativeElement as HTMLElement;
+        const element = this.accountslist().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
         const atTop = element.scrollTop === 0;
 

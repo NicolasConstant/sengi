@@ -85,7 +85,7 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
     }
 
     private setBrowsing() {
-        var index = this.currentIndex();
+        const index = this.currentIndex();
 
         if (index < this.attachments().length - 1) {
             this.nextAvailable.set(true);

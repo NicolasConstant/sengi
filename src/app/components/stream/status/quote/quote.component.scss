@@ -24,11 +24,11 @@
 
     &__open-quote-btn {
         position: absolute;
-        top: 0px;
+        top: 0;
         right: 1px;
         color: $status-secondary-color;
         text-decoration: none;
-        padding: 7px 7px;
+        padding: 7px;
         font-size: 7px;
         z-index: 10;
 
@@ -43,7 +43,6 @@
         text-decoration: none;
         margin-bottom: 5px;
         padding-right: 18px;
-
         color: $status-secondary-color;
         overflow: hidden;
         
@@ -89,7 +88,7 @@
     }
 
     &__sub-quote {
-        margin: 5px 0 0 0;
+        margin: 5px 0 0;
         padding: 2px 0 2px 5px;
         color: $quote-sub-quote-color;
         background-color: $quote-sub-quote-background;

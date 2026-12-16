@@ -109,7 +109,7 @@ export class ListEditorComponent implements OnInit {
     private followAccount(accountWrapper: AccountListWrapper): Promise<boolean> {
         return this.mastodonService.getRelationships(this.account().info, [accountWrapper.account])
             .then((relationships: Relationship[]) => {
-                var relationship = relationships.filter(x => x.id === accountWrapper.account.id)[0];
+                const relationship = relationships.filter(x => x.id === accountWrapper.account.id)[0];
                 return relationship;
             })
             .then((relationship: Relationship) => {

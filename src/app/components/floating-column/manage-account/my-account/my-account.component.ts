@@ -47,7 +47,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     readonly availableLists = signal<StreamWrapper[]>([]);
 
     private _account: AccountWrapper;
-    @Input('account')
+    @Input()
     set account(acc: AccountWrapper) {
         this._account = acc;
         this.loadStreams(acc);
@@ -106,12 +106,12 @@ export class MyAccountComponent implements OnInit, OnDestroy {
         this.mastodonService.getLists(account.info)
             .then((streams: StreamElement[]) => {
                 const wrappedLists: StreamWrapper[] = [];
-                for (let stream of streams) {
-                    let existingWrapper = this.availableLists().find(x => x.id === stream.id);
+                for (const stream of streams) {
+                    const existingWrapper = this.availableLists().find(x => x.id === stream.id);
                     if(existingWrapper){
                         wrappedLists.push({ ...existingWrapper, isAdded: !!loadedStreams.find(x => x.id == stream.id) });
                     } else {
-                        let wrappedStream = new StreamWrapper(stream);
+                        const wrappedStream = new StreamWrapper(stream);
                         wrappedStream.isAdded = !!loadedStreams.find(x => x.id == stream.id);
                         wrappedLists.push(wrappedStream);
                     }
@@ -174,7 +174,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
         this.mastodonService.createList(this.account.info, this.listTitle()!)
             .then((stream: StreamElement) => {
                 this.listTitle.set(null);
-                let wrappedStream = new StreamWrapper(stream);
+                const wrappedStream = new StreamWrapper(stream);
                 this.availableLists.update(arr => [...arr, wrappedStream]);
             })
             .catch(err => {
@@ -214,7 +214,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     }
 
     onDisableAvatarNotificationChanged() {
-        let settings = this.settingsService.getAccountSettings(this.account.info);
+        const settings = this.settingsService.getAccountSettings(this.account.info);
         settings.disableAvatarNotifications = this.avatarNotificationDisabled();
         this.settingsService.saveAccountSettings(settings);
     }

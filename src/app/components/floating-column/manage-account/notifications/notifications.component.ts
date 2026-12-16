@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, signal, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 import { AccountWrapper } from '../../../../models/account.models';
@@ -21,7 +21,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     styleUrls: ['./notifications.component.scss'],
     imports: [NotificationComponent, WaitingAnimationComponent]
 })
-export class NotificationsComponent extends BrowseBase {
+export class NotificationsComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
     private readonly notificationService = inject(NotificationService);
     private readonly userNotificationService = inject(UserNotificationService);
@@ -31,7 +31,7 @@ export class NotificationsComponent extends BrowseBase {
     private isProcessingInfiniteScroll: boolean;
     readonly isLoading = signal<boolean>(false);
 
-    @Input('account')
+    @Input()
     set account(acc: AccountWrapper) {
         this._account = acc;
         this.loadNotifications();
@@ -75,9 +75,9 @@ export class NotificationsComponent extends BrowseBase {
         if (!userNotification) return;
 
         if (userNotification.notifications) {
-            let orderedNotifications = [...userNotification.notifications].reverse();
-            for (let n of orderedNotifications) {
-                let cwPolicy = this.toolsService.checkContentWarning(n.status);
+            const orderedNotifications = [...userNotification.notifications].reverse();
+            for (const n of orderedNotifications) {
+                const cwPolicy = this.toolsService.checkContentWarning(n.status);
                 const notificationWrapper = new NotificationWrapper(n, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
                 if (!this.notifications().find(x => x.wrapperId === notificationWrapper.wrapperId)) {
                     this.notifications.update(arr => [notificationWrapper, ...arr]);
@@ -90,7 +90,7 @@ export class NotificationsComponent extends BrowseBase {
 
 
     onScroll() {
-        var element = this.statustream().nativeElement as HTMLElement;
+        const element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
 
         if (atBottom && !this.isProcessingInfiniteScroll) {
@@ -113,7 +113,7 @@ export class NotificationsComponent extends BrowseBase {
                 }
 
                 for (const s of notifications) {
-                    let cwPolicy = this.toolsService.checkContentWarning(s.status);
+                    const cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
                     if (!this.notifications().find(x => x.wrapperId === wrapper.wrapperId)) {
                         this.notifications.update(arr => [...arr, wrapper]);

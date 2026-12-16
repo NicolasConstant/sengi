@@ -1,4 +1,4 @@
-import { Component, ElementRef, ChangeDetectionStrategy, inject, input, viewChild, signal } from '@angular/core';
+import { Component, ElementRef, ChangeDetectionStrategy, inject, input, viewChild, signal, OnInit, OnDestroy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 
 import { Notification } from '../../../services/models/mastodon.interfaces';
@@ -22,7 +22,7 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     styleUrls: ['./stream-notifications.component.scss'],
     imports: [NotificationComponent, WaitingAnimationComponent]
 })
-export class StreamNotificationsComponent extends BrowseBase {
+export class StreamNotificationsComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly streamingService = inject(StreamingService);
     private readonly notificationService = inject(NotificationService);
     private readonly userNotificationService = inject(UserNotificationService);
@@ -92,13 +92,13 @@ export class StreamNotificationsComponent extends BrowseBase {
     private loadMentions(userNotifications: UserNotification[]) {
         if (!userNotifications) return;
 
-        let userNotification = userNotifications.find(x => x.account.id === this.account.id);
+        const userNotification = userNotifications.find(x => x.account.id === this.account.id);
 
         if (!userNotification) return;
 
-        let mentions = userNotification.mentions
+        const mentions = userNotification.mentions
             .map(x => { 
-                let cwPolicy = this.toolsService.checkContentWarning(x.status);
+                const cwPolicy = this.toolsService.checkContentWarning(x.status);
                 return new NotificationWrapper(x, this.account, cwPolicy.applyCw, cwPolicy.hide);
             })
             .reverse();
@@ -127,8 +127,8 @@ export class StreamNotificationsComponent extends BrowseBase {
             .then((notifications: Notification[]) => {
                 this.isNotificationsLoading.set(false);
 
-                let wrappedNotification= notifications.map(x => { 
-                    let cwPolicy = this.toolsService.checkContentWarning(x.status);
+                const wrappedNotification= notifications.map(x => { 
+                    const cwPolicy = this.toolsService.checkContentWarning(x.status);
                     return new NotificationWrapper(x, this.account, cwPolicy.applyCw, cwPolicy.hide);
                 });
 
@@ -140,12 +140,12 @@ export class StreamNotificationsComponent extends BrowseBase {
                 this.isNotificationsLoading.set(false);
             })
             .then(() => {
-                let streamElement = new StreamElement(StreamTypeEnum.personnal, 'activity', this.account.id, null, null, null, this.account.instance);
+                const streamElement = new StreamElement(StreamTypeEnum.personnal, 'activity', this.account.id, null, null, null, this.account.instance);
 
-                let streaming = this.streamingService.getStreaming(this.account, streamElement);
+                const streaming = this.streamingService.getStreaming(this.account, streamElement);
                 this.notificationSubscription = streaming.statusUpdateSubjet.subscribe((notification: StatusUpdate) => {
                     if (notification && notification.type === EventEnum.notification) {
-                        let cwPolicy = this.toolsService.checkContentWarning(notification.status);
+                        const cwPolicy = this.toolsService.checkContentWarning(notification.status);
                         const n = new NotificationWrapper(notification.notification, this.account, cwPolicy.applyCw, cwPolicy.hide);
                         this.notifications.update(arr => {
                             arr.unshift(n);
@@ -181,7 +181,7 @@ export class StreamNotificationsComponent extends BrowseBase {
     }
 
     onScroll() {
-        var element = this.notificationstream().nativeElement as HTMLElement;
+        let element = this.notificationstream().nativeElement as HTMLElement;
         if (this.displayingMentions()) {
             element = this.mentionstream().nativeElement as HTMLElement;
         }
@@ -212,7 +212,7 @@ export class StreamNotificationsComponent extends BrowseBase {
                 }
 
                 for (const s of result) {
-                    let cwPolicy = this.toolsService.checkContentWarning(s.status);
+                    const cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account, cwPolicy.applyCw, cwPolicy.hide);
                     this.notifications.update(arr => [...arr, wrapper]);
                 }
@@ -246,7 +246,7 @@ export class StreamNotificationsComponent extends BrowseBase {
                 }
 
                 for (const s of result) {
-                    let cwPolicy = this.toolsService.checkContentWarning(s.status);
+                    const cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account, cwPolicy.applyCw, cwPolicy.hide);
                     this.mentions.update(arr => [...arr, wrapper]);
                 }

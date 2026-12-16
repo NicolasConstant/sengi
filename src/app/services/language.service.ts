@@ -62,7 +62,7 @@ export class LanguageService {
     }
 
     setSelectedLanguage(lang: ILanguage): void {
-        var settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.selectedLanguage = lang;
         this.settingsService.saveSettings(settings);
 
@@ -79,7 +79,7 @@ export class LanguageService {
     }
 
     addLanguage(lang: ILanguage) {
-        var settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.configuredLanguages.push(lang);
         settings.configuredLanguages.sort((a, b) => a.name.localeCompare(b.name));
         this.settingsService.saveSettings(settings);
@@ -92,7 +92,7 @@ export class LanguageService {
     }
 
     removeLanguage(lang: ILanguage) {
-        var settings = this.settingsService.getSettings();
+        const settings = this.settingsService.getSettings();
         settings.configuredLanguages = settings.configuredLanguages.filter(x => x.iso639 !== lang.iso639);
         this.settingsService.saveSettings(settings);
 

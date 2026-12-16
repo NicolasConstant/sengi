@@ -25,7 +25,7 @@ export class ThankyouTutorialComponent implements OnInit {
         this.followingDisabled.set(true);
 
         const accounts = this.toolsService.getAllAccounts();
-        for (let acc of accounts) {
+        for (const acc of accounts) {
             this.toolsService.findAccount(acc, "@sengi_app@mastodon.social")
                 .then(sengi => {
                     return this.mastodonService.follow(acc, sengi);

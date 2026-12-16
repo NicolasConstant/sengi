@@ -17,7 +17,7 @@ export class StatusesStateService {
         if (!this.cachedStatusStates[statusId])
             return null;
 
-        let results: StatusState[] = [];
+        const results: StatusState[] = [];
         Object.entries(this.cachedStatusStates[statusId]).forEach(
             ([key, value]) => {
                 results.push(value);

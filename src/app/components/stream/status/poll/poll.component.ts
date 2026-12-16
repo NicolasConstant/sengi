@@ -40,7 +40,7 @@ export class PollComponent implements OnInit {
     private pollPerAccountId: { [id: string]: Promise<Poll>; } = {};
 
     private readonly _poll = signal<Poll | undefined>(undefined);
-    @Input('poll')
+    @Input()
     set poll(value: Poll) {
         if (!value) return;
 
@@ -56,7 +56,7 @@ export class PollComponent implements OnInit {
 
         this.options.set([]);
 
-        let maxVotes = Math.max(...this.poll.options.map(x => x.votes_count));
+        const maxVotes = Math.max(...this.poll.options.map(x => x.votes_count));
 
         if(!this.poll.multiple){ //Fix for absurd values in pleroma
             this.poll.voters_count = this.poll.votes_count;
@@ -65,8 +65,8 @@ export class PollComponent implements OnInit {
         }
 
         let i = 0;
-        for (let opt of this.poll.options) {
-            let optWrapper = new PollOptionWrapper(i, opt, this.poll.votes_count, this.poll.voters_count, opt.votes_count === maxVotes);
+        for (const opt of this.poll.options) {
+            const optWrapper = new PollOptionWrapper(i, opt, this.poll.votes_count, this.poll.voters_count, opt.votes_count === maxVotes);
             this.options.update(arr => [...arr, optWrapper]);
             i++;
         }
@@ -100,14 +100,14 @@ export class PollComponent implements OnInit {
     private checkStatus(accounts: AccountInfo[]): void {
         this.pollLocked.set(false);
         this.errorOccuredWhenRetrievingPoll.set(false);
-        var newSelectedAccount = accounts.find(x => x.isSelected);
+        const newSelectedAccount = accounts.find(x => x.isSelected);
 
         const accountChanged = this.selectedAccount.id !== newSelectedAccount.id;
         const statusWrapperValue = this.statusWrapper();
         if (accountChanged && !this.pollPerAccountId[newSelectedAccount.id] && (statusWrapperValue.status.visibility === 'public' || statusWrapperValue.status.visibility === 'unlisted')) {
             this.setStatsAtZero();
 
-            let statusWrapper = new StatusWrapper(statusWrapperValue.status, statusWrapperValue.provider, statusWrapperValue.applyCw, statusWrapperValue.hide);
+            const statusWrapper = new StatusWrapper(statusWrapperValue.status, statusWrapperValue.provider, statusWrapperValue.applyCw, statusWrapperValue.hide);
             this.pollPerAccountId[newSelectedAccount.id] = this.toolsService.getStatusUsableByAccount(newSelectedAccount, statusWrapper)
                 .then((status: Status) => {
                     if (!status || !(status.poll)) return null;
@@ -179,7 +179,7 @@ export class PollComponent implements OnInit {
     }
 
     onSelectionChange(entry: PollOptionWrapper) {
-        let index = entry.id;
+        const index = entry.id;
         if (this.poll.multiple) {
             if (this.pollSelection.includes(index)) {
                 this.pollSelection = this.pollSelection.filter(x => x !== index);

@@ -5,8 +5,8 @@
 @import "buttons";
 
 .panel {
-    padding-left: 0px;
-    padding-right: 0px;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 .form-section {
@@ -30,20 +30,17 @@
 
     font-size: $default-font-size;
     height: 29px;
-    padding: 0 5px 0 5px;    
-
+    padding: 0 5px;    
     background-color: $status-editor-title-background;
     color: $status-editor-color;
-    border-top-left-radius: 2px;
-    border-bottom-left-radius: 2px;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+    border-radius: 2px 0 0 2px;
     border-width: 0;
     margin-bottom: 0;
 }
 
 .form-button {
     @include clearButton;
+
     transition: all .2s;
     background-color: $status-editor-footer-background;
     border-top-right-radius: 2px;
@@ -54,6 +51,7 @@
     }
 
     outline: inherit;
+
     &:focus {
         background-color: var(--status-editor-footer-background--darker-20);
     }
@@ -83,9 +81,11 @@ $search-form-height: 70px;
 
 .search-result-form {
     height: $search-form-height;
-    //padding-left: 10px;
+
+    // padding-left: 10px;
     padding-right: 10px;
-    //border-bottom: 1px solid #222736;
+
+    // border-bottom: 1px solid #222736;
 }
 
 .search-result-display {
@@ -97,7 +97,7 @@ $search-form-height: 70px;
     // outline: 1px solid greenyellow;
     margin-top: 10px; // &:first-of-type{
     padding-left: 10px; //     margin-top: 10px;
-    //padding-right: 10px; //     margin-top: 10px;
+    // padding-right: 10px; //     margin-top: 10px;
 
     // }
     &__title {

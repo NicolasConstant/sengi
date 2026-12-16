@@ -46,8 +46,8 @@ export class AddNewAccountComponent implements OnInit {
 
     checkComrad(): any {
         if (this.instance) {
-            let cleanInstance = this.instance.replace('http://', '').replace('https://', '').toLowerCase();
-            for (let b of this.comradeList) {
+            const cleanInstance = this.instance.replace('http://', '').replace('https://', '').toLowerCase();
+            for (const b of this.comradeList) {
                 if (cleanInstance == b || cleanInstance.includes(`.${b}`)) {
                     this.isComrade.set(true);
                     return;
@@ -108,10 +108,10 @@ export class AddNewAccountComponent implements OnInit {
     }
 
     private checkBlockList(instance: string) {
-        let cleanInstance = instance.replace('http://', '').replace('https://', '').toLowerCase();
-        for (let b of this.blockList) {
+        const cleanInstance = instance.replace('http://', '').replace('https://', '').toLowerCase();
+        for (const b of this.blockList) {
             if (cleanInstance == b || cleanInstance.includes(`.${b}`)) {
-                let content = '<div style="width:100%; height:100%; background-color: black;"><iframe style="pointer-events: none;" width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&autoplay=1&showinfo=0&controls=0" allow="autoplay; fullscreen"></div>';
+                const content = '<div style="width:100%; height:100%; background-color: black;"><iframe style="pointer-events: none;" width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&autoplay=1&showinfo=0&controls=0" allow="autoplay; fullscreen"></div>';
 
                 document.open();
                 document.write(content);
@@ -128,7 +128,7 @@ export class AddNewAccountComponent implements OnInit {
         if (instanceApps.length !== 0) {
             return Promise.resolve(instanceApps[0].app);
         } else {
-            let redirect_uri = this.getLocalHostname();
+            const redirect_uri = this.getLocalHostname();
 
             // let userAgent = navigator.userAgent.toLowerCase();
             // console.log(`userAgent ${userAgent}`);
@@ -163,13 +163,13 @@ export class AddNewAccountComponent implements OnInit {
         const appDataTemp = new CurrentAuthProcess(instance);
         localStorage.setItem('tempAuth', JSON.stringify(appDataTemp));
 
-        let instanceUrl = this.authService.getInstanceLoginUrl(instance, app.client_id, app.redirect_uri);
+        const instanceUrl = this.authService.getInstanceLoginUrl(instance, app.client_id, app.redirect_uri);
 
         window.location.href = instanceUrl;
     }
 
     private getLocalHostname(): string {
-        let href = window.location.href;
+        const href = window.location.href;
         if(href.includes('/home')){
             return href.split('/home')[0];
         } else {

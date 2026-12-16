@@ -5,7 +5,7 @@ export interface ContextMenuItemExecuteEvent {
     item: any;
 }
 
-@Directive({ selector: '[contextMenuItem]' })
+@Directive({ selector: '[appContextMenuItem]' })
 export class ContextMenuItemDirective {
     template = inject<TemplateRef<any>>(TemplateRef);
 

@@ -24,7 +24,7 @@ export class MastodonService {
 
     translate(account: AccountInfo, statusId: string, lang: string): Promise<Translation>{
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
-        let route = `https://${account.instance}${this.apiRoutes.translate.replace('{0}', statusId)}`;
+        const route = `https://${account.instance}${this.apiRoutes.translate.replace('{0}', statusId)}`;
 
         return lastValueFrom(this.httpClient.post<Translation>(route, { 'lang': lang }, { headers: headers }));
     }
@@ -92,7 +92,7 @@ export class MastodonService {
 
     private trimChar(origString, charToTrim) {
         charToTrim = this.escapeRegExp(charToTrim);
-        var regEx = new RegExp("^[" + charToTrim + "]+|[" + charToTrim + "]+$", "g");
+        const regEx = new RegExp("^[" + charToTrim + "]+|[" + charToTrim + "]+$", "g");
         return origString.replace(regEx, "");
     };
 
@@ -333,7 +333,7 @@ export class MastodonService {
     }
 
     getRelationships(account: AccountInfo, accountsToRetrieve: Account[]): Promise<Relationship[]> {
-        let params = `?${this.formatArray(accountsToRetrieve.map(x => x.id.toString()), 'id')}`;
+        const params = `?${this.formatArray(accountsToRetrieve.map(x => x.id.toString()), 'id')}`;
 
         // accountsToRetrieve.forEach(x => {
         //     if (params.includes('id')) params += '&';
@@ -362,7 +362,7 @@ export class MastodonService {
         const route = `https://${currentlyUsedAccount.instance}${this.apiRoutes.follow}`.replace('{0}', account.id.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${currentlyUsedAccount.token.access_token}` });
 
-        let input = new FormData();
+        const input = new FormData();
         input.append('reblogs', 'false');
 
         return lastValueFrom(this.httpClient.post<Relationship>(route, input, { headers: headers }));
@@ -372,7 +372,7 @@ export class MastodonService {
         const route = `https://${currentlyUsedAccount.instance}${this.apiRoutes.follow}`.replace('{0}', account.id.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${currentlyUsedAccount.token.access_token}` });
 
-        let input = new FormData();
+        const input = new FormData();
         input.append('reblogs', 'true');
 
         return lastValueFrom(this.httpClient.post<Relationship>(route, input, { headers: headers }));
@@ -397,7 +397,7 @@ export class MastodonService {
     }
 
     uploadMediaAttachment(account: AccountInfo, file: File, description: string): Promise<Attachment> {
-        let input = new FormData();
+        const input = new FormData();
         input.append('file', file);
 
         if (description !== null && description !== undefined) {
@@ -413,7 +413,7 @@ export class MastodonService {
 
     //TODO: add focus support
     updateMediaAttachment(account: AccountInfo, mediaId: string, description: string): Promise<Attachment> {
-        let input = new FormData();
+        const input = new FormData();
         
         if (description !== null && description !== undefined) {
             input.append('description', description);
@@ -456,7 +456,7 @@ export class MastodonService {
     }
 
     getLists(account: AccountInfo): Promise<StreamElement[]> {
-        let route = `https://${account.instance}${this.apiRoutes.getLists}`;
+        const route = `https://${account.instance}${this.apiRoutes.getLists}`;
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<List[]>(route, { headers: headers }))
             .then((lists: List[]) => {
@@ -470,10 +470,10 @@ export class MastodonService {
     }
 
     createList(account: AccountInfo, title: string): Promise<StreamElement> {
-        let route = `https://${account.instance}${this.apiRoutes.postList}?title=${title}`;
+        const route = `https://${account.instance}${this.apiRoutes.postList}?title=${title}`;
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
 
-        let data = new ListData();
+        const data = new ListData();
         data.title = title;
 
         return lastValueFrom(this.httpClient.post<List>(route, data, { headers: headers }))
@@ -483,13 +483,13 @@ export class MastodonService {
     }
 
     deleteList(account: AccountInfo, listId: string): Promise<any> {
-        let route = `https://${account.instance}${this.apiRoutes.deleteList}`.replace('{0}', listId);
+        const route = `https://${account.instance}${this.apiRoutes.deleteList}`.replace('{0}', listId);
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.delete(route, { headers: headers }));
     }
 
     getListAccounts(account: AccountInfo, listId: string): Promise<Account[]> {
-        let route = `https://${account.instance}${this.apiRoutes.getAccountsInList}`.replace('{0}', listId);
+        const route = `https://${account.instance}${this.apiRoutes.getAccountsInList}`.replace('{0}', listId);
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<Account[]>(route, { headers: headers }));
     }
@@ -498,7 +498,7 @@ export class MastodonService {
         let route = `https://${account.instance}${this.apiRoutes.addAccountToList}`.replace('{0}', listId);
         route += `?account_ids[]=${accountId}`;
 
-        let data = new ListAccountData();
+        const data = new ListAccountData();
         data.account_ids.push(accountId.toString());
 
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
@@ -516,7 +516,7 @@ export class MastodonService {
         let route = `https://${account.instance}${this.apiRoutes.voteOnPoll}`.replace('{0}', pollId);
         route += `?${this.formatArray(pollSelection.map(x => x.toString()), 'choices')}`;
 
-        let data = new PollData();
+        const data = new PollData();
         data.choices = pollSelection;
 
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
@@ -524,90 +524,90 @@ export class MastodonService {
     }
 
     getPoll(account: AccountInfo, pollId: string): Promise<Poll> {
-        let route = `https://${account.instance}${this.apiRoutes.getPoll}`.replace('{0}', pollId);
+        const route = `https://${account.instance}${this.apiRoutes.getPoll}`.replace('{0}', pollId);
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<Poll>(route, { headers: headers }));
     }
 
     mute(account: AccountInfo, accounId: number): Promise<Relationship> {
-        let route = `https://${account.instance}${this.apiRoutes.mute}`.replace('{0}', accounId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.mute}`.replace('{0}', accounId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Relationship>(route, null, { headers: headers }));
     }
 
     unmute(account: AccountInfo, accounId: number): Promise<Relationship> {
-        let route = `https://${account.instance}${this.apiRoutes.unmute}`.replace('{0}', accounId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.unmute}`.replace('{0}', accounId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Relationship>(route, null, { headers: headers }));
     }
 
     block(account: AccountInfo, accounId: number): Promise<Relationship> {
-        let route = `https://${account.instance}${this.apiRoutes.block}`.replace('{0}', accounId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.block}`.replace('{0}', accounId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Relationship>(route, null, { headers: headers }));
     }
 
     unblock(account: AccountInfo, accounId: number): Promise<Relationship> {
-        let route = `https://${account.instance}${this.apiRoutes.unblock}`.replace('{0}', accounId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.unblock}`.replace('{0}', accounId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Relationship>(route, null, { headers: headers }));
     }
 
     blockDomain(account: AccountInfo, domain: string): Promise<void> {
-        let route = `https://${account.instance}${this.apiRoutes.blockDomain}`;
+        const route = `https://${account.instance}${this.apiRoutes.blockDomain}`;
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
 
-        let input = new FormData();
+        const input = new FormData();
         input.append('domain', domain);
 
         return lastValueFrom(this.httpClient.post<void>(route, input, { headers: headers }));
     }
 
     unblockDomain(account: AccountInfo, domain: string): Promise<void> {
-        let route = `https://${account.instance}${this.apiRoutes.blockDomain}?domain=${domain}`;
+        const route = `https://${account.instance}${this.apiRoutes.blockDomain}?domain=${domain}`;
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}`});
 
         return lastValueFrom(this.httpClient.delete<void>(route, { headers: headers }));
     }
 
     pinOnProfile(account: AccountInfo, statusId: string): Promise<Status> {
-        let route = `https://${account.instance}${this.apiRoutes.pinStatus}`.replace('{0}', statusId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.pinStatus}`.replace('{0}', statusId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Status>(route, null, { headers: headers }));
     }
 
     unpinFromProfile(account: AccountInfo, statusId: string): Promise<Status> {
-        let route = `https://${account.instance}${this.apiRoutes.unpinStatus}`.replace('{0}', statusId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.unpinStatus}`.replace('{0}', statusId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Status>(route, null, { headers: headers }));
     }
 
     muteConversation(account: AccountInfo, statusId: string): Promise<Status> {
-        let route = `https://${account.instance}${this.apiRoutes.muteStatus}`.replace('{0}', statusId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.muteStatus}`.replace('{0}', statusId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Status>(route, null, { headers: headers }));
     }
 
     unmuteConversation(account: AccountInfo, statusId: string): Promise<Status> {
-        let route = `https://${account.instance}${this.apiRoutes.unmuteStatus}`.replace('{0}', statusId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.unmuteStatus}`.replace('{0}', statusId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Status>(route, null, { headers: headers }));
     }
 
     deleteStatus(account: AccountInfo, statusId: string): Promise<any> {
-        let route = `https://${account.instance}${this.apiRoutes.deleteStatus}`.replace('{0}', statusId.toString());
+        const route = `https://${account.instance}${this.apiRoutes.deleteStatus}`.replace('{0}', statusId.toString());
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.delete<any>(route, { headers: headers }));
     }
 
     getCustomEmojis(account: AccountInfo): Promise<Emoji[]> {
-        let route = `https://${account.instance}${this.apiRoutes.getCustomEmojis}`;
+        const route = `https://${account.instance}${this.apiRoutes.getCustomEmojis}`;
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<Emoji[]>(route, { headers: headers }));
     }
 
     getScheduledStatuses(account: AccountInfo): Promise<ScheduledStatus[]> {
-        let route = `https://${account.instance}${this.apiRoutes.getScheduledStatuses}`;
+        const route = `https://${account.instance}${this.apiRoutes.getScheduledStatuses}`;
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<ScheduledStatus[]>(route, { headers: headers }));
     }
@@ -620,7 +620,7 @@ export class MastodonService {
     }
 
     deleteScheduledStatus(account: AccountInfo, statusId: string): Promise<any> {
-        let route = `https://${account.instance}${this.apiRoutes.deleteScheduleStatus}`.replace('{0}', statusId);
+        const route = `https://${account.instance}${this.apiRoutes.deleteScheduleStatus}`.replace('{0}', statusId);
         const headers = new HttpHeaders({ 'Authorization': `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.delete<ScheduledStatus>(route, { headers: headers }));
     }

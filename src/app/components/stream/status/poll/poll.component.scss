@@ -1,5 +1,6 @@
 @import "variables";
 @import "commons";
+
 // @import "panel";
 @import "buttons";
 
@@ -41,10 +42,8 @@
         padding-left: 25px;
         margin: 0 0 5px 5px;
         cursor: pointer;
+
         // font-size: 22px;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
         user-select: none;
 
         &__title {
@@ -82,7 +81,7 @@
             width: 20px;
             background-color: var(--poll-checkmark-box-background);
 
-            &:after {
+            &::after {
                 content: "";
                 position: absolute;
                 display: none;
@@ -99,29 +98,27 @@
             border-radius: 50%;
         }
 
-        & &__input:checked:checked~&__checkmark:after {
+        & &__input:checked:checked~&__checkmark::after {
             display: block;
         }
 
-        & &__checkmark--box:after {
+        & &__checkmark--box::after {
             left: 7px;
             top: 5px;
             width: 5px;
             height: 10px;
             border: solid var(--poll-checkmark-border);
             border-width: 0 3px 3px 0;
-            -webkit-transform: rotate(45deg);
-            -ms-transform: rotate(45deg);
             transform: rotate(45deg);
         }
 
-        &__checkmark--round:after {
+        &__checkmark--round::after {
             content: "";
             position: absolute;
             display: none;
         }
 
-        & &__checkmark--round:after {
+        & &__checkmark--round::after {
             top: 6px;
             left: 6px;
             width: 8px;
@@ -133,9 +130,8 @@
 
     &__result {
         transition: width 2s;
-
         margin: 0 0 5px 5px;
-        padding: 0 5px 0 5px;
+        padding: 0 5px;
         position: relative;
         height: 27px;
 

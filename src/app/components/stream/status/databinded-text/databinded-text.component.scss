@@ -22,12 +22,12 @@ $expand-color: $column-color;
         right: 0;
         padding-top: 60px;
         padding-left: 15px;
-        
-        background-image: linear-gradient(to bottom, #00000000, var(--post-expander-background-25-opacity), var(--post-expander-background-50-opacity), var(--post-expander-background), var(--post-expander-background));
+        background-image: linear-gradient(to bottom, #0000, var(--post-expander-background-25-opacity), var(--post-expander-background-50-opacity), var(--post-expander-background), var(--post-expander-background));
 
         &--link {
             transition: all .2s;
             color: var(--post-expander-link);
+
             // text-decoration: underline;
 
             &:hover {
@@ -41,13 +41,13 @@ $expand-color: $column-color;
         }
 
         &--selected {
-            background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba($selected-status, 0.25), rgba($selected-status, 0.5), $selected-status, $selected-status);
+            background-image: linear-gradient(to bottom, rgb(0 0 0 / 0%), rgba($selected-status, 0.25), rgba($selected-status, 0.5), $selected-status, $selected-status);
         }
     }
 }
 
 
-//Mastodon styling
+// Mastodon styling
 :host ::ng-deep .content {
     // font-size: 14px;
     color: $status-primary-color;
@@ -63,9 +63,10 @@ $expand-color: $column-color;
     }
 
     & p {
-        margin: 0px;
+        margin: 0;
         white-space: pre-wrap;
-        //font-size: .9em;
+
+        // font-size: .9em;
         // font-size: 14px;
     }
 
@@ -78,9 +79,8 @@ $expand-color: $column-color;
     }
 
     & pre {
-        padding: 0 5px 5px 5px;
+        padding: 0 5px 5px;
         background-color: var(--post-scrollbar-background);
-
         scrollbar-width: thin;
         border-radius: 5px 5px 0 0;
 
@@ -90,8 +90,7 @@ $expand-color: $column-color;
         }
 
         &::-webkit-scrollbar-thumb {
-            -webkit-border-radius: 0px;
-            border-radius: 0px;
+            border-radius: 0;
             background: var(--post-scrollbar-thumb-background);
         }
     }
