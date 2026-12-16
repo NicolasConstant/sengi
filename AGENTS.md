@@ -34,7 +34,6 @@ ng test --filter='ToolsService'                  # Filter by suite/test name
 - Tests run zoneless: `fakeAsync`/`tick`/`waitForAsync` are not available; use native async.
 - Jasmine-specific globals are renamed in specs: `xdescribe` → `describe.skip`, `spyOn` → `vi.spyOn`.
 
-
 ## Code Style
 
 ### TypeScript/Angular Standards
@@ -59,6 +58,7 @@ ng test --filter='ToolsService'                  # Filter by suite/test name
 ### Imports
 
 Order imports in this sequence:
+
 1. Angular core modules
 2. Third-party libraries (rxjs, @ngxs, @fortawesome)
 3. Internal modules (absolute paths from `src/app`)
@@ -81,17 +81,17 @@ import { MastodonService } from './mastodon.service';
 
 ```typescript
 @Component({
-  selector: 'app-component-name',
-  templateUrl: './component-name.component.html',
-  styleUrls: ['./component-name.component.scss']
+    selector: 'app-component-name',
+    templateUrl: './component-name.component.html',
+    styleUrls: ['./component-name.component.scss'],
 })
 export class ComponentNameComponent implements OnInit, OnDestroy {
-  @Select(state => state.statemodel.property) property$: Observable<Type>;
+    @Select((state) => state.statemodel.property) property$: Observable<Type>;
 
-  constructor(private readonly service: SomeService) { }
+    constructor(private readonly service: SomeService) {}
 
-  ngOnInit(): void { }
-  ngOnDestroy(): void { }
+    ngOnInit(): void {}
+    ngOnDestroy(): void {}
 }
 ```
 
@@ -105,12 +105,16 @@ export class ComponentNameComponent implements OnInit, OnDestroy {
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class MyService {
-  constructor(private readonly httpClient: HttpClient) { }
+    constructor(private readonly httpClient: HttpClient) {}
 
-  fetchData(): Promise<Data> {
-    return this.httpClient.get<Data>(url).toPromise()
-      .catch(err => { /* handle */ });
-  }
+    fetchData(): Promise<Data> {
+        return this.httpClient
+            .get<Data>(url)
+            .toPromise()
+            .catch((err) => {
+                /* handle */
+            });
+    }
 }
 ```
 
@@ -123,19 +127,19 @@ export class MyService {
 
 ```typescript
 export class MyAction {
-  static readonly type = '[State] Action description';
-  constructor(public payload: Type) { }
+    static readonly type = '[State] Action description';
+    constructor(public payload: Type) {}
 }
 
 @State<StateModel>({
-  name: 'statename',
-  defaults: { /* defaults */ }
+    name: 'statename',
+    defaults: {/* defaults */},
 })
 export class MyState {
-  @Action(MyAction)
-  myAction(ctx: StateContext<StateModel>, action: MyAction) {
-    ctx.patchState({ /* updates */ });
-  }
+    @Action(MyAction)
+    myAction(ctx: StateContext<StateModel>, action: MyAction) {
+        ctx.patchState({/* updates */});
+    }
 }
 ```
 

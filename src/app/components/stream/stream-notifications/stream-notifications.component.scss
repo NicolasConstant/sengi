@@ -1,5 +1,5 @@
-@import "variables";
-@import "commons";
+@import 'variables';
+@import 'commons';
 
 $selector-height: 30px;
 
@@ -16,7 +16,7 @@ $selector-height: 30px;
 
         &--wrapper {
             position: absolute;
-            width: calc(50%);           
+            width: calc(50%);
             display: inline-block;
 
             &:nth-child(odd) {
@@ -51,7 +51,7 @@ $selector-height: 30px;
         position: relative;
 
         &__wrapper {
-            transition: all .15s;
+            transition: all 0.15s;
             position: absolute;
             height: calc(100%);
             width: calc(100%);
@@ -71,13 +71,9 @@ $selector-height: 30px;
             }
         }
 
-
         :focus {
             outline: none;
         }
-
-
-
     }
 }
 

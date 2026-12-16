@@ -1,4 +1,17 @@
-import { Component, Input, EventEmitter, ElementRef, ChangeDetectionStrategy, inject, input, viewChildren, viewChild, signal, OnInit, OnDestroy } from '@angular/core';
+import {
+    Component,
+    Input,
+    EventEmitter,
+    ElementRef,
+    ChangeDetectionStrategy,
+    inject,
+    input,
+    viewChildren,
+    viewChild,
+    signal,
+    OnInit,
+    OnDestroy,
+} from '@angular/core';
 import { HttpErrorResponse, HttpClient, HttpHeaders } from '@angular/common/http';
 import { Subscription, lastValueFrom } from 'rxjs';
 
@@ -22,7 +35,7 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     templateUrl: '../stream-statuses/stream-statuses.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['../stream-statuses/stream-statuses.component.scss'],
-    imports: [StatusComponent, WaitingAnimationComponent]
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
 export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly settingsService = inject(SettingsService);
@@ -79,59 +92,76 @@ export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
         if (refreshEventEmitter) {
             this.refreshSubscription = refreshEventEmitter.subscribe(() => {
                 this.refresh();
-            })
+            });
         }
 
         const goToTopEventEmitter = this.goToTopEventEmitter();
         if (goToTopEventEmitter) {
             this.goToTopSubscription = goToTopEventEmitter.subscribe(() => {
                 this.goToTop();
-            })
+            });
         }
 
         this.newPostSub = this.notificationService.newRespondPostedStream.subscribe((replyData: NewReplyData) => {
             if (replyData) {
-                const repondingStatus = this.statuses().find(x => x.status.id === replyData.uiStatusId);
+                const repondingStatus = this.statuses().find((x) => x.status.id === replyData.uiStatusId);
                 const responseStatus = replyData.response;
                 if (repondingStatus && this.statuses()[0]) {
-                    this.statuses.update(arr => [...arr, responseStatus]);
+                    this.statuses.update((arr) => [...arr, responseStatus]);
                 }
             }
         });
 
         this.hideAccountSubscription = this.notificationService.hideAccountUrlStream.subscribe((accountUrl: string) => {
             if (accountUrl) {
-                this.statuses.update(arr => arr.filter(x => {
-                    if (x.status.reblog) {
-                        return x.status.reblog.account.url != accountUrl;
-                    } else {
-                        return x.status.account.url != accountUrl;
-                    }
-                }));
+                this.statuses.update((arr) =>
+                    arr.filter((x) => {
+                        if (x.status.reblog) {
+                            return x.status.reblog.account.url != accountUrl;
+                        } else {
+                            return x.status.account.url != accountUrl;
+                        }
+                    }),
+                );
             }
         });
 
         this.deleteStatusSubscription = this.notificationService.deletedStatusStream.subscribe((status: StatusWrapper) => {
             if (status) {
-                this.statuses.update(arr => arr.filter(x => {
-                    return !(x.status.url.replace('https://', '').split('/')[0] === status.provider.instance && x.status.id === status.status.id);
-                }));
+                this.statuses.update((arr) =>
+                    arr.filter((x) => {
+                        return !(
+                            x.status.url.replace('https://', '').split('/')[0] === status.provider.instance &&
+                            x.status.id === status.status.id
+                        );
+                    }),
+                );
             }
         });
 
         this.responseSubscription = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
-            userNotifications.forEach(x => {
-                x.mentions.forEach(y => {
-                    if(y.status){
-                        if(this.statuses().map(z => z.status.id).includes(y.status.in_reply_to_id) && !this.statuses().map(z => z.status.uri).includes(y.status.uri)) {
+            userNotifications.forEach((x) => {
+                x.mentions.forEach((y) => {
+                    if (y.status) {
+                        if (
+                            this.statuses()
+                                .map((z) => z.status.id)
+                                .includes(y.status.in_reply_to_id) &&
+                            !this.statuses()
+                                .map((z) => z.status.uri)
+                                .includes(y.status.uri)
+                        ) {
                             const cwResult = this.toolsService.checkContentWarning(y.status);
-                            this.statuses.update(arr => [...arr, new StatusWrapper(y.status, x.account, cwResult.applyCw, cwResult.hide)]);
+                            this.statuses.update((arr) => [
+                                ...arr,
+                                new StatusWrapper(y.status, x.account, cwResult.applyCw, cwResult.hide),
+                            ]);
                             return;
                         }
                     }
                 });
             });
-        });        
+        });
     }
 
     ngOnDestroy(): void {
@@ -161,27 +191,27 @@ export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
         const sourceAccount = openThreadEvent.sourceAccount;
 
         if (status.visibility === 'public' || status.visibility === 'unlisted') {
-            const statusPromise = this.toolsService.getInstanceInfo(currentAccount)
-                    .then(instance => {
-                        let version: 'v1' | 'v2' = 'v1';
-                        if (instance.major >= 3) version = 'v2';
-                        return this.mastodonService.search(currentAccount, status.uri, version, true);
-                    })
-                    .then((result: Results) => {
-                        let retrievedStatus: Status = null;
-                        if (result.statuses.length === 1) {
-                            retrievedStatus = result.statuses[0];                            
-                        } else if(result.statuses.length > 1){
-                            retrievedStatus = result.statuses.find(({ uri }) => uri === status.uri);
-                        }                                                
-                        if (retrievedStatus) {
-                            return retrievedStatus;
-                        }
-                        throw new Error('could not find status');
-                    });
+            const statusPromise = this.toolsService
+                .getInstanceInfo(currentAccount)
+                .then((instance) => {
+                    let version: 'v1' | 'v2' = 'v1';
+                    if (instance.major >= 3) version = 'v2';
+                    return this.mastodonService.search(currentAccount, status.uri, version, true);
+                })
+                .then((result: Results) => {
+                    let retrievedStatus: Status = null;
+                    if (result.statuses.length === 1) {
+                        retrievedStatus = result.statuses[0];
+                    } else if (result.statuses.length > 1) {
+                        retrievedStatus = result.statuses.find(({ uri }) => uri === status.uri);
+                    }
+                    if (retrievedStatus) {
+                        return retrievedStatus;
+                    }
+                    throw new Error('could not find status');
+                });
 
             this.retrieveThread(currentAccount, statusPromise);
-
         } else if (sourceAccount && sourceAccount.id === currentAccount.id) {
             const statusPromise = Promise.resolve(status);
             this.retrieveThread(currentAccount, statusPromise);
@@ -194,9 +224,10 @@ export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
     private retrieveThread(currentAccount: AccountInfo, pipeline: Promise<Status>) {
         pipeline
             .then((status: Status) => {
-                return this.mastodonService.getStatusContext(currentAccount, status.id)
+                return this.mastodonService
+                    .getStatusContext(currentAccount, status.id)
                     .then((context: Context) => {
-                        const contextStatuses = [...context.ancestors, status, ...context.descendants]
+                        const contextStatuses = [...context.ancestors, status, ...context.descendants];
                         const position = context.ancestors.length;
 
                         const localStatuses = [];
@@ -212,33 +243,32 @@ export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
                         return localStatuses;
                     })
                     .then(async (localStatuses: StatusWrapper[]) => {
+                        const remoteStatuses = await this.retrieveRemoteThread(status);
+                        const unknownStatuses = remoteStatuses.filter((x) => !localStatuses.find((y) => y.status.uri == x.uri));
 
-                        const remoteStatuses = await this.retrieveRemoteThread(status);                      
-                        const unknownStatuses = remoteStatuses.filter(x => !localStatuses.find(y => y.status.uri == x.uri));
-
-                        for(const s of unknownStatuses){            
+                        for (const s of unknownStatuses) {
                             const cwPolicy = this.toolsService.checkContentWarning(s);
                             const wrapper = new StatusWrapper(s, null, cwPolicy.applyCw, cwPolicy.hide);
                             wrapper.isRemote = true;
                             localStatuses.push(wrapper);
-                        }    
+                        }
 
-                        localStatuses.sort((a,b) => { 
-                            if(a.status.created_at > b.status.created_at) return 1;
-                            if(a.status.created_at < b.status.created_at) return -1;
+                        localStatuses.sort((a, b) => {
+                            if (a.status.created_at > b.status.created_at) return 1;
+                            if (a.status.created_at < b.status.created_at) return -1;
                             return 0;
                         });
 
                         this.statuses.set(localStatuses);
-                        this.hasContentWarnings.set(this.statuses().filter(x => x.applyCw).length > 1);
-                        const newPosition = this.statuses().findIndex(x => x.isSelected);
+                        this.hasContentWarnings.set(this.statuses().filter((x) => x.applyCw).length > 1);
+                        const newPosition = this.statuses().findIndex((x) => x.isSelected);
                         return newPosition;
                     });
             })
             .then((position: number) => {
                 setTimeout(() => {
                     const el = this.statusChildren()[position];
-                    //el.elem.nativeElement.scrollIntoViewIfNeeded({ behavior: 'auto', block: 'start', inline: 'nearest' });                    
+                    //el.elem.nativeElement.scrollIntoViewIfNeeded({ behavior: 'auto', block: 'start', inline: 'nearest' });
                     scrollIntoView(el.elem.nativeElement, { behavior: 'smooth', block: 'nearest' });
                 }, 250);
             })
@@ -251,32 +281,31 @@ export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
     }
 
     private async retrieveRemoteThread(status: Status): Promise<Status[]> {
-        if(this.remoteStatusFetchingDisabled) return [];
+        if (this.remoteStatusFetchingDisabled) return [];
 
         try {
             const url = status.url;
-            const splitUrl = url.replace('https://', '').split('/');            
+            const splitUrl = url.replace('https://', '').split('/');
             let id = splitUrl[splitUrl.length - 1];
             const instance = splitUrl[0];
 
             //Pleroma
-            if(url.includes('/objects/')){ 
+            if (url.includes('/objects/')) {
                 const webpage = await lastValueFrom(this.httpClient.get(url, { responseType: 'text' }));
                 id = webpage.split(`<meta content="https://${instance}/notice/`)[1].split('" property="og:url"')[0];
-            }           
-            
+            }
+
             const context = await this.mastodonService.getRemoteStatusContext(instance, id);
             const remoteStatuses = [...context.ancestors, ...context.descendants];
-            remoteStatuses.forEach(s => {
-                if(!s.account.acct.includes('@')){
+            remoteStatuses.forEach((s) => {
+                if (!s.account.acct.includes('@')) {
                     s.account.acct += `@${instance}`;
                 }
-            });            
+            });
             return remoteStatuses;
-                   
         } catch (err) {
             return [];
-         };
+        }
     }
 
     refresh(): any {
@@ -292,7 +321,7 @@ export class ThreadComponent extends BrowseBase implements OnInit, OnDestroy {
 
     removeCw(): boolean {
         const statuses = this.statusChildren();
-        statuses.forEach(x => {
+        statuses.forEach((x) => {
             x.removeContentWarning();
             if (x.isSelected) {
                 setTimeout(() => {

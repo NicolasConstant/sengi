@@ -1,9 +1,9 @@
-@import "variables";
-@import "mixins";
+@import 'variables';
+@import 'mixins';
 
 // .tutorial {
 //     width: $floating-column-size;
-    
+
 //     overflow: hidden;
 //     z-index: 99;
 //     position: fixed;
@@ -11,16 +11,14 @@
 //     bottom: $stream-selector-height;
 //     padding: 0;
 
-    
 //     font-size: $default-font-size;
 // }
 
 .underline {
-    text-decoration: underline;    
+    text-decoration: underline;
 }
 
-
-.add-account{
+.add-account {
     position: absolute;
 
     &__arrow {
@@ -34,7 +32,7 @@
         background-repeat: no-repeat;
     }
 
-    &__title{
+    &__title {
         position: relative;
         top: 30px;
         left: 85px;
@@ -53,8 +51,7 @@
     }
 }
 
-
-.open-account{
+.open-account {
     position: absolute;
 
     &__arrow {
@@ -68,7 +65,7 @@
         background-repeat: no-repeat;
     }
 
-    &__title{
+    &__title {
         position: relative;
         top: 30px;
         left: 160px;

@@ -8,12 +8,12 @@
         border-radius: 2px;
         width: 40px;
         height: 40px;
-        opacity: .3;
-        transition: all .2s;
+        opacity: 0.3;
+        transition: all 0.2s;
 
         &:hover {
             filter: alpha(opacity=50);
-            opacity: .5;
+            opacity: 0.5;
         }
 
         &--selected {
@@ -86,7 +86,7 @@
 }
 
 .hasActivity {
-     animation: flickerAnimation 2s infinite;
+    animation: flickerAnimation 2s infinite;
     border-radius: 2px;
     width: 40px;
     height: 40px;

@@ -1,8 +1,17 @@
 <div class="content-wrapper">
-  <div #content class="content" [class.selectable]="textIsSelectable()" [class.collapsed]="isCollapsed()" innerHTML="{{processedText()}}" (click)="selectText($event)"></div>
-  @if (isCollapsed()) {
-    <div class="content-wrapper__expand" [class.content-wrapper__expand--selected]="selected()" (click)="selectText($event)">
-      <a href (click)="expand()" class="content-wrapper__expand--link" title="expand status">read more <fa-icon class="content-wrapper__expand--link--icon" [icon]="faAngleDown"></fa-icon></a>
-    </div>
-  }
+    <div
+        #content
+        class="content"
+        [class.selectable]="textIsSelectable()"
+        [class.collapsed]="isCollapsed()"
+        innerHTML="{{ processedText() }}"
+        (click)="selectText($event)"
+    ></div>
+    @if (isCollapsed()) {
+        <div class="content-wrapper__expand" [class.content-wrapper__expand--selected]="selected()" (click)="selectText($event)">
+            <a href (click)="expand()" class="content-wrapper__expand--link" title="expand status"
+                >read more <fa-icon class="content-wrapper__expand--link--icon" [icon]="faAngleDown"></fa-icon
+            ></a>
+        </div>
+    }
 </div>

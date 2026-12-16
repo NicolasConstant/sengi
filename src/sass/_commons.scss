@@ -1,12 +1,12 @@
-@import "variables";
+@import 'variables';
 
-.themed-form{
+.themed-form {
     background-color: $column-color;
     border: 1px $button-border-color solid;
     padding: 2px 0 2px 5px;
 
     // border-width: 1px;
-    color: #fff;    
+    color: #fff;
 
     &:focus {
         box-shadow: none;
@@ -15,7 +15,6 @@
 
     box-shadow: none;
 }
-
 
 .waiting-icon {
     width: 40px;
@@ -33,14 +32,14 @@
     scrollbar-3dlight-color: $scrollbar-color;
     scrollbar-darkshadow-color: $scrollbar-color;
     scrollbar-track-color: $scrollbar-color;
-    scrollbar-arrow-color: $scrollbar-color;    
+    scrollbar-arrow-color: $scrollbar-color;
 
     &::-webkit-scrollbar {
         width: $scroll-bar-width;
     }
 
     &::-webkit-scrollbar-thumb {
-        border-radius: 0;        
+        border-radius: 0;
         background: $scrollbar-color-thumb;
     }
 }

@@ -1,6 +1,6 @@
-@import "commons";
-@import "variables";
-@import "mixins";
+@import 'commons';
+@import 'variables';
+@import 'mixins';
 
 $avatar-size: 40px;
 
@@ -35,12 +35,12 @@ $avatar-size: 40px;
     }
 
     &__edition {
-        @include clearfix;      
+        @include clearfix;
 
         &--button {
             @include clearButton;
 
-            transition: all .2s;
+            transition: all 0.2s;
             float: right;
             margin: 5px 0 5px 5px;
             padding: 5px 10px;
@@ -59,10 +59,10 @@ $avatar-size: 40px;
             }
         }
 
-        &--label{
+        &--label {
             height: 30px;
             float: right;
-            padding: 9px 5px 0;            
+            padding: 9px 5px 0;
         }
 
         &--scheduler {

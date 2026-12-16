@@ -11,7 +11,7 @@ import { Emoji } from '../../../services/models/mastodon.interfaces';
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./emoji-picker.component.scss'],
     host: { '(document:click)': 'clickout($event)' },
-    imports: [PickerComponent]
+    imports: [PickerComponent],
 })
 export class EmojiPickerComponent implements OnInit {
     private notificationService = inject(NotificationService);
@@ -36,11 +36,12 @@ export class EmojiPickerComponent implements OnInit {
 
     ngOnInit() {
         const currentAccount = this.toolsService.getSelectedAccounts()[0];
-        this.toolsService.getCustomEmojis(currentAccount)
-            .then(emojis => {                
-                this.customEmojis.set(emojis.map(x => this.convertEmoji(x)));
+        this.toolsService
+            .getCustomEmojis(currentAccount)
+            .then((emojis) => {
+                this.customEmojis.set(emojis.map((x) => this.convertEmoji(x)));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, currentAccount);
             })
             .then(() => {
@@ -72,6 +73,6 @@ class PickerCustomEmoji {
         public shortNames: string[],
         public text: string,
         public keywords: string[],
-        public imageUrl: string) {
-    }
+        public imageUrl: string,
+    ) {}
 }

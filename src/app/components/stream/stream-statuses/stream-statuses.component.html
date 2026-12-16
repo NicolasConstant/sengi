@@ -1,42 +1,46 @@
 <div class="stream-toots">
-  @if (isThread && hasContentWarnings()) {
-    <div class="stream-toots__remove-cw">
-      <a href class="stream-toots__remove-cw--button" (click)="removeCw()" title="remove content warnings">
-        Remove CWs
-      </a>
+    @if (isThread && hasContentWarnings()) {
+        <div class="stream-toots__remove-cw">
+            <a href class="stream-toots__remove-cw--button" (click)="removeCw()" title="remove content warnings"> Remove CWs </a>
+        </div>
+    }
+
+    <div
+        class="stream-toots__new-notification"
+        [class.stream-toots__new-notification--display]="bufferStream() && bufferStream().length > 0 && !streamPositionnedAtTop"
+    ></div>
+
+    <div class="stream-toots__content flexcroll" #statusstream (scroll)="onScroll()" tabindex="0">
+        @if (displayError) {
+            <div class="stream-toots__error">{{ displayError }}</div>
+        }
+
+        @if (timelineLoadingMode() === 3 && bufferStream() && numNewItems() > 0) {
+            <div>
+                <a href (click)="loadBuffer()" class="stream-toots__load-buffer" title="load new items"
+                    >{{ numNewItems() }} new item
+                    @if (numNewItems() > 1) {
+                        <span>s</span>
+                    }
+                </a>
+            </div>
+        }
+
+        @for (statusWrapper of statuses(); track statusWrapper) {
+            <div class="stream-toots__status" #status>
+                <app-status
+                    [statusWrapper]="statusWrapper"
+                    [isThreadDisplay]="isThread"
+                    [context]="context()"
+                    (browseAccountEvent)="browseAccount($event)"
+                    (browseHashtagEvent)="browseHashtag($event)"
+                    (browseThreadEvent)="browseThread($event)"
+                ></app-status>
+            </div>
+        }
+
+        @if (isLoading()) {
+            <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+        }
     </div>
-  }
-
-  <div class="stream-toots__new-notification"
-  [class.stream-toots__new-notification--display]="bufferStream() && bufferStream().length > 0 && !streamPositionnedAtTop"></div>
-
-  <div class="stream-toots__content flexcroll" #statusstream (scroll)="onScroll()" tabindex="0">
-    @if (displayError) {
-      <div class="stream-toots__error">{{displayError}}</div>
-    }
-
-    @if (timelineLoadingMode() === 3 && bufferStream() && numNewItems() > 0) {
-      <div>
-        <a href (click)="loadBuffer()" class="stream-toots__load-buffer" title="load new items">{{ numNewItems() }} new item@if (numNewItems() > 1) {
-          <span>s</span>
-        }</a>
-      </div>
-    }
-
-    @for (statusWrapper of statuses(); track statusWrapper) {
-      <div class="stream-toots__status" #status>
-        <app-status
-          [statusWrapper]="statusWrapper"
-          [isThreadDisplay]="isThread"
-          [context]="context()"
-          (browseAccountEvent)="browseAccount($event)"
-          (browseHashtagEvent)="browseHashtag($event)"
-        (browseThreadEvent)="browseThread($event)"></app-status>
-      </div>
-    }
-
-    @if (isLoading()) {
-      <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-    }
-  </div>
 </div>

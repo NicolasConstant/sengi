@@ -16,7 +16,7 @@ import { AccountEmojiPipe } from '../../../../../pipes/account-emoji.pipe';
     templateUrl: './notification.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./notification.component.scss'],
-    imports: [FaIconComponent, StatusComponent, AccountEmojiPipe]
+    imports: [FaIconComponent, StatusComponent, AccountEmojiPipe],
 })
 export class NotificationComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly notificationsService = inject(NotificationService);
@@ -31,11 +31,9 @@ export class NotificationComponent extends BrowseBase implements OnInit, OnDestr
 
     @Input() notification: NotificationWrapper;
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    ngOnDestroy() {
-    }
+    ngOnDestroy() {}
 
     openAccount(account: Account): boolean {
         const accountName = this.toolsService.getAccountFullHandle(account);
@@ -51,17 +49,18 @@ export class NotificationComponent extends BrowseBase implements OnInit, OnDestr
     readonly followRequestWorking = signal<boolean>(false);
     readonly followRequestProcessed = signal<boolean>(false);
     acceptFollowRequest(): boolean {
-        if(this.followRequestWorking) return false;
+        if (this.followRequestWorking) return false;
         this.followRequestWorking.set(true);
 
-        this.mastodonService.authorizeFollowRequest(this.notification.provider, this.notification.notification.account.id)
-            .then(res => {
+        this.mastodonService
+            .authorizeFollowRequest(this.notification.provider, this.notification.notification.account.id)
+            .then((res) => {
                 this.followRequestProcessed.set(true);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationsService.notifyHttpError(err, this.notification.provider);
             })
-            .then(res => {
+            .then((res) => {
                 this.followRequestWorking.set(false);
             });
 
@@ -69,17 +68,18 @@ export class NotificationComponent extends BrowseBase implements OnInit, OnDestr
     }
 
     refuseFollowRequest(): boolean {
-        if(this.followRequestWorking) return false;
+        if (this.followRequestWorking) return false;
         this.followRequestWorking.set(true);
 
-        this.mastodonService.rejectFollowRequest(this.notification.provider, this.notification.notification.account.id)
-            .then(res => {
+        this.mastodonService
+            .rejectFollowRequest(this.notification.provider, this.notification.notification.account.id)
+            .then((res) => {
                 this.followRequestProcessed.set(true);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationsService.notifyHttpError(err, this.notification.provider);
             })
-            .then(res => {
+            .then((res) => {
                 this.followRequestWorking.set(false);
             });
 

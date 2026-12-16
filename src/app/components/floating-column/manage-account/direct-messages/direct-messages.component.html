@@ -1,35 +1,38 @@
 <div class="stream-toots flexcroll" #statusstream (scroll)="onScroll()">
-  @if (isThread && hasContentWarnings) {
-    <div class="stream-toots__remove-cw">
-      <button class="stream-toots__remove-cw--button" (click)="removeCw()" title="remove content warnings">Remove
-      CWs</button>
-    </div>
-  }
-  @if (displayError) {
-    <div class="stream-toots__error">{{displayError}}</div>
-  }
-
-  <!-- data-simplebar  -->
-  @for (conversationWrapper of conversations(); track conversationWrapper) {
-    <div class="stream-toots__status">
-      @if (conversationWrapper.lastStatus && conversationWrapper.lastStatus.status) {
-        <div class="conversation__participants" title="participants">
-          <fa-icon [icon]="faUserFriends" class="conversation__icon"></fa-icon>
-          <img class="conversation__avatar" src="{{ conversationWrapper.userAvatar }}" title="me" />
-          @for (acc of conversationWrapper.conversation.accounts; track acc) {
-            <div>
-              <img class="conversation__avatar" src="{{ acc.avatar }}" title="{{ acc.acct }}" />
-            </div>
-          }
+    @if (isThread && hasContentWarnings) {
+        <div class="stream-toots__remove-cw">
+            <button class="stream-toots__remove-cw--button" (click)="removeCw()" title="remove content warnings">Remove CWs</button>
         </div>
-      }
-      <app-status [statusWrapper]="conversationWrapper.lastStatus" [isThreadDisplay]="isThread"
-        (browseAccountEvent)="browseAccount($event)" (browseHashtagEvent)="browseHashtag($event)"
-      (browseThreadEvent)="browseThread($event)"></app-status>
-    </div>
-  }
+    }
+    @if (displayError) {
+        <div class="stream-toots__error">{{ displayError }}</div>
+    }
 
-  @if (isLoading()) {
-    <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-  }
+    <!-- data-simplebar  -->
+    @for (conversationWrapper of conversations(); track conversationWrapper) {
+        <div class="stream-toots__status">
+            @if (conversationWrapper.lastStatus && conversationWrapper.lastStatus.status) {
+                <div class="conversation__participants" title="participants">
+                    <fa-icon [icon]="faUserFriends" class="conversation__icon"></fa-icon>
+                    <img class="conversation__avatar" src="{{ conversationWrapper.userAvatar }}" title="me" />
+                    @for (acc of conversationWrapper.conversation.accounts; track acc) {
+                        <div>
+                            <img class="conversation__avatar" src="{{ acc.avatar }}" title="{{ acc.acct }}" />
+                        </div>
+                    }
+                </div>
+            }
+            <app-status
+                [statusWrapper]="conversationWrapper.lastStatus"
+                [isThreadDisplay]="isThread"
+                (browseAccountEvent)="browseAccount($event)"
+                (browseHashtagEvent)="browseHashtag($event)"
+                (browseThreadEvent)="browseThread($event)"
+            ></app-status>
+        </div>
+    }
+
+    @if (isLoading()) {
+        <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+    }
 </div>

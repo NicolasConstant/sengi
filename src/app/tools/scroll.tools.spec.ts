@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { scrollToTopAnimated } from './scroll.tools';
 
 describe('scrollToTopAnimated', () => {
-    type ScheduledFrame = { handle: number, callback: (now: number) => void };
+    type ScheduledFrame = { handle: number; callback: (now: number) => void };
 
     let scheduledFrames: ScheduledFrame[];
     let cancelledHandles: Set<number>;

@@ -22,7 +22,7 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     templateUrl: './stream-statuses.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./stream-statuses.component.scss'],
-    imports: [StatusComponent, WaitingAnimationComponent]
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
 export class StreamStatusesComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly settingsService = inject(SettingsService);
@@ -31,7 +31,7 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
     protected readonly notificationService: NotificationService;
     protected readonly streamingService = inject(StreamingService);
     protected readonly mastodonService: MastodonWrapperService;
-   
+
     protected _streamElement: StreamElement;
 
     @Input()
@@ -61,13 +61,12 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
         const notificationService = inject(NotificationService);
         const mastodonService = inject(MastodonWrapperService);
 
-
         super(toolsService, notificationService, mastodonService);
         this.toolsService = toolsService;
         this.notificationService = notificationService;
         this.mastodonService = mastodonService;
 
-        this.streams$ = this.store.select(state => state.streamsstatemodel.streams);
+        this.streams$ = this.store.select((state) => state.streamsstatemodel.streams);
     }
 
     ngOnInit() {
@@ -79,41 +78,52 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
         });
 
         this.streamsSubscription = this.streams$.subscribe((streams: StreamElement[]) => {
-            const updatedStream = streams.find(x => x.id === this.streamElement.id);
+            const updatedStream = streams.find((x) => x.id === this.streamElement.id);
             if (!updatedStream) return;
 
-            if (this.hideBoosts !== updatedStream.hideBoosts
-                || this.hideBots !== updatedStream.hideBots
-                || this.hideReplies !== updatedStream.hideReplies) {
+            if (
+                this.hideBoosts !== updatedStream.hideBoosts ||
+                this.hideBots !== updatedStream.hideBots ||
+                this.hideReplies !== updatedStream.hideReplies
+            ) {
                 this.streamElement = updatedStream;
             }
         });
 
         this.hideAccountSubscription = this.notificationService.hideAccountUrlStream.subscribe((accountUrl: string) => {
             if (accountUrl) {
-                this.statuses.update(list => list.filter(x => {
-                    if (x.status.reblog) {
-                        return x.status.reblog.account.url != accountUrl;
-                    } else {
-                        return x.status.account.url != accountUrl;
-                    }
-                }));
+                this.statuses.update((list) =>
+                    list.filter((x) => {
+                        if (x.status.reblog) {
+                            return x.status.reblog.account.url != accountUrl;
+                        } else {
+                            return x.status.account.url != accountUrl;
+                        }
+                    }),
+                );
 
-                this.bufferStream.update(list => list.filter(x => {
-                    if (x.reblog) {
-                        return x.reblog.account.url != accountUrl;
-                    } else {
-                        return x.account.url != accountUrl;
-                    }
-                }));
+                this.bufferStream.update((list) =>
+                    list.filter((x) => {
+                        if (x.reblog) {
+                            return x.reblog.account.url != accountUrl;
+                        } else {
+                            return x.account.url != accountUrl;
+                        }
+                    }),
+                );
             }
         });
 
         this.deleteStatusSubscription = this.notificationService.deletedStatusStream.subscribe((status: StatusWrapper) => {
             if (status) {
-                this.statuses.update(list => list.filter(x => {
-                    return !(x.status.url.replace('https://', '').split('/')[0] === status.provider.instance && x.status.id === status.status.id);
-                }));
+                this.statuses.update((list) =>
+                    list.filter((x) => {
+                        return !(
+                            x.status.url.replace('https://', '').split('/')[0] === status.provider.instance &&
+                            x.status.id === status.status.id
+                        );
+                    }),
+                );
             }
         });
 
@@ -128,14 +138,14 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
     }
 
     private setContext(streamElement: StreamElement) {
-        switch(streamElement.type){
+        switch (streamElement.type) {
             case StreamTypeEnum.global:
             case StreamTypeEnum.local:
             case StreamTypeEnum.tag:
                 this.context.set('public');
                 break;
             case StreamTypeEnum.personnal:
-            case StreamTypeEnum.list:            
+            case StreamTypeEnum.list:
                 this.context.set('home');
                 break;
             case StreamTypeEnum.activity:
@@ -156,7 +166,7 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
             const splitedUserName = streamElement.accountId.split('@');
             const user = splitedUserName[0];
             const instance = splitedUserName[1];
-            this.account = this.getRegisteredAccounts().find(x => x.username == user && x.instance == instance);
+            this.account = this.getRegisteredAccounts().find((x) => x.username == user && x.instance == instance);
         } else {
             this.account = this.toolsService.getSelectedAccounts()[0];
         }
@@ -177,33 +187,40 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
         this.websocketStreaming.statusUpdateSubjet.subscribe((update: StatusUpdate) => {
             if (update) {
                 if (update.type === EventEnum.update) {
-                    if (!this.statuses().find(x => x.status.id == update.status.id)) {
-                        if ((this.streamPositionnedAtTop || this.timelineLoadingMode() === TimeLineModeEnum.Continuous)
-                            && this.timelineLoadingMode() !== TimeLineModeEnum.SlowMode) {
-
+                    if (!this.statuses().find((x) => x.status.id == update.status.id)) {
+                        if (
+                            (this.streamPositionnedAtTop || this.timelineLoadingMode() === TimeLineModeEnum.Continuous) &&
+                            this.timelineLoadingMode() !== TimeLineModeEnum.SlowMode
+                        ) {
                             if (this.isFiltered(update.status)) {
                                 return;
                             }
 
                             const cwPolicy = this.toolsService.checkContentWarning(update.status);
                             const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                            this.statuses.update(arr => [wrapper, ...arr]);
+                            this.statuses.update((arr) => [wrapper, ...arr]);
                         } else {
-                            this.bufferStream.update(arr => [...arr, update.status]);
-                            this.numNewItems.update(n => n + 1);
+                            this.bufferStream.update((arr) => [...arr, update.status]);
+                            this.numNewItems.update((n) => n + 1);
                         }
                     }
                 } else if (update.type === EventEnum.delete) {
                     try {
-                        this.statuses.update(list => list.filter(x => !(x.status.id === update.messageId && this.account.id === update.account.id)));
-                        this.bufferStream.update(list => list.filter(x => !(x.id === update.messageId && x.url.replace('https://', '').split('/')[0] === update.account.instance)));
-                    }
-                    catch(err) {
+                        this.statuses.update((list) =>
+                            list.filter((x) => !(x.status.id === update.messageId && this.account.id === update.account.id)),
+                        );
+                        this.bufferStream.update((list) =>
+                            list.filter(
+                                (x) =>
+                                    !(x.id === update.messageId && x.url.replace('https://', '').split('/')[0] === update.account.instance),
+                            ),
+                        );
+                    } catch (err) {
                         console.group('Delete Error');
                         console.error(err);
                         console.error(this.bufferStream());
                         console.groupEnd();
-                    }                    
+                    }
                 }
             }
 
@@ -211,8 +228,8 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
         });
     }
 
-    protected statusProcessOnGoToTop(){
-        this.statuses.update(arr => {
+    protected statusProcessOnGoToTop() {
+        this.statuses.update((arr) => {
             if (arr.length > 2 * this.streamingService.nbStatusPerIteration) {
                 return arr.slice(0, 2 * this.streamingService.nbStatusPerIteration);
             }
@@ -245,7 +262,7 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
 
             const cwPolicy = this.toolsService.checkContentWarning(status);
             const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-            this.statuses.update(arr => [wrapper, ...arr]);
+            this.statuses.update((arr) => [wrapper, ...arr]);
         }
 
         this.bufferStream.set([]);
@@ -257,9 +274,18 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
         const statuses = this.statuses();
         const lastStatus = statuses[statuses.length - 1];
 
-        return this.mastodonService.getTimeline(this.account, this._streamElement.type, lastStatus.status.id, null, this.streamingService.nbStatusPerIteration, this._streamElement.tag, this._streamElement.listId)
-            .then((status: Status[]) =>{
-                return status.filter(x => !this.isFiltered(x));
+        return this.mastodonService
+            .getTimeline(
+                this.account,
+                this._streamElement.type,
+                lastStatus.status.id,
+                null,
+                this.streamingService.nbStatusPerIteration,
+                this._streamElement.tag,
+                this._streamElement.listId,
+            )
+            .then((status: Status[]) => {
+                return status.filter((x) => !this.isFiltered(x));
             });
     }
 
@@ -297,7 +323,16 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
     }
 
     private retrieveToots(): void {
-        this.mastodonService.getTimeline(this.account, this._streamElement.type, null, null, this.streamingService.nbStatusPerIteration, this._streamElement.tag, this._streamElement.listId)
+        this.mastodonService
+            .getTimeline(
+                this.account,
+                this._streamElement.type,
+                null,
+                null,
+                this.streamingService.nbStatusPerIteration,
+                this._streamElement.tag,
+                this._streamElement.listId,
+            )
             .then((results: Status[]) => {
                 this.isLoading.set(false);
                 for (const s of results) {
@@ -307,7 +342,7 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
 
                     const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.update(arr => [...arr, wrapper]);
+                    this.statuses.update((arr) => [...arr, wrapper]);
                 }
             })
             .catch((err: HttpErrorResponse) => {
@@ -317,15 +352,14 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
 
     private checkAndCleanUpStream(): void {
         if (this.streamPositionnedAtTop && this.statuses().length > 3 * this.streamingService.nbStatusPerIteration) {
-            this.statuses.update(arr => arr.slice(0, 2 * this.streamingService.nbStatusPerIteration));
+            this.statuses.update((arr) => arr.slice(0, 2 * this.streamingService.nbStatusPerIteration));
             this.maxReached = false;
             this.lastCallReachedMax = false;
         }
 
         if (this.bufferStream().length > 3 * this.streamingService.nbStatusPerIteration) {
             this.bufferWasCleared = true;
-            this.bufferStream.update(arr => arr.slice(0, 2 * this.streamingService.nbStatusPerIteration));
+            this.bufferStream.update((arr) => arr.slice(0, 2 * this.streamingService.nbStatusPerIteration));
         }
     }
 }
-

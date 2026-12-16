@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "mixins";
+@import 'variables';
+@import 'commons';
+@import 'mixins';
 
 .media-viewer-canvas {
     width: 100%;
@@ -8,8 +8,8 @@
 
     // background-color: rgba(0, 0, 0, 0.8);
     overflow: hidden;
-    position: relative;   
-    
+    position: relative;
+
     &__button {
         display: block;
         padding: 5px;
@@ -40,9 +40,9 @@
 
         @media screen and (max-width: $screen-break) {
             bottom: $browsing-icon-bottom-position-mini;
-            left:  40vw;
-        }        
-      
+            left: 40vw;
+        }
+
         font-size: $browsing-icon-size;
         color: var(--media-viewer-icon);
         padding: 10px;
@@ -57,8 +57,8 @@
         @media screen and (width <= 800px) {
             bottom: $browsing-icon-bottom-position-mini;
             right: 40vw;
-        }       
-        
+        }
+
         font-size: $browsing-icon-size;
         color: var(--media-viewer-icon);
         padding: 10px;
@@ -66,7 +66,7 @@
 
     &__attachement {
         // max-width: 100%;
-        // height: 100vh;    
+        // height: 100vh;
     }
 
     &__image {
@@ -78,7 +78,7 @@
 
         @media screen and (max-width: $screen-break) {
             max-width: 95%;
-        }   
+        }
 
         max-height: 90vh;
         margin-top: 50vh;
@@ -97,7 +97,7 @@
 
 .background__close {
     position: absolute;
-    inset:0;
+    inset: 0;
     z-index: 0;
     background-color: var(--media-viewer-overlay);
 }

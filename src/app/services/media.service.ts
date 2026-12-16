@@ -6,9 +6,8 @@ import { Attachment } from './models/mastodon.interfaces';
 import { MastodonWrapperService } from './mastodon-wrapper.service';
 import { NotificationService } from './notification.service';
 
-
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class MediaService {
     private readonly notificationService = inject(NotificationService);
@@ -33,14 +32,15 @@ export class MediaService {
         }
         this.mediaSubject.next(medias);
 
-        this.mastodonService.uploadMediaAttachment(account, file, null)
+        this.mastodonService
+            .uploadMediaAttachment(account, file, null)
             .then((attachment: Attachment) => {
                 this.fileCache[attachment.url] = file;
                 const currentMedias = this.mediaSubject.value;
-                const currentMedia = currentMedias.filter(x => x.id === uniqueId)[0];
+                const currentMedia = currentMedias.filter((x) => x.id === uniqueId)[0];
                 if (currentMedia) {
                     currentMedia.attachment = attachment;
-                    this.mediaSubject.next(currentMedias.map(x => x.id === uniqueId ? this.cloneWrapper(x) : x));
+                    this.mediaSubject.next(currentMedias.map((x) => (x.id === uniqueId ? this.cloneWrapper(x) : x)));
                 }
             })
             .catch((err) => {
@@ -61,26 +61,26 @@ export class MediaService {
         }
 
         this.mediaSubject.next(wrappers);
-
     }
 
     update(account: AccountInfo, media: MediaWrapper): Promise<void> {
         if (media.attachment.description === media.description) return;
 
-        if (media.isEdited) {            
+        if (media.isEdited) {
             media.attachment.description = media.description;
 
             const medias = this.mediaSubject.value;
-            const updatedMedia = medias.filter(x => x.id === media.id)[0];
-            updatedMedia.attachment.description = media.attachment.description;            
-            this.mediaSubject.next(medias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
+            const updatedMedia = medias.filter((x) => x.id === media.id)[0];
+            updatedMedia.attachment.description = media.attachment.description;
+            this.mediaSubject.next(medias.map((x) => (x.id === media.id ? this.cloneWrapper(x) : x)));
         } else {
-            return this.mastodonService.updateMediaAttachment(account, media.attachment.id, media.description)
+            return this.mastodonService
+                .updateMediaAttachment(account, media.attachment.id, media.description)
                 .then((att: Attachment) => {
                     const medias = this.mediaSubject.value;
-                    const updatedMedia = medias.filter(x => x.id === media.id)[0];
+                    const updatedMedia = medias.filter((x) => x.id === media.id)[0];
                     updatedMedia.attachment.description = att.description;
-                    this.mediaSubject.next(medias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
+                    this.mediaSubject.next(medias.map((x) => (x.id === media.id ? this.cloneWrapper(x) : x)));
                 })
                 .catch((err) => {
                     this.notificationService.notifyHttpError(err, account);
@@ -111,7 +111,7 @@ export class MediaService {
 
     remove(media: MediaWrapper) {
         const medias = this.mediaSubject.value;
-        const filteredMedias = medias.filter(x => x.id !== media.id);
+        const filteredMedias = medias.filter((x) => x.id !== media.id);
         this.mediaSubject.next(filteredMedias);
     }
 
@@ -129,25 +129,26 @@ export class MediaService {
 
     migrateMedias(account: AccountInfo) {
         const medias = this.mediaSubject.value;
-        medias.forEach(media => {
+        medias.forEach((media) => {
             if (!media.isEdited) {
                 media.isMigrating = true;
             }
         });
-        this.mediaSubject.next(medias.map(x => x.isEdited ? x : this.cloneWrapper(x)));
+        this.mediaSubject.next(medias.map((x) => (x.isEdited ? x : this.cloneWrapper(x))));
 
         for (const media of medias) {
             if (media.isEdited) continue;
 
-            this.mastodonService.uploadMediaAttachment(account, media.file, media.description)
+            this.mastodonService
+                .uploadMediaAttachment(account, media.file, media.description)
                 .then((attachment: Attachment) => {
                     this.fileCache[attachment.url] = media.file;
                     const currentMedias = this.mediaSubject.value;
-                    const currentMedia = currentMedias.filter(x => x.id === media.id)[0];
+                    const currentMedia = currentMedias.filter((x) => x.id === media.id)[0];
                     if (currentMedia) {
                         currentMedia.attachment = attachment;
                         currentMedia.isMigrating = false;
-                        this.mediaSubject.next(currentMedias.map(x => x.id === media.id ? this.cloneWrapper(x) : x));
+                        this.mediaSubject.next(currentMedias.map((x) => (x.id === media.id ? this.cloneWrapper(x) : x)));
                     }
                 })
                 .catch((err) => {
@@ -162,7 +163,8 @@ export class MediaWrapper {
     constructor(
         public id: string,
         public file: File,
-        attachment: Attachment) {
+        attachment: Attachment,
+    ) {
         this.attachment = attachment;
     }
 

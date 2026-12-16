@@ -9,23 +9,22 @@ import { StreamElement } from '../../states/streams.state';
     selector: 'app-tutorial',
     templateUrl: './tutorial.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['./tutorial.component.scss']
+    styleUrls: ['./tutorial.component.scss'],
 })
-export class TutorialComponent implements OnInit, OnDestroy {   
+export class TutorialComponent implements OnInit, OnDestroy {
     public readonly showAddAccount = signal<boolean>(false);
     public readonly showOpenAccount = signal<boolean>(false);
 
     private hasAccounts: boolean;
     private hasColumns: boolean;
 
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
-    @Select(state => state.registeredaccounts.accounts) accounts$: Observable<AccountInfo[]>;
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+    @Select((state) => state.registeredaccounts.accounts) accounts$: Observable<AccountInfo[]>;
 
     private accountsSub: Subscription;
     private steamsSub: Subscription;
 
-    constructor() {
-    }
+    constructor() {}
 
     ngOnInit() {
         this.accountsSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
@@ -48,7 +47,7 @@ export class TutorialComponent implements OnInit, OnDestroy {
             if (streams) {
                 if (streams.length === 0 && this.hasAccounts) {
                     this.showOpenAccount.set(true);
-                } else if(streams.length > 0 && this.hasAccounts){
+                } else if (streams.length > 0 && this.hasAccounts) {
                     this.hasColumns = true;
                     this.showOpenAccount.set(false);
                 }

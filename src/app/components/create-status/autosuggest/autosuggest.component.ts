@@ -11,13 +11,12 @@ import { Subscription } from 'rxjs';
     selector: 'app-autosuggest',
     templateUrl: './autosuggest.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['./autosuggest.component.scss']
+    styleUrls: ['./autosuggest.component.scss'],
 })
 export class AutosuggestComponent implements OnInit, OnDestroy {
     private readonly notificationService = inject(NotificationService);
     private readonly toolsService = inject(ToolsService);
     private readonly mastodonService = inject(MastodonWrapperService);
-
 
     private lastPatternUsed: string;
     private lastPatternUsedWtType: string;
@@ -66,12 +65,13 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
         this.lastPatternUsed = pattern;
         this.lastPatternUsedWtType = value;
 
-        this.toolsService.getInstanceInfo(selectedAccount)
-            .then(instance => {
+        this.toolsService
+            .getInstanceInfo(selectedAccount)
+            .then((instance) => {
                 let version: 'v1' | 'v2' = 'v1';
-                if(instance.major >= 3) version = 'v2';
+                if (instance.major >= 3) version = 'v2';
                 return this.mastodonService.search(selectedAccount, pattern, version, false);
-            })        
+            })
             .then((results: Results) => {
                 if (this.lastPatternUsed !== pattern) return;
 
@@ -81,18 +81,17 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                 if (isAccount) {
                     for (const account of results.accounts) {
                         //if (account.acct != this.lastPatternUsed) {
-                            this.accounts.update(arr => [...arr, new SelectableAccount(account, arr.length === 0)]);
-                            if (this.accounts().length > 7) return;
+                        this.accounts.update((arr) => [...arr, new SelectableAccount(account, arr.length === 0)]);
+                        if (this.accounts().length > 7) return;
                         //}
                     }
-                }
-                else {
+                } else {
                     for (const hashtag of results.hashtags) {
                         //if (hashtag !== this.lastPatternUsed) {
                         //if (hashtag.includes(this.lastPatternUsed.toLocaleLowerCase()) && hashtag !== this.lastPatternUsed) {
                         //if (hashtag.includes(this.lastPatternUsed) && hashtag !== this.lastPatternUsed) {
-                            this.hashtags.update(arr => [...arr, new SelectableHashtag(hashtag, arr.length === 0)]);
-                            if (this.hashtags().length > 7) return;
+                        this.hashtags.update((arr) => [...arr, new SelectableHashtag(hashtag, arr.length === 0)]);
+                        if (this.hashtags().length > 7) return;
                         //}
                     }
                 }
@@ -104,7 +103,7 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                     this.hasSuggestionsEvent.emit(false);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
     }
@@ -115,18 +114,18 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
         switch (action) {
             case AutosuggestUserActionEnum.Validate:
                 if (isAutosuggestingHashtag) {
-                    const selection = this.hashtags().find(x => x.selected);
+                    const selection = this.hashtags().find((x) => x.selected);
                     this.hashtagSelected(selection);
                 } else {
-                    const selection = this.accounts().find(x => x.selected);
+                    const selection = this.accounts().find((x) => x.selected);
                     this.accountSelected(selection);
                 }
                 break;
             case AutosuggestUserActionEnum.MoveDown:
                 if (isAutosuggestingHashtag) {
-                    const selectionIndex = this.hashtags().findIndex(x => x.selected);
-                    if (selectionIndex < (this.hashtags().length - 1)) {
-                        this.hashtags.update(arr => {
+                    const selectionIndex = this.hashtags().findIndex((x) => x.selected);
+                    if (selectionIndex < this.hashtags().length - 1) {
+                        this.hashtags.update((arr) => {
                             const copy = [...arr];
                             copy[selectionIndex] = { ...copy[selectionIndex], selected: false };
                             copy[selectionIndex + 1] = { ...copy[selectionIndex + 1], selected: true };
@@ -134,9 +133,9 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                         });
                     }
                 } else {
-                    const selectionIndex = this.accounts().findIndex(x => x.selected);
-                    if (selectionIndex < (this.accounts().length - 1)) {
-                        this.accounts.update(arr => {
+                    const selectionIndex = this.accounts().findIndex((x) => x.selected);
+                    if (selectionIndex < this.accounts().length - 1) {
+                        this.accounts.update((arr) => {
                             const copy = [...arr];
                             copy[selectionIndex] = { ...copy[selectionIndex], selected: false };
                             copy[selectionIndex + 1] = { ...copy[selectionIndex + 1], selected: true };
@@ -147,9 +146,9 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                 break;
             case AutosuggestUserActionEnum.MoveUp:
                 if (isAutosuggestingHashtag) {
-                    const selectionIndex = this.hashtags().findIndex(x => x.selected);
+                    const selectionIndex = this.hashtags().findIndex((x) => x.selected);
                     if (selectionIndex > 0) {
-                        this.hashtags.update(arr => {
+                        this.hashtags.update((arr) => {
                             const copy = [...arr];
                             copy[selectionIndex] = { ...copy[selectionIndex], selected: false };
                             copy[selectionIndex - 1] = { ...copy[selectionIndex - 1], selected: true };
@@ -157,9 +156,9 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
                         });
                     }
                 } else {
-                    const selectionIndex = this.accounts().findIndex(x => x.selected);
+                    const selectionIndex = this.accounts().findIndex((x) => x.selected);
                     if (selectionIndex > 0) {
-                        this.accounts.update(arr => {
+                        this.accounts.update((arr) => {
                             const copy = [...arr];
                             copy[selectionIndex] = { ...copy[selectionIndex], selected: false };
                             copy[selectionIndex - 1] = { ...copy[selectionIndex - 1], selected: true };
@@ -184,22 +183,28 @@ export class AutosuggestComponent implements OnInit, OnDestroy {
 }
 
 class SelectableAccount {
-    constructor(public account: Account, public selected: boolean = false) {
-    }
+    constructor(
+        public account: Account,
+        public selected: boolean = false,
+    ) {}
 }
 
 class SelectableHashtag {
-    constructor(public hashtag: string, public selected: boolean = false) {
-    }
+    constructor(
+        public hashtag: string,
+        public selected: boolean = false,
+    ) {}
 }
 
 export class AutosuggestSelection {
-    constructor(public pattern: string, public autosuggest: string) {
-    }
+    constructor(
+        public pattern: string,
+        public autosuggest: string,
+    ) {}
 }
 
 export enum AutosuggestUserActionEnum {
     MoveDown,
     MoveUp,
-    Validate
+    Validate,
 }

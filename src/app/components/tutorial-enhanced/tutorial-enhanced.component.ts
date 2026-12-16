@@ -8,7 +8,7 @@ import { ThankyouTutorialComponent } from './thankyou-tutorial/thankyou-tutorial
     templateUrl: './tutorial-enhanced.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./tutorial-enhanced.component.scss'],
-    imports: [NotificationsTutorialComponent, LabelsTutorialComponent, ThankyouTutorialComponent]
+    imports: [NotificationsTutorialComponent, LabelsTutorialComponent, ThankyouTutorialComponent],
 })
 export class TutorialEnhancedComponent implements OnInit {
     readonly closeEvent = output<void>();
@@ -19,10 +19,9 @@ export class TutorialEnhancedComponent implements OnInit {
     readonly tutorialEnded = signal(false);
     private maxIndex = 3;
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     close(): boolean {
         this.closeEvent.emit();
@@ -31,20 +30,20 @@ export class TutorialEnhancedComponent implements OnInit {
 
     previous(): boolean {
         if (this.index() > 0) {
-            this.index.update(i => i - 1);
+            this.index.update((i) => i - 1);
             this.checkState();
         }
         return false;
     }
 
     next(): boolean {
-        this.index.update(i => i + 1);
+        this.index.update((i) => i + 1);
         this.checkState();
         return false;
     }
 
     private checkState() {
-        if(this.index() >= this.maxIndex - 1){
+        if (this.index() >= this.maxIndex - 1) {
             this.tutorialEnded.set(true);
         } else {
             this.tutorialEnded.set(false);
@@ -56,7 +55,7 @@ export class TutorialEnhancedComponent implements OnInit {
             this.previousAvailable.set(true);
         }
 
-        if (this.index() === this.maxIndex){
+        if (this.index() === this.maxIndex) {
             this.close();
         }
     }

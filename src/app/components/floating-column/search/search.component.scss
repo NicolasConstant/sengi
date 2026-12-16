@@ -1,8 +1,8 @@
-@import "variables";
-@import "mixins";
-@import "panel";
-@import "commons";
-@import "buttons";
+@import 'variables';
+@import 'mixins';
+@import 'panel';
+@import 'commons';
+@import 'buttons';
 
 .panel {
     padding-left: 0;
@@ -22,7 +22,7 @@
     // background-color: $column-color;
     // border-color: $button-border-color;
     // color: #fff;
-    // color: rgb(255, 0, 0);    
+    // color: rgb(255, 0, 0);
 
     &:focus {
         box-shadow: none;
@@ -30,7 +30,7 @@
 
     font-size: $default-font-size;
     height: 29px;
-    padding: 0 5px;    
+    padding: 0 5px;
     background-color: $status-editor-title-background;
     color: $status-editor-color;
     border-radius: 2px 0 0 2px;
@@ -41,7 +41,7 @@
 .form-button {
     @include clearButton;
 
-    transition: all .2s;
+    transition: all 0.2s;
     background-color: $status-editor-footer-background;
     border-top-right-radius: 2px;
     border-bottom-right-radius: 2px;
@@ -71,7 +71,6 @@
     //     background-color: $button-background-color-hover;
     //     color: $button-color-hover;
     // }
-
 
     // border: 1px solid $button-border-color;
     // border-width: 1px 1px 1px 0;
@@ -111,7 +110,7 @@ $search-form-height: 70px;
         padding: 5px;
         color: var(--floating-column-search-result-hashtag);
         text-decoration: none;
-        transition: all .3s;
+        transition: all 0.3s;
 
         &:hover {
             background-color: $button-background-color-hover;

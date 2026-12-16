@@ -14,14 +14,13 @@ import { HttpErrorResponse } from '@angular/common/http';
     selector: 'app-status-translate',
     templateUrl: './status-translate.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['./status-translate.component.scss']
+    styleUrls: ['./status-translate.component.scss'],
 })
 export class StatusTranslateComponent implements OnInit, OnDestroy {
     private readonly mastodonWrapperService = inject(MastodonWrapperService);
     private readonly languageService = inject(LanguageService);
     private readonly instancesInfoService = inject(InstancesInfoService);
     private readonly notificationService = inject(NotificationService);
-
 
     private languageSub: Subscription;
     private languagesSub: Subscription;
@@ -38,20 +37,20 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
     readonly translation = output<Translation>();
 
     ngOnInit() {
-        this.languageSub = this.languageService.selectedLanguageChanged.subscribe(l => {
+        this.languageSub = this.languageService.selectedLanguageChanged.subscribe((l) => {
             if (l) {
                 this.selectedLanguage = l;
                 this.analyseAvailability();
             }
         });
 
-        this.languagesSub = this.languageService.configuredLanguagesChanged.subscribe(l => {
+        this.languagesSub = this.languageService.configuredLanguagesChanged.subscribe((l) => {
             if (l) {
                 this.configuredLanguages = l;
                 this.analyseAvailability();
             }
         });
-    }    
+    }
 
     ngOnDestroy(): void {
         if (this.languageSub) this.languageSub.unsubscribe();
@@ -60,36 +59,38 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
 
     private analyseAvailability() {
         const status = this.status();
-        this.instancesInfoService.getTranslationAvailability(status.provider)
-            .then(canTranslate => {                
-                if (canTranslate
-                    && !status.isRemote
-                    && status.status.language
-                    && this.configuredLanguages.length > 0
-                    && this.configuredLanguages.findIndex(x => x.iso639 === status.status.language) === -1) {
-
+        this.instancesInfoService
+            .getTranslationAvailability(status.provider)
+            .then((canTranslate) => {
+                if (
+                    canTranslate &&
+                    !status.isRemote &&
+                    status.status.language &&
+                    this.configuredLanguages.length > 0 &&
+                    this.configuredLanguages.findIndex((x) => x.iso639 === status.status.language) === -1
+                ) {
                     this.isTranslationAvailable.set(true);
-                }
-                else {
+                } else {
                     this.isTranslationAvailable.set(false);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 console.error(err);
                 this.isTranslationAvailable.set(false);
             });
     }
 
     translate(): boolean {
-        if(this.loadedTranslation){
+        if (this.loadedTranslation) {
             this.translation.emit(this.loadedTranslation);
             this.showTranslationButton.set(false);
             return false;
         }
 
         const status = this.status();
-        this.mastodonWrapperService.translate(status.provider, status.status.id, this.selectedLanguage.iso639)
-            .then(x => {
+        this.mastodonWrapperService
+            .translate(status.provider, status.status.id, this.selectedLanguage.iso639)
+            .then((x) => {
                 this.loadedTranslation = x;
                 this.translation.emit(x);
                 this.translatedBy.set(x.provider);
@@ -109,7 +110,7 @@ export class StatusTranslateComponent implements OnInit, OnDestroy {
             language: this.loadedTranslation.detected_source_language,
             detected_source_language: this.loadedTranslation.language,
             provider: this.loadedTranslation.provider,
-            spoiler_text: status.status.spoiler_text
+            spoiler_text: status.status.spoiler_text,
         };
         this.translation.emit(revertTranslate);
 

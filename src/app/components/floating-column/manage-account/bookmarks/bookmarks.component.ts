@@ -16,13 +16,13 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss'],
-    imports: [StatusComponent, WaitingAnimationComponent]
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
 export class BookmarksComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly toolsService: ToolsService;
     protected readonly notificationService: NotificationService;
     protected readonly mastodonService: MastodonWrapperService;
-    
+
     private maxId: string;
     private _accountWrapper: AccountWrapper;
 
@@ -43,24 +43,21 @@ export class BookmarksComponent extends TimelineBase implements OnInit, OnDestro
         const notificationService = inject(NotificationService);
         const mastodonService = inject(MastodonWrapperService);
 
-
         super(toolsService, notificationService, mastodonService);
-    
+
         this.toolsService = toolsService;
         this.notificationService = notificationService;
         this.mastodonService = mastodonService;
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    ngOnDestroy() {
-    }
+    ngOnDestroy() {}
 
     private reset() {
         this.isLoading.set(true);
         this.statuses.set([]);
-        this.maxReached = false;        
+        this.maxReached = false;
         this.lastCallReachedMax = false;
         this.maxId = null;
     }
@@ -68,21 +65,22 @@ export class BookmarksComponent extends TimelineBase implements OnInit, OnDestro
     private getBookmarks() {
         this.reset();
 
-        this.mastodonService.getBookmarks(this.account)
+        this.mastodonService
+            .getBookmarks(this.account)
             .then((result: BookmarkResult) => {
                 this.maxId = result.max_id;
 
-                if(!this.maxId){
+                if (!this.maxId) {
                     this.lastCallReachedMax = true;
                 }
 
                 for (const s of result.bookmarked) {
                     const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.update(arr => [...arr, wrapper]);
+                    this.statuses.update((arr) => [...arr, wrapper]);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
@@ -91,22 +89,21 @@ export class BookmarksComponent extends TimelineBase implements OnInit, OnDestro
     }
 
     protected getNextStatuses(): Promise<Status[]> {
-        if(this.lastCallReachedMax) return Promise.resolve([]);
+        if (this.lastCallReachedMax) return Promise.resolve([]);
 
-        return this.mastodonService.getBookmarks(this.account, this.maxId)
-            .then((result: BookmarkResult) => {
-                const statuses = result.bookmarked;
-                this.maxId = result.max_id;
+        return this.mastodonService.getBookmarks(this.account, this.maxId).then((result: BookmarkResult) => {
+            const statuses = result.bookmarked;
+            this.maxId = result.max_id;
 
-                if(!this.maxId){
-                    this.lastCallReachedMax = true;
-                }
+            if (!this.maxId) {
+                this.lastCallReachedMax = true;
+            }
 
-                return statuses;
-            });
+            return statuses;
+        });
     }
 
     protected scrolledToTop() {}
 
-    protected  statusProcessOnGoToTop(){}
+    protected statusProcessOnGoToTop() {}
 }

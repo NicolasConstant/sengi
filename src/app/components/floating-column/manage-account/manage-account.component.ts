@@ -9,7 +9,7 @@ import { AccountWrapper } from '../../../models/account.models';
 import { UserNotificationService, UserNotification } from '../../../services/user-notification.service';
 import { OpenThreadEvent, ToolsService, InstanceInfo } from '../../../services/tools.service';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
-import { Account } from "../../../services/models/mastodon.interfaces";
+import { Account } from '../../../services/models/mastodon.interfaces';
 import { NotificationService } from '../../../services/notification.service';
 import { AccountInfo } from '../../../states/accounts.state';
 import { BookmarksComponent } from './bookmarks/bookmarks.component';
@@ -21,13 +21,21 @@ import { BrowseBase } from '../../common/browse-base';
 import { SettingsService } from '../../../services/settings.service';
 import { MyAccountComponent } from './my-account/my-account.component';
 
-
 @Component({
     selector: 'app-manage-account',
     templateUrl: './manage-account.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./manage-account.component.scss'],
-    imports: [NgClass, FaIconComponent, BookmarksComponent, DirectMessagesComponent, FavoritesComponent, MentionsComponent, MyAccountComponent, NotificationsComponent]
+    imports: [
+        NgClass,
+        FaIconComponent,
+        BookmarksComponent,
+        DirectMessagesComponent,
+        FavoritesComponent,
+        MentionsComponent,
+        MyAccountComponent,
+        NotificationsComponent,
+    ],
 })
 export class ManageAccountComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly settingsService = inject(SettingsService);
@@ -65,29 +73,30 @@ export class ManageAccountComponent extends BrowseBase implements OnInit, OnDest
     private userNotificationServiceSub: Subscription;
     private _account: AccountWrapper;
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     ngOnDestroy(): void {
         this.userNotificationServiceSub.unsubscribe();
     }
 
     private checkIfBookmarksAreAvailable() {
-        this.toolsService.isBookmarksAreAvailable(this.account.info)
+        this.toolsService
+            .isBookmarksAreAvailable(this.account.info)
             .then((isAvailable: boolean) => {
                 this.isBookmarksAvailable.set(isAvailable);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.isBookmarksAvailable.set(false);
             });
     }
 
     private getUserUrl(account: AccountInfo) {
-        this.mastodonService.retrieveAccountDetails(this.account.info)
+        this.mastodonService
+            .retrieveAccountDetails(this.account.info)
             .then((acc: Account) => {
                 this.userAccount.set(acc);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             });
     }
@@ -97,21 +106,23 @@ export class ManageAccountComponent extends BrowseBase implements OnInit, OnDest
             this.userNotificationServiceSub.unsubscribe();
         }
 
-        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
-            const userNotification = userNotifications.find(x => x.account.id === this.account.info.id);
-            if (userNotification) {
-                const settings = this.settingsService.getSettings();
-                const accSettings = this.settingsService.getAccountSettings(this.account.info);
+        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe(
+            (userNotifications: UserNotification[]) => {
+                const userNotification = userNotifications.find((x) => x.account.id === this.account.info.id);
+                if (userNotification) {
+                    const settings = this.settingsService.getSettings();
+                    const accSettings = this.settingsService.getAccountSettings(this.account.info);
 
-                if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
-                    this.hasNotifications.set(userNotification.hasNewNotifications);
-                    this.hasMentions.set(userNotification.hasNewMentions);
+                    if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
+                        this.hasNotifications.set(userNotification.hasNewNotifications);
+                        this.hasMentions.set(userNotification.hasNewMentions);
+                    }
                 }
-            }
-        });
+            },
+        );
 
         const current = this.userNotificationService.userNotifications.value;
-        const userNotification = current.find(x => x.account.id === this.account.info.id);
+        const userNotification = current.find((x) => x.account.id === this.account.info.id);
         if (userNotification) {
             const settings = this.settingsService.getSettings();
             const accSettings = this.settingsService.getAccountSettings(this.account.info);

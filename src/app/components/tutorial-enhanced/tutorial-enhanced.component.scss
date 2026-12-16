@@ -1,6 +1,6 @@
-@import"variables";
-@import "commons";
-@import "panel";
+@import 'variables';
+@import 'commons';
+@import 'panel';
 
 $border-color: var(--tutorial-bg-primary);
 $footer-height: 30px;
@@ -28,7 +28,7 @@ $footer-height: 30px;
             width: calc(33.33333% - 1px);
             color: var(--tutorial-text-primary);
             padding-top: 4px;
-            transition: all .2s;
+            transition: all 0.2s;
 
             &:not(:last-child) {
                 border-right: 1px solid $border-color;
@@ -80,7 +80,6 @@ $footer-height: 30px;
 
     &__title {
         font-size: 20px;
-
     }
 
     &__title-important {
@@ -90,7 +89,6 @@ $footer-height: 30px;
 
     &__subtitle {
         font-size: 16px;
-
     }
 }
 
@@ -128,7 +126,7 @@ $footer-height: 30px;
     }
 }
 
-.clean-outline{
+.clean-outline {
     display: block;
 
     &:focus {

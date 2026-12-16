@@ -9,19 +9,17 @@ import { CreateStatusComponent } from '../../create-status/create-status.compone
     templateUrl: './add-new-status.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./add-new-status.component.scss'],
-    imports: [CreateStatusComponent]
+    imports: [CreateStatusComponent],
 })
 export class AddNewStatusComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
-
 
     readonly isDirectMention = input<boolean>();
     readonly userHandle = input<string>();
     readonly redraftedStatus = input<StatusWrapper>();
     readonly statusToEdit = input<StatusWrapper>();
-    
-    ngOnInit() {
-    }
+
+    ngOnInit() {}
 
     closeColumn() {
         this.navigationService.closePanel();

@@ -48,7 +48,9 @@
         color: var(--tutorial-text-primary);
         text-decoration: underline;
 
-        &:hover, &:active, &:focus {
+        &:hover,
+        &:active,
+        &:focus {
             color: var(--tutorial-text-muted);
         }
     }

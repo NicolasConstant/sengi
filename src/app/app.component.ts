@@ -7,7 +7,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { NavigationService, LeftPanelType, OpenLeftPanelEvent } from './services/navigation.service';
 import { StreamElement } from './states/streams.state';
-import { AccountInfo, AddAccount } from "./states/accounts.state";
+import { AccountInfo, AddAccount } from './states/accounts.state';
 import { OpenMediaEvent } from './models/common.model';
 import { ToolsService } from './services/tools.service';
 import { MediaService } from './services/media.service';
@@ -34,7 +34,18 @@ import { StreamsSelectionFooterComponent } from './components/streams-selection-
     templateUrl: './app.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./app.component.scss'],
-    imports: [NgClass, FaIconComponent, TutorialEnhancedComponent, MediaViewerComponent, LeftSideBarComponent, TutorialComponent, FloatingColumnComponent, NotificationHubComponent, RouterOutlet, StreamsSelectionFooterComponent]
+    imports: [
+        NgClass,
+        FaIconComponent,
+        TutorialEnhancedComponent,
+        MediaViewerComponent,
+        LeftSideBarComponent,
+        TutorialComponent,
+        FloatingColumnComponent,
+        NotificationHubComponent,
+        RouterOutlet,
+        StreamsSelectionFooterComponent,
+    ],
 })
 export class AppComponent implements OnInit, OnDestroy {
     private readonly router = inject(Router);
@@ -67,10 +78,10 @@ export class AppComponent implements OnInit, OnDestroy {
     private paramsSub: Subscription;
     private restartNotificationSub: Subscription;
 
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
 
     ngOnInit(): void {
-        this.paramsSub = this.activatedRoute.queryParams.subscribe(params => {
+        this.paramsSub = this.activatedRoute.queryParams.subscribe((params) => {
             const code = params['code'];
             if (!code) {
                 return;
@@ -83,19 +94,26 @@ export class AppComponent implements OnInit, OnDestroy {
                 return;
             }
 
-            const appInfo = this.getAllSavedApps().filter(x => x.instance === appDataWrapper.instance)[0];
+            const appInfo = this.getAllSavedApps().filter((x) => x.instance === appDataWrapper.instance)[0];
             let usedTokenData: TokenData;
-            this.authService.getToken(appDataWrapper.instance, appInfo.app.client_id, appInfo.app.client_secret, code, appInfo.app.redirect_uri)
+            this.authService
+                .getToken(appDataWrapper.instance, appInfo.app.client_id, appInfo.app.client_secret, code, appInfo.app.redirect_uri)
                 .then((tokenData: TokenData) => {
-
                     if (tokenData.refresh_token && !tokenData.created_at) {
-                        const nowEpoch = Date.now() / 1000 | 0;
+                        const nowEpoch = (Date.now() / 1000) | 0;
                         tokenData.created_at = nowEpoch;
                     }
 
                     usedTokenData = tokenData;
 
-                    return this.mastodonService.retrieveAccountDetails({ 'instance': appDataWrapper.instance, 'id': '', 'username': '', 'order': 0, 'isSelected': true, 'token': tokenData });
+                    return this.mastodonService.retrieveAccountDetails({
+                        instance: appDataWrapper.instance,
+                        id: '',
+                        username: '',
+                        order: 0,
+                        isSelected: true,
+                        token: tokenData,
+                    });
                 })
                 .then((account: Account) => {
                     const username = account.username.toLowerCase();
@@ -112,11 +130,10 @@ export class AppComponent implements OnInit, OnDestroy {
                     accountInfo.instance = instance;
                     accountInfo.token = usedTokenData;
 
-                    this.store.dispatch([new AddAccount(accountInfo)])
-                        .subscribe(() => {
-                            localStorage.removeItem(this.authStorageKey);
-                            this.router.navigate(['/']);
-                        });
+                    this.store.dispatch([new AddAccount(accountInfo)]).subscribe(() => {
+                        localStorage.removeItem(this.authStorageKey);
+                        this.router.navigate(['/']);
+                    });
                 })
                 .catch((err: HttpErrorResponse) => {
                     this.notificationService.notifyHttpError(err, null);
@@ -146,17 +163,12 @@ export class AppComponent implements OnInit, OnDestroy {
             if (openedMediaEvent) {
                 this.openedMediaEvent.set(openedMediaEvent);
                 // this.mediaViewerActive = true;
-
             }
         });
 
-        this.dragoverSub = this.dragoverSubject
-            .pipe(
-                debounceTime(1500)
-            )
-            .subscribe(() => {
-                this.drag.set(false);
-            });
+        this.dragoverSub = this.dragoverSubject.pipe(debounceTime(1500)).subscribe(() => {
+            this.drag.set(false);
+        });
 
         this.restartNotificationSub = this.notificationService.restartNotificationStream.subscribe((label: string) => {
             if (label) {
@@ -179,13 +191,13 @@ export class AppComponent implements OnInit, OnDestroy {
         }
     }
 
-    closeTutorial(){
+    closeTutorial() {
         localStorage.setItem('tutorial', JSON.stringify(true));
 
         this.enhancedTutorialVisible.set(false);
         setTimeout(() => {
             this.enhancedTutorialActive.set(false);
-        }, 400);        
+        }, 400);
     }
 
     ngOnDestroy(): void {

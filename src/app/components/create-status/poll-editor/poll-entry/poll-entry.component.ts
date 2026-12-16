@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
     templateUrl: './poll-entry.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./poll-entry.component.scss'],
-    imports: [FaIconComponent, FormsModule]
+    imports: [FaIconComponent, FormsModule],
 })
 export class PollEntryComponent implements OnInit {
     faTimes = faTimes;
@@ -18,12 +18,11 @@ export class PollEntryComponent implements OnInit {
     readonly removeEvent = output<void>();
     readonly toogleMultiEvent = output<void>();
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    remove(): boolean { 
+    remove(): boolean {
         this.removeEvent.emit();
         return false;
     }
@@ -32,12 +31,13 @@ export class PollEntryComponent implements OnInit {
         this.toogleMultiEvent.emit();
         return false;
     }
-
 }
 
 export class PollEntry {
-    constructor(public id: number, public isMulti: boolean) {        
-    }
-    
+    constructor(
+        public id: number,
+        public isMulti: boolean,
+    ) {}
+
     public label: string;
 }

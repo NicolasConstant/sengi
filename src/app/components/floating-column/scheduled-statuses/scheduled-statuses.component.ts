@@ -11,7 +11,7 @@ import { ScheduledStatusComponent } from './scheduled-status/scheduled-status.co
     templateUrl: './scheduled-statuses.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./scheduled-statuses.component.scss'],
-    imports: [ScheduledStatusComponent]
+    imports: [ScheduledStatusComponent],
 })
 export class ScheduledStatusesComponent implements OnInit, OnDestroy {
     private readonly scheduledStatusService = inject(ScheduledStatusService);
@@ -21,10 +21,10 @@ export class ScheduledStatusesComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.statusSub = this.scheduledStatusService.scheduledStatuses.subscribe((value: ScheduledStatusNotification[]) => {
-            this.scheduledStatuses.update(arr => {
+            this.scheduledStatuses.update((arr) => {
                 const wrappers = [];
-                value.forEach(notification => {
-                    notification.statuses.forEach(status => {
+                value.forEach((notification) => {
+                    notification.statuses.forEach((status) => {
                         const wrapper = new ScheduledStatusWrapper(notification.account, status);
                         wrappers.push(wrapper);
                     });
@@ -41,7 +41,7 @@ export class ScheduledStatusesComponent implements OnInit, OnDestroy {
     }
 
     private sortStatuses() {
-        this.scheduledStatuses.update(arr => {
+        this.scheduledStatuses.update((arr) => {
             return [...arr].sort((x, y) => new Date(x.status.scheduled_at).getTime() - new Date(y.status.scheduled_at).getTime());
         });
     }
@@ -54,6 +54,6 @@ export class ScheduledStatusesComponent implements OnInit, OnDestroy {
 class ScheduledStatusWrapper {
     constructor(
         public readonly account: AccountInfo,
-        public status: ScheduledStatus) {
-    }
+        public status: ScheduledStatus,
+    ) {}
 }

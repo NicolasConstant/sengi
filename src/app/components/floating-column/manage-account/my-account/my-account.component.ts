@@ -22,7 +22,7 @@ import { ListEditorComponent } from './list-editor/list-editor.component';
     templateUrl: './my-account.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./my-account.component.scss'],
-    imports: [FaIconComponent, ListEditorComponent, FormsModule]
+    imports: [FaIconComponent, ListEditorComponent, FormsModule],
 })
 export class MyAccountComponent implements OnInit, OnDestroy {
     private readonly settingsService = inject(SettingsService);
@@ -42,7 +42,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     readonly customStatusLengthEnabled = signal<boolean>(false);
     readonly customStatusLength = signal<number | undefined>(undefined);
     private accountSettings: AccountSettings;
-    
+
     readonly availableStreams = signal<StreamWrapper[]>([]);
     readonly availableLists = signal<StreamWrapper[]>([]);
 
@@ -56,26 +56,26 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     get account(): AccountWrapper {
         return this._account;
     }
-    
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
     private streamChangedSub: Subscription;
 
     ngOnInit() {
         this.streamChangedSub = this.streamElements$.subscribe((streams: StreamElement[]) => {
             this.loadStreams(this.account);
-        });           
+        });
     }
 
     ngOnDestroy(): void {
-        if(this.streamChangedSub) { 
+        if (this.streamChangedSub) {
             this.streamChangedSub.unsubscribe();
         }
     }
 
-    private loadAccountSettings(){
+    private loadAccountSettings() {
         this.accountSettings = this.settingsService.getAccountSettings(this.account.info);
 
-        this.customStatusLengthEnabled.set(this.accountSettings.customStatusCharLengthEnabled);          
+        this.customStatusLengthEnabled.set(this.accountSettings.customStatusCharLengthEnabled);
         this.customStatusLength.set(this.accountSettings.customStatusCharLength);
         this.avatarNotificationDisabled.set(this.accountSettings.disableAvatarNotifications);
     }
@@ -86,74 +86,79 @@ export class MyAccountComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    customStatusLengthChanged(event): boolean{
+    customStatusLengthChanged(event): boolean {
         this.accountSettings.customStatusCharLength = this.customStatusLength();
         this.settingsService.saveAccountSettings(this.accountSettings);
         return false;
     }
 
-    private loadStreams(account: AccountWrapper){
+    private loadStreams(account: AccountWrapper) {
         const instance = account.info.instance;
         const loadedStreams = <StreamElement[]>this.store.snapshot().streamsstatemodel.streams;
-        this.availableStreams.set([
-            new StreamWrapper(new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance)),
-            new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)),
-            new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)),
-            new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance))
-        ].map(s => ({ ...s, isAdded: !!loadedStreams.find(x => x.id === s.id) })));
+        this.availableStreams.set(
+            [
+                new StreamWrapper(
+                    new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance),
+                ),
+                new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)),
+                new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)),
+                new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance)),
+            ].map((s) => ({ ...s, isAdded: !!loadedStreams.find((x) => x.id === s.id) })),
+        );
 
         // this.availableLists.length = 0;
-        this.mastodonService.getLists(account.info)
+        this.mastodonService
+            .getLists(account.info)
             .then((streams: StreamElement[]) => {
                 const wrappedLists: StreamWrapper[] = [];
                 for (const stream of streams) {
-                    const existingWrapper = this.availableLists().find(x => x.id === stream.id);
-                    if(existingWrapper){
-                        wrappedLists.push({ ...existingWrapper, isAdded: !!loadedStreams.find(x => x.id == stream.id) });
+                    const existingWrapper = this.availableLists().find((x) => x.id === stream.id);
+                    if (existingWrapper) {
+                        wrappedLists.push({ ...existingWrapper, isAdded: !!loadedStreams.find((x) => x.id == stream.id) });
                     } else {
                         const wrappedStream = new StreamWrapper(stream);
-                        wrappedStream.isAdded = !!loadedStreams.find(x => x.id == stream.id);
+                        wrappedStream.isAdded = !!loadedStreams.find((x) => x.id == stream.id);
                         wrappedLists.push(wrappedStream);
                     }
                 }
                 this.availableLists.set(wrappedLists);
             })
-            .then(_ => {
-                this.availableLists.set([...this.availableLists()].sort((a,b) => {
-                    if (a.name < b.name) {
-                        return -1;
-                      }
-                      if (a.name > b.name) {
-                        return 1;
-                      }
-                      return 0;
-                }));
+            .then((_) => {
+                this.availableLists.set(
+                    [...this.availableLists()].sort((a, b) => {
+                        if (a.name < b.name) {
+                            return -1;
+                        }
+                        if (a.name > b.name) {
+                            return 1;
+                        }
+                        return 0;
+                    }),
+                );
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             });
     }
 
     addStream(stream: StreamWrapper): boolean {
         if (stream && !stream.isAdded) {
-            lastValueFrom(this.store.dispatch([new AddStream(stream)]))
-                .then(() => {
-                    stream.isAdded = true;
-                    this.availableStreams.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: true } : x));
-                    this.availableLists.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: true } : x));
-                });
+            lastValueFrom(this.store.dispatch([new AddStream(stream)])).then(() => {
+                stream.isAdded = true;
+                this.availableStreams.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: true } : x)));
+                this.availableLists.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: true } : x)));
+            });
         }
         return false;
     }
 
     removeStream(stream: StreamWrapper): boolean {
         if (stream && stream.isAdded) {
-            lastValueFrom(this.store.dispatch([new RemoveStream(stream.id)]))
-                .then(() => {
-                    stream.isAdded = false;
-                    this.availableStreams.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: false } : x));
-                    this.availableLists.update(arr => arr.map(x => x.id === stream.id ? { ...x, isAdded: false } : x));
-                });
+            lastValueFrom(this.store.dispatch([new RemoveStream(stream.id)])).then(() => {
+                stream.isAdded = false;
+                this.availableStreams.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: false } : x)));
+                this.availableLists.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: false } : x)));
+            });
         }
         return false;
     }
@@ -168,16 +173,17 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     readonly listTitle = signal<string | undefined>(undefined);
     readonly creationLoading = signal<boolean>(false);
     createList(): boolean {
-        if(this.creationLoading() || !this.listTitle() || this.listTitle() == '') return false;
-                
+        if (this.creationLoading() || !this.listTitle() || this.listTitle() == '') return false;
+
         this.creationLoading.set(true);
-        this.mastodonService.createList(this.account.info, this.listTitle()!)
+        this.mastodonService
+            .createList(this.account.info, this.listTitle()!)
             .then((stream: StreamElement) => {
                 this.listTitle.set(null);
                 const wrappedStream = new StreamWrapper(stream);
-                this.availableLists.update(arr => [...arr, wrappedStream]);
+                this.availableLists.update((arr) => [...arr, wrappedStream]);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
@@ -188,25 +194,26 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     }
 
     editList(list: StreamWrapper): boolean {
-        this.availableLists.update(arr => arr.map(x => x.id === list.id ? { ...x, editList: !x.editList } : x));
+        this.availableLists.update((arr) => arr.map((x) => (x.id === list.id ? { ...x, editList: !x.editList } : x)));
         return false;
     }
 
     openCloseDeleteConfirmation(list: StreamWrapper, state: boolean): boolean {
-        this.availableLists.update(arr => arr.map(x => x.id === list.id ? { ...x, confirmDeletion: state } : x));
+        this.availableLists.update((arr) => arr.map((x) => (x.id === list.id ? { ...x, confirmDeletion: state } : x)));
         return false;
     }
 
     deleteList(list: StreamWrapper): boolean {
-        this.mastodonService.deleteList(this.account.info, list.listId)
+        this.mastodonService
+            .deleteList(this.account.info, list.listId)
             .then(() => {
-                const isAdded = this.availableLists().find(x => x.id === list.id)!.isAdded;
-                if(isAdded){
+                const isAdded = this.availableLists().find((x) => x.id === list.id)!.isAdded;
+                if (isAdded) {
                     this.store.dispatch([new RemoveStream(list.id)]);
                 }
-                this.availableLists.set(this.availableLists().filter(x => x.id !== list.id));
+                this.availableLists.set(this.availableLists().filter((x) => x.id !== list.id));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             });
 

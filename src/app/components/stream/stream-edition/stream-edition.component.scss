@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "mixins";
+@import 'variables';
+@import 'commons';
+@import 'mixins';
 
 .stream-edition {
     width: calc(100%);
@@ -10,12 +10,12 @@
     background-color: var(--stream-edition-background);
     border-bottom: 1px solid var(--color-secondary);
 
-    &__settings{
+    &__settings {
         padding: 5px 5px 0;
         border-bottom: 1px solid var(--color-secondary);
     }
 
-    &__setting{
+    &__setting {
         // outline: 1px solid greenyellow;
         padding: 0 10px;
 

@@ -20,7 +20,7 @@ import { StatusUserContextMenuComponent } from './status-user-context-menu/statu
     templateUrl: './action-bar.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./action-bar.component.scss'],
-    imports: [FaIconComponent, StatusUserContextMenuComponent]
+    imports: [FaIconComponent, StatusUserContextMenuComponent],
 })
 export class ActionBarComponent implements OnInit, OnDestroy {
     private readonly store = inject(Store);
@@ -65,17 +65,16 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     private isProviderSelected: boolean;
     private selectedAccounts: AccountInfo[];
 
-    private favoriteStatePerAccountId: { [id: string]: boolean; } = {};
-    private bootedStatePerAccountId: { [id: string]: boolean; } = {};
-    private bookmarkStatePerAccountId: { [id: string]: boolean; } = {};
+    private favoriteStatePerAccountId: { [id: string]: boolean } = {};
+    private bootedStatePerAccountId: { [id: string]: boolean } = {};
+    private bookmarkStatePerAccountId: { [id: string]: boolean } = {};
 
     private accounts$: Observable<AccountInfo[]>;
     private accountSub: Subscription;
     private statusStateSub: Subscription;
 
     constructor() {
-
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
@@ -106,7 +105,6 @@ export class ActionBarComponent implements OnInit, OnDestroy {
 
         this.statusStateSub = this.statusStateService.stateNotification.subscribe((state: StatusState) => {
             if (state && state.statusId === this.displayedStatus.url) {
-
                 if (state.isFavorited !== null) {
                     this.favoriteStatePerAccountId[state.accountId] = state.isFavorited;
                 }
@@ -143,11 +141,11 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     private checkStatus(accounts: AccountInfo[]): void {
         const status = this.statusWrapper().status;
         const provider = this.statusWrapper().provider;
-        this.selectedAccounts = accounts.filter(x => x.isSelected);
+        this.selectedAccounts = accounts.filter((x) => x.isSelected);
 
         const statusWrapper = this.statusWrapper();
         if (!statusWrapper.isRemote) {
-            this.isProviderSelected = this.selectedAccounts.filter(x => x.id === provider.id).length > 0;
+            this.isProviderSelected = this.selectedAccounts.filter((x) => x.id === provider.id).length > 0;
         } else {
             this.isProviderSelected = false;
         }
@@ -171,7 +169,6 @@ export class ActionBarComponent implements OnInit, OnDestroy {
         this.checkIfBoosted();
         this.checkIfBookmarked();
     }
-
 
     showContent(): boolean {
         this.isContentWarningActive.set(false);
@@ -228,7 +225,11 @@ export class ActionBarComponent implements OnInit, OnDestroy {
                 this.notificationService.notifyHttpError(err, account);
             })
             .then(() => {
-                this.statusStateService.statusReblogStatusChanged(this.displayedStatus.url, account.id, this.bootedStatePerAccountId[account.id]);
+                this.statusStateService.statusReblogStatusChanged(
+                    this.displayedStatus.url,
+                    account.id,
+                    this.bootedStatePerAccountId[account.id],
+                );
                 this.boostIsLoading.set(false);
                 this.boostPromise = null;
             });
@@ -269,7 +270,11 @@ export class ActionBarComponent implements OnInit, OnDestroy {
                 this.notificationService.notifyHttpError(err, account);
             })
             .then(() => {
-                this.statusStateService.statusFavoriteStatusChanged(this.displayedStatus.url, account.id, this.favoriteStatePerAccountId[account.id]);
+                this.statusStateService.statusFavoriteStatusChanged(
+                    this.displayedStatus.url,
+                    account.id,
+                    this.favoriteStatePerAccountId[account.id],
+                );
                 this.favoriteIsLoading.set(false);
                 this.favoritePromise = null;
             });
@@ -310,7 +315,11 @@ export class ActionBarComponent implements OnInit, OnDestroy {
                 this.notificationService.notifyHttpError(err, account);
             })
             .then(() => {
-                this.statusStateService.statusBookmarkStatusChanged(this.displayedStatus.url, account.id, this.bookmarkStatePerAccountId[account.id]);
+                this.statusStateService.statusBookmarkStatusChanged(
+                    this.displayedStatus.url,
+                    account.id,
+                    this.bookmarkStatePerAccountId[account.id],
+                );
                 this.bookmarkingIsLoading.set(false);
                 this.bookmarkPromise = null;
             });
@@ -348,11 +357,12 @@ export class ActionBarComponent implements OnInit, OnDestroy {
     }
 
     private checkIfBookmarksAreAvailable(account: AccountInfo) {
-        this.toolsService.isBookmarksAreAvailable(account)
+        this.toolsService
+            .isBookmarksAreAvailable(account)
             .then((isAvailable: boolean) => {
                 this.isBookmarksAvailable.set(isAvailable);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.isBookmarksAvailable.set(false);
             });
     }

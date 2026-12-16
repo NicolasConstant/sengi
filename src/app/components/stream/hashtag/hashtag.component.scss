@@ -1,10 +1,10 @@
-@import "variables";
-@import "buttons";
+@import 'variables';
+@import 'buttons';
 
 $hashtag-header-height: 40px;
 $inner-column-size: 320px;
 
-.hashtag-column{
+.hashtag-column {
     height: calc(100%);
     width: $inner-column-size;
 }
@@ -19,7 +19,7 @@ $inner-column-size: 320px;
         width: calc(100%);
         height: calc(100%);
         color: var(--hashtag-text);
-        transition: all .2s;
+        transition: all 0.2s;
 
         // &:hover {
         //     background-color: $btn-primary-color-hover;

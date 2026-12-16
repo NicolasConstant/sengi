@@ -1,7 +1,7 @@
 <div class="main-display flexcroll">
-  @for (s of streamElements$ | async; track s) {
-    <div class="main-display__stream-column" #stream>
-      <app-stream [streamElement]="s"></app-stream>
-    </div>
-  }
+    @for (s of streamElements$ | async; track s) {
+        <div class="main-display__stream-column" #stream>
+            <app-stream [streamElement]="s"></app-stream>
+        </div>
+    }
 </div>

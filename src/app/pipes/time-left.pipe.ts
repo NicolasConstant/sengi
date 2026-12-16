@@ -10,7 +10,6 @@ interface processOutput {
 export class TimeLeftPipe implements PipeTransform {
     private ngZone = inject(NgZone);
 
-
     private process = (timestamp: number): processOutput => {
         let text: string;
         let timeToUpdate: number;
@@ -58,16 +57,15 @@ export class TimeLeftPipe implements PipeTransform {
 
         return {
             text,
-            timeToUpdate
+            timeToUpdate,
         };
-    }
+    };
 
     public transform = (value: string | Date): Observable<string> => {
         let d: Date;
         if (value instanceof Date) {
             d = value;
-        }
-        else {
+        } else {
             d = new Date(value);
         }
         // time value in milliseconds
@@ -100,5 +98,5 @@ export class TimeLeftPipe implements PipeTransform {
             };
             return teardownFunction;
         });
-    }
+    };
 }

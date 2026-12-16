@@ -1,23 +1,20 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "moduleResolution": "bundler",
-    "strict": false,
-    "ignoreDeprecations": "6.0",
-    "experimentalDecorators": true,
-    "useDefineForClassFields": false,
-    "importHelpers": true,
-    "isolatedModules": true,
-    "skipLibCheck": true,
-    "lib": [
-      "es2022",
-      "dom"
-    ],
-    "target": "es2022",
-    "module": "preserve",
-    "baseUrl": "./"
-  }
+    "compileOnSave": false,
+    "compilerOptions": {
+        "outDir": "./dist/out-tsc",
+        "sourceMap": true,
+        "declaration": false,
+        "moduleResolution": "bundler",
+        "strict": false,
+        "ignoreDeprecations": "6.0",
+        "experimentalDecorators": true,
+        "useDefineForClassFields": false,
+        "importHelpers": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "lib": ["es2022", "dom"],
+        "target": "es2022",
+        "module": "preserve",
+        "baseUrl": "./"
+    }
 }

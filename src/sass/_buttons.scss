@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .btn-custom-primary {
     background-color: $btn-primary-color;
@@ -41,7 +41,7 @@
     cursor: pointer;
     background-color: $button-background-color;
     color: $button-color;
-    transition: all .2s;
+    transition: all 0.2s;
 
     &:hover {
         background-color: $button-background-color-hover;
@@ -50,7 +50,7 @@
 }
 
 .sengi-btn {
-    transition: all .2s;
+    transition: all 0.2s;
     text-decoration: none;
     display: block; // width: calc(100% - 20px);
     width: calc(100% - 15px); // height: 30px;

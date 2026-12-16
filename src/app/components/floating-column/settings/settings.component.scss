@@ -1,8 +1,8 @@
-@import "variables";
-@import "commons";
-@import "panel";
-@import "mixins";
-@import "buttons";
+@import 'variables';
+@import 'commons';
+@import 'panel';
+@import 'mixins';
+@import 'buttons';
 
 .panel {
     padding-left: 0;
@@ -64,7 +64,7 @@
             font-weight: bold;
             text-decoration: underline;
         }
-    }   
+    }
 
     &__cw-settings {
         padding: 0 0 10px 15px;
@@ -81,16 +81,16 @@
         flex-flow: row nowrap;
         justify-content: space-between;
 
-        &:not(:last-child){
+        &:not(:last-child) {
             margin-bottom: 1px;
         }
 
         &__name {
             display: block;
             align-items: stretch;
-            padding-left: 5px;            
+            padding-left: 5px;
         }
-        
+
         &__action {
             align-items: stretch;
             min-width: 70px;
@@ -132,7 +132,7 @@
     }
 
     &__play {
-        transition: all .2s;
+        transition: all 0.2s;
         display: inline-block;
         width: calc(60px);
         padding: 3px 0;

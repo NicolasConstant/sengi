@@ -8,7 +8,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     templateUrl: './status-scheduler.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./status-scheduler.component.scss'],
-    imports: [FormsModule, FaIconComponent]
+    imports: [FormsModule, FaIconComponent],
 })
 export class StatusSchedulerComponent implements OnInit {
     faCalendarAlt = faCalendarAlt;
@@ -17,10 +17,9 @@ export class StatusSchedulerComponent implements OnInit {
     @Input() scheduledDate: string;
     readonly schedulerInput = viewChild<ElementRef<HTMLInputElement>>('schedulerInput');
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     get minDate(): string {
         return this.formatDate(this.min);
@@ -43,7 +42,7 @@ export class StatusSchedulerComponent implements OnInit {
     getScheduledDate(): string {
         try {
             return new Date(this.scheduledDate).toISOString();
-        } catch(err){
+        } catch (err) {
             return null;
         }
     }

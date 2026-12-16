@@ -13,7 +13,7 @@ import { EnsureHttpsPipe } from '../../../../../pipes/ensure-https.pipe';
     templateUrl: './attachement-image.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./attachement-image.component.scss'],
-    imports: [FaIconComponent, EnsureHttpsPipe]
+    imports: [FaIconComponent, EnsureHttpsPipe],
 })
 export class AttachementImageComponent implements OnInit {
     private readonly settingsService = inject(SettingsService);
@@ -31,8 +31,7 @@ export class AttachementImageComponent implements OnInit {
         this.displayAltLabel.set(this.settingsService.getSettings().enableAltLabel);
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     attachmentSelected(): boolean {
         this.openEvent.emit();
@@ -46,7 +45,7 @@ export class AttachementImageComponent implements OnInit {
 
     openStatus(): boolean {
         const status = this.status();
-        if(!status) return false;
+        if (!status) return false;
 
         const openThreadEvent = new OpenThreadEvent(status.status, status.provider);
         this.browseThreadEvent.emit(openThreadEvent);

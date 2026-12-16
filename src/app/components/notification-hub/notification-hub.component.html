@@ -1,23 +1,28 @@
 <div class="notification-hub">
-  @for (notification of notifications(); track notification.id) {
-    <div class="notification-hub__notification"
-      [ngClass]="{'notification-hub__notification--error':notification.isError}"
-      (click)="onClick(notification)" title="close">
-      @if (notification.avatar) {
-        <img class="notification-hub__notification--avatar"
-          src="{{ notification.avatar }}" />
-      }
-      <div class="notification-hub__notification--message" [class.notification-hub__notification--message--no-avatar]="!notification.avatar">
-        @if (!notification.message) {
-          <span>Error {{ notification.errorCode }}</span>
-        }
-        @if (notification.message) {
-          <span>{{ notification.message }}</span>
-        }
-        @if (notification.count > 1) {
-          <span class="notification-hub__notification--count"> ({{ notification.count}})</span>
-        }
-      </div>
-    </div>
-  }
+    @for (notification of notifications(); track notification.id) {
+        <div
+            class="notification-hub__notification"
+            [ngClass]="{ 'notification-hub__notification--error': notification.isError }"
+            (click)="onClick(notification)"
+            title="close"
+        >
+            @if (notification.avatar) {
+                <img class="notification-hub__notification--avatar" src="{{ notification.avatar }}" />
+            }
+            <div
+                class="notification-hub__notification--message"
+                [class.notification-hub__notification--message--no-avatar]="!notification.avatar"
+            >
+                @if (!notification.message) {
+                    <span>Error {{ notification.errorCode }}</span>
+                }
+                @if (notification.message) {
+                    <span>{{ notification.message }}</span>
+                }
+                @if (notification.count > 1) {
+                    <span class="notification-hub__notification--count"> ({{ notification.count }})</span>
+                }
+            </div>
+        </div>
+    }
 </div>

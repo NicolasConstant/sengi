@@ -1,9 +1,9 @@
-@import "variables";
-@import "commons";
+@import 'variables';
+@import 'commons';
 
 .list-editor {
     background-color: var(--color-primary);
-    min-height: 20px;    
+    min-height: 20px;
     margin-top: 1px;
     position: relative;
 
@@ -41,7 +41,7 @@
     &__account {
         display: block;
 
-        &:not(:last-child){
+        &:not(:last-child) {
             border-bottom: 1px solid var(--list-editor-border);
         }
     }

@@ -1,27 +1,34 @@
 <div class="list-editor">
-  @if (searchOpen) {
-    <a href class="list-editor__close-search" title="close search" (click)="closeSearch()">
-      <fa-icon [icon]="faTimes"></fa-icon>
-    </a>
-  }
-  <input class="list-editor__search" placeholder="search account" [(ngModel)]="searchPattern"
-    (keyup.enter)="search()" />
+    @if (searchOpen) {
+        <a href class="list-editor__close-search" title="close search" (click)="closeSearch()">
+            <fa-icon [icon]="faTimes"></fa-icon>
+        </a>
+    }
+    <input class="list-editor__search" placeholder="search account" [(ngModel)]="searchPattern" (keyup.enter)="search()" />
     @if (!searchOpen) {
-      <div class="list-editor__list flexcroll">
-        @for (account of accountsInList(); track account) {
-          <app-list-account class="list-editor__account"
-            [accountWrapper]="account" (addEvent)="addEvent($event)" (removeEvent)="removeEvent($event)">
-          </app-list-account>
-        }
-      </div>
+        <div class="list-editor__list flexcroll">
+            @for (account of accountsInList(); track account) {
+                <app-list-account
+                    class="list-editor__account"
+                    [accountWrapper]="account"
+                    (addEvent)="addEvent($event)"
+                    (removeEvent)="removeEvent($event)"
+                >
+                </app-list-account>
+            }
+        </div>
     }
     @if (searchOpen) {
-      <div class="list-editor__list flexcroll">
-        @for (account of accountsSearch(); track account) {
-          <app-list-account class="list-editor__account"
-            [accountWrapper]="account" (addEvent)="addEvent($event)" (removeEvent)="removeEvent($event)">
-          </app-list-account>
-        }
-      </div>
+        <div class="list-editor__list flexcroll">
+            @for (account of accountsSearch(); track account) {
+                <app-list-account
+                    class="list-editor__account"
+                    [accountWrapper]="account"
+                    (addEvent)="addEvent($event)"
+                    (removeEvent)="removeEvent($event)"
+                >
+                </app-list-account>
+            }
+        </div>
     }
-  </div>
+</div>

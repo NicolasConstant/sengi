@@ -23,10 +23,10 @@ import { NotificationService } from './app/services/notification.service';
 import { StreamingService } from './app/services/streaming.service';
 
 const routes: Routes = [
-    { path: "", component: StreamsMainDisplayComponent },
+    { path: '', component: StreamsMainDisplayComponent },
     // { path: "home", component: StreamsMainDisplayComponent },
     // { path: "register", component: RegisterNewAccountComponent },
-    { path: "**", redirectTo: "" }
+    { path: '**', redirectTo: '' },
 ];
 
 if (environment.production) {
@@ -37,12 +37,7 @@ bootstrapApplication(AppComponent, {
     providers: [
         provideHttpClient(),
         provideRouter(routes),
-        provideStore([
-            RegisteredAppsState,
-            AccountsState,
-            StreamsState,
-            SettingsState
-        ], withNgxsStoragePlugin({ keys: '*' })),
+        provideStore([RegisteredAppsState, AccountsState, StreamsState, SettingsState], withNgxsStoragePlugin({ keys: '*' })),
         AuthService,
         MastodonService,
         NavigationService,
@@ -50,14 +45,16 @@ bootstrapApplication(AppComponent, {
         StreamingService,
         ContextMenuService,
         { provide: HotkeyOptions, useValue: {} },
-        provideAppInitializer(() => { inject(ThemeService); }),
+        provideAppInitializer(() => {
+            inject(ThemeService);
+        }),
         provideZonelessChangeDetection(),
-        provideServiceWorker('ngsw-worker.js', { enabled: environment.production })
-    ]
+        provideServiceWorker('ngsw-worker.js', { enabled: environment.production }),
+    ],
 })
     .then(() => {
         if ('serviceWorker' in navigator && environment.production) {
             navigator.serviceWorker.register('./ngsw-worker.js');
         }
     })
-    .catch(err => console.error(err));
+    .catch((err) => console.error(err));

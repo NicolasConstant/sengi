@@ -110,17 +110,15 @@ export interface Error {
     error: string;
 }
 
-
-
 export interface Instance {
     title: string;
     version: string;
-    description: string;   
+    description: string;
 }
 
 export interface Instancev1 extends Instance {
     uri: string;
-    email: string;    
+    email: string;
     urls: InstanceUrls;
     contact_account: Account;
     max_toot_chars: number;
@@ -128,7 +126,7 @@ export interface Instancev1 extends Instance {
 }
 
 export interface Instancev2 extends Instance {
-    configuration: Instancev2Configuration
+    configuration: Instancev2Configuration;
 }
 
 export interface Instancev2Configuration {
@@ -142,7 +140,7 @@ export interface InstanceUrls {
 }
 
 export interface Instancev2Urls {
-    streaming: string;    
+    streaming: string;
 }
 
 export interface Instancev2Statuses {
@@ -208,7 +206,7 @@ export interface FilterStatus {
 export interface Filter {
     id: string;
     title: string;
-    context: string[]; //home notifications public thread account 
+    context: string[]; //home notifications public thread account
     expires_at: string;
     filter_action: string; //warn hide
     keywords: FilterKeyword[];
@@ -222,18 +220,36 @@ export interface FilterResult {
 }
 
 export interface Quote {
-    state: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
+    state:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'revoked'
+        | 'deleted'
+        | 'unauthorized'
+        | 'blocked_account'
+        | 'blocked_domain'
+        | 'muted_account';
     quoted_status: Status;
 }
 
 export interface ShallowQuote {
-    state: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
+    state:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'revoked'
+        | 'deleted'
+        | 'unauthorized'
+        | 'blocked_account'
+        | 'blocked_domain'
+        | 'muted_account';
     quoted_status_id: string;
 }
 
 export interface QuoteApproval {
-    automatic: 'public' | 'followers' | 'following' | 'unsupported_policy' [];
-    manual: 'public' | 'followers' | 'following' | 'unsupported_policy' [];
+    automatic: 'public' | 'followers' | 'following' | 'unsupported_policy'[];
+    manual: 'public' | 'followers' | 'following' | 'unsupported_policy'[];
     current_user: 'manual' | 'denied' | 'unknown';
 }
 

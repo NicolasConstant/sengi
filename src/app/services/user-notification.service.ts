@@ -11,9 +11,8 @@ import { StreamingService, StatusUpdate, EventEnum } from './streaming.service';
 import { StreamElement, StreamTypeEnum } from '../states/streams.state';
 import { SettingsService } from './settings.service';
 
-
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class UserNotificationService {
     private readonly settingsService = inject(SettingsService);
@@ -35,7 +34,6 @@ export class UserNotificationService {
     private loadedAccounts: AccountInfo[] = [];
 
     constructor() {
-
         this.fetchNotifications();
     }
 
@@ -47,10 +45,11 @@ export class UserNotificationService {
             this.startFetchingNotifications(account);
         });
 
-        this.accountSub = this.store.select(state => state.registeredaccounts.accounts)
+        this.accountSub = this.store
+            .select((state) => state.registeredaccounts.accounts)
             .subscribe((accounts: AccountInfo[]) => {
-                accounts.forEach(a => {
-                    if(!this.loadedAccounts.find(x => x.id === a.id)){                        
+                accounts.forEach((a) => {
+                    if (!this.loadedAccounts.find((x) => x.id === a.id)) {
                         this.loadedAccounts.push(a);
                         this.startFetchingNotifications(a);
                     }
@@ -59,27 +58,37 @@ export class UserNotificationService {
     }
 
     private startFetchingNotifications(account: AccountInfo) {
-        const getMentionsPromise = this.mastodonService.getNotifications(account, ['favourite', 'follow', 'reblog', 'poll', 'follow_request', 'move', 'update'], null, null, 10)
+        const getMentionsPromise = this.mastodonService
+            .getNotifications(account, ['favourite', 'follow', 'reblog', 'poll', 'follow_request', 'move', 'update'], null, null, 10)
             .then((notifications: Notification[]) => {
-                notifications = notifications.filter(x => x.status !== null);
+                notifications = notifications.filter((x) => x.status !== null);
 
                 this.processMentionsAndNotifications(account, notifications, NotificationTypeEnum.UserMention);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, account);
             });
 
-        const getNotificationPromise = this.mastodonService.getNotifications(account, ['mention'], null, null, 10)
+        const getNotificationPromise = this.mastodonService
+            .getNotifications(account, ['mention'], null, null, 10)
             .then((notifications: Notification[]) => {
                 this.processMentionsAndNotifications(account, notifications, NotificationTypeEnum.UserNotification);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, account);
             });
 
         Promise.all([getMentionsPromise, getNotificationPromise])
             .then(() => {
-                const streamElement = new StreamElement(StreamTypeEnum.personnal, 'activity', account.id, null, null, null, account.instance);
+                const streamElement = new StreamElement(
+                    StreamTypeEnum.personnal,
+                    'activity',
+                    account.id,
+                    null,
+                    null,
+                    null,
+                    account.instance,
+                );
 
                 const streaming = this.streamingService.getStreaming(account, streamElement);
                 streaming.statusUpdateSubjet.subscribe((notification: StatusUpdate) => {
@@ -88,7 +97,7 @@ export class UserNotificationService {
                     }
                 });
             })
-            .catch(err => { });
+            .catch((err) => {});
     }
 
     private playSoundNotification() {
@@ -117,9 +126,9 @@ export class UserNotificationService {
 
         if (this.soundFileId === soundId) return;
 
-        const sound = this.getAllNotificationSounds().find(x => x.id === soundId);
+        const sound = this.getAllNotificationSounds().find((x) => x.id === soundId);
         this.sound = new Howl({
-            src: [sound.path]
+            src: [sound.path],
         });
         this.soundFileId = soundId;
     }
@@ -144,13 +153,13 @@ export class UserNotificationService {
         }
 
         let currentNotifications = this.userNotifications.value;
-        let currentAccountNotifications = currentNotifications.find(x => x.account.id === account.id);
+        let currentAccountNotifications = currentNotifications.find((x) => x.account.id === account.id);
 
         if (currentAccountNotifications) {
             currentAccountNotifications = this.analyseNotifications(account, currentAccountNotifications, notifications, type);
 
             //if (currentAccountNotifications.hasNewMentions || currentAccountNotifications.hasNewNotifications) {
-            currentNotifications = currentNotifications.filter(x => x.account.id !== account.id);
+            currentNotifications = currentNotifications.filter((x) => x.account.id !== account.id);
             currentNotifications.push(currentAccountNotifications);
             this.userNotifications.next(currentNotifications);
             //}
@@ -173,8 +182,12 @@ export class UserNotificationService {
         return new Date(lastNotification.created_at) > new Date(lastCreationDate);
     }
 
-    private analyseNotifications(account: AccountInfo, userNotification: UserNotification, newNotifications: Notification[], type: NotificationTypeEnum): UserNotification {
-
+    private analyseNotifications(
+        account: AccountInfo,
+        userNotification: UserNotification,
+        newNotifications: Notification[],
+        type: NotificationTypeEnum,
+    ): UserNotification {
         const lastNotificationId = newNotifications[newNotifications.length - 1].id;
 
         const accountSettings = this.settingsService.getAccountSettings(account);
@@ -183,11 +196,17 @@ export class UserNotificationService {
             userNotification.lastMentionsId = lastNotificationId;
             // let status = newNotifications.map(x => x.status);
             userNotification.mentions = [...newNotifications, ...userNotification.mentions];
-            userNotification.hasNewMentions = this.hasNewNotifications(userNotification.mentions[0], accountSettings.lastMentionCreationDate);
+            userNotification.hasNewMentions = this.hasNewNotifications(
+                userNotification.mentions[0],
+                accountSettings.lastMentionCreationDate,
+            );
         } else {
             userNotification.lastNotificationsId = lastNotificationId;
             userNotification.notifications = [...newNotifications, ...userNotification.notifications];
-            userNotification.hasNewNotifications = this.hasNewNotifications(userNotification.notifications[0], accountSettings.lastNotificationCreationDate);
+            userNotification.hasNewNotifications = this.hasNewNotifications(
+                userNotification.notifications[0],
+                accountSettings.lastNotificationCreationDate,
+            );
         }
 
         // Set settings if needed
@@ -196,7 +215,11 @@ export class UserNotificationService {
             this.settingsService.saveAccountSettings(accountSettings);
         }
 
-        if (type === NotificationTypeEnum.UserNotification && !accountSettings.lastNotificationCreationDate && newNotifications.length > 0) {
+        if (
+            type === NotificationTypeEnum.UserNotification &&
+            !accountSettings.lastNotificationCreationDate &&
+            newNotifications.length > 0
+        ) {
             accountSettings.lastNotificationCreationDate = newNotifications[0].created_at;
             this.settingsService.saveAccountSettings(accountSettings);
         }
@@ -206,7 +229,7 @@ export class UserNotificationService {
 
     markMentionsAsRead(account: AccountInfo) {
         const currentNotifications = this.userNotifications.value;
-        const currentAccountNotifications = currentNotifications.find(x => x.account.id === account.id);
+        const currentAccountNotifications = currentNotifications.find((x) => x.account.id === account.id);
         if (!currentAccountNotifications) return;
 
         const lastMention = currentAccountNotifications.mentions[0];
@@ -226,7 +249,7 @@ export class UserNotificationService {
 
     markNotificationAsRead(account: AccountInfo) {
         const currentNotifications = this.userNotifications.value;
-        const currentAccountNotifications = currentNotifications.find(x => x.account.id === account.id);
+        const currentAccountNotifications = currentNotifications.find((x) => x.account.id === account.id);
         if (!currentAccountNotifications) return;
 
         const lastNotification = currentAccountNotifications.notifications[0];
@@ -251,7 +274,6 @@ export class UserNotificationService {
         ];
         return defs;
     }
-
 }
 
 export class UserNotification {
@@ -270,13 +292,13 @@ export class UserNotification {
 
 enum NotificationTypeEnum {
     UserNotification,
-    UserMention
+    UserMention,
 }
 
 export class NotificationSoundDefinition {
-
     constructor(
         public readonly id: string,
         public readonly path: string,
-        public readonly name: string) { }
+        public readonly name: string,
+    ) {}
 }

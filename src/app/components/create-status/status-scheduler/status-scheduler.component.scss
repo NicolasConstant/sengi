@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .scheduler {
     background-color: $scheduler-background;
@@ -15,7 +15,7 @@
             display: none;
         }
 
-        &:focus{
+        &:focus {
             border: 1px solid $scheduler-background;
             outline: 0;
         }
@@ -28,6 +28,6 @@
             color: var(--scheduler-text-hover);
         }
 
-        margin-left: 5px;        
+        margin-left: 5px;
     }
 }

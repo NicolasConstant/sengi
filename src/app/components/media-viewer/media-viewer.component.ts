@@ -1,4 +1,16 @@
-import { Component, OnInit, ElementRef, OnDestroy, ChangeDetectionStrategy, inject, viewChild, output, input, effect, signal } from '@angular/core';
+import {
+    Component,
+    OnInit,
+    ElementRef,
+    OnDestroy,
+    ChangeDetectionStrategy,
+    inject,
+    viewChild,
+    output,
+    input,
+    effect,
+    signal,
+} from '@angular/core';
 import { SafeHtml } from '@angular/platform-browser';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTimes, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons';
@@ -7,16 +19,15 @@ import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 import { OpenMediaEvent } from '../../models/common.model';
 import { Attachment, PleromaAttachment } from '../../services/models/mastodon.interfaces';
 
-
 @Component({
     selector: 'app-media-viewer',
     templateUrl: './media-viewer.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./media-viewer.component.scss'],
     host: {
-        '(document:keydown)': 'handleKeyboardEvent($event)'
+        '(document:keydown)': 'handleKeyboardEvent($event)',
     },
-    imports: [FaIconComponent]
+    imports: [FaIconComponent],
 })
 export class MediaViewerComponent implements OnInit, OnDestroy {
     private readonly hotkeysService = inject(HotkeysService);
@@ -47,7 +58,6 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
                 this.html.set(value.iframe);
                 this.autoplayIframe();
             } else {
-
                 const wrappedAttachments: AttachmentsWrapper[] = [];
                 for (let i = 0; i < value.attachments.length; i++) {
                     wrappedAttachments.push(new AttachmentsWrapper(value.attachments[i], i));
@@ -75,7 +85,7 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
         this.close();
         return false;
     });
-  
+
     ngOnInit() {
         this.hotkeysService.add(this.escapeHotkey);
     }
@@ -125,7 +135,7 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
         event.stopPropagation();
         if (this.currentIndex() <= 0) return false;
 
-        this.currentIndex.update(i => i - 1);
+        this.currentIndex.update((i) => i - 1);
         this.setBrowsing();
 
         return false;
@@ -135,7 +145,7 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
         event.stopPropagation();
         if (this.currentIndex() >= this.openedMediaEvent()!.attachments.length - 1) return false;
 
-        this.currentIndex.update(i => i + 1);
+        this.currentIndex.update((i) => i + 1);
         this.setBrowsing();
 
         return false;
@@ -158,13 +168,13 @@ class AttachmentsWrapper implements Attachment {
     }
 
     id: string;
-    type: "image" | "video" | "gifv" | 'audio';
+    type: 'image' | 'video' | 'gifv' | 'audio';
     url: string;
     remote_url: string;
     preview_url: string;
     text_url: string;
     meta: any;
-    description: string;  
+    description: string;
     pleroma: PleromaAttachment;
 
     index: number;

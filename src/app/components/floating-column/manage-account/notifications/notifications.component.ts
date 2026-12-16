@@ -19,7 +19,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     templateUrl: './notifications.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./notifications.component.scss'],
-    imports: [NotificationComponent, WaitingAnimationComponent]
+    imports: [NotificationComponent, WaitingAnimationComponent],
 })
 export class NotificationsComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
@@ -47,8 +47,7 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
     private userNotificationServiceSub: Subscription;
     private lastId: string;
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     ngOnDestroy(): void {
         if (this.userNotificationServiceSub) {
@@ -64,14 +63,16 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
         this.notifications.set([]);
         this.userNotificationService.markNotificationAsRead(this.account.info);
 
-        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
-            this.processNewNotifications(userNotifications);
-            if (this.notifications().length < 20) this.scrolledToBottom();
-        });
+        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe(
+            (userNotifications: UserNotification[]) => {
+                this.processNewNotifications(userNotifications);
+                if (this.notifications().length < 20) this.scrolledToBottom();
+            },
+        );
     }
 
     private processNewNotifications(userNotifications: UserNotification[]) {
-        const userNotification = userNotifications.find(x => x.account.id === this.account.info.id);
+        const userNotification = userNotifications.find((x) => x.account.id === this.account.info.id);
         if (!userNotification) return;
 
         if (userNotification.notifications) {
@@ -79,15 +80,14 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
             for (const n of orderedNotifications) {
                 const cwPolicy = this.toolsService.checkContentWarning(n.status);
                 const notificationWrapper = new NotificationWrapper(n, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
-                if (!this.notifications().find(x => x.wrapperId === notificationWrapper.wrapperId)) {
-                    this.notifications.update(arr => [notificationWrapper, ...arr]);
+                if (!this.notifications().find((x) => x.wrapperId === notificationWrapper.wrapperId)) {
+                    this.notifications.update((arr) => [notificationWrapper, ...arr]);
                 }
             }
         }
         this.lastId = userNotification.lastNotificationsId;
         this.userNotificationService.markNotificationAsRead(this.account.info);
     }
-
 
     onScroll() {
         const element = this.statustream().nativeElement as HTMLElement;
@@ -105,7 +105,8 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
         this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
 
-        this.mastodonService.getNotifications(this.account.info, ['mention'], this.lastId)
+        this.mastodonService
+            .getNotifications(this.account.info, ['mention'], this.lastId)
             .then((notifications: Notification[]) => {
                 if (notifications.length === 0) {
                     this.maxReached = true;
@@ -115,19 +116,19 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
                 for (const s of notifications) {
                     const cwPolicy = this.toolsService.checkContentWarning(s.status);
                     const wrapper = new NotificationWrapper(s, this.account.info, cwPolicy.applyCw, cwPolicy.hide);
-                    if (!this.notifications().find(x => x.wrapperId === wrapper.wrapperId)) {
-                        this.notifications.update(arr => [...arr, wrapper]);
+                    if (!this.notifications().find((x) => x.wrapperId === wrapper.wrapperId)) {
+                        this.notifications.update((arr) => [...arr, wrapper]);
                     }
                 }
 
                 this.lastId = notifications[notifications.length - 1].id;
             })
-            .catch(err => {
+            .catch((err) => {
                 this.scrolledErrorOccured = true;
                 setTimeout(() => {
                     this.scrolledErrorOccured = false;
                 }, 5000);
-                
+
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {

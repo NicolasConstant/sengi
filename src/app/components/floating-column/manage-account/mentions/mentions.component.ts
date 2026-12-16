@@ -12,13 +12,12 @@ import { TimelineBase } from '../../../../components/common/timeline-base';
 import { StatusComponent } from '../../../stream/status/status.component';
 import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
-
 @Component({
     selector: 'app-mentions',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './mentions.component.scss'],
-    imports: [StatusComponent, WaitingAnimationComponent]
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
 export class MentionsComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly toolsService: ToolsService;
@@ -39,16 +38,15 @@ export class MentionsComponent extends TimelineBase implements OnInit, OnDestroy
         return this._account;
     }
 
-    private userNotificationServiceSub: Subscription;    
+    private userNotificationServiceSub: Subscription;
 
     constructor() {
         const toolsService = inject(ToolsService);
         const notificationService = inject(NotificationService);
         const mastodonService = inject(MastodonWrapperService);
 
-
         super(toolsService, notificationService, mastodonService);
-    
+
         this.toolsService = toolsService;
         this.notificationService = notificationService;
         this.mastodonService = mastodonService;
@@ -72,23 +70,25 @@ export class MentionsComponent extends TimelineBase implements OnInit, OnDestroy
         this.statuses.set([]);
         this.userNotificationService.markMentionsAsRead(this.account);
 
-        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
-            this.processNewMentions(userNotifications);
-            if (this.statuses().length < 20) this.scrolledToBottom();
-        });
+        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe(
+            (userNotifications: UserNotification[]) => {
+                this.processNewMentions(userNotifications);
+                if (this.statuses().length < 20) this.scrolledToBottom();
+            },
+        );
     }
 
     private processNewMentions(userNotifications: UserNotification[]) {
-        const userNotification = userNotifications.find(x => x.account.id === this.account.id);
+        const userNotification = userNotifications.find((x) => x.account.id === this.account.id);
         if (!userNotification) return;
 
         if (userNotification.mentions) {
-            const orderedMentions = [...userNotification.mentions.map(x => x.status)].reverse();
+            const orderedMentions = [...userNotification.mentions.map((x) => x.status)].reverse();
             for (const m of orderedMentions) {
-                if (m && !this.statuses().find(x => x.status.id === m.id)) {
+                if (m && !this.statuses().find((x) => x.status.id === m.id)) {
                     const cwPolicy = this.toolsService.checkContentWarning(m);
                     const statusWrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.update(arr => [statusWrapper, ...arr]);
+                    this.statuses.update((arr) => [statusWrapper, ...arr]);
                 }
             }
         }
@@ -97,17 +97,18 @@ export class MentionsComponent extends TimelineBase implements OnInit, OnDestroy
     }
 
     protected getNextStatuses(): Promise<Status[]> {
-        return this.mastodonService.getNotifications(this.account, ['follow', 'favourite', 'reblog', 'poll', 'move', 'update'], this.lastId)
-             .then((result: Notification[]) => {
-                const statuses = result.map(x => x.status);
-                                 
-                 this.lastId = result[result.length - 1].id;
- 
-                 return statuses;
-             });
-     }
-   
+        return this.mastodonService
+            .getNotifications(this.account, ['follow', 'favourite', 'reblog', 'poll', 'move', 'update'], this.lastId)
+            .then((result: Notification[]) => {
+                const statuses = result.map((x) => x.status);
+
+                this.lastId = result[result.length - 1].id;
+
+                return statuses;
+            });
+    }
+
     protected scrolledToTop() {}
 
-    protected statusProcessOnGoToTop(){}
+    protected statusProcessOnGoToTop() {}
 }

@@ -1,56 +1,68 @@
 <div class="panel" [class.comrade__background]="isComrade()">
-  <h3 class="panel__title" [class.comrade__text]="isComrade()">Add new account</h3>
+    <h3 class="panel__title" [class.comrade__text]="isComrade()">Add new account</h3>
 
-  <div class="panel__content">
-    @if (isComrade()) {
-      <h2 class="comrade__title">Welcome Comrade!</h2>
-    }
-    <form (ngSubmit)="onSubmit()">
-      <label for="instance" [class.comrade__text]="isComrade()">Please provide your @if (isComrade()) {
-        <span>comrade</span>
-      }
-    instance:</label>
+    <div class="panel__content">
+        @if (isComrade()) {
+            <h2 class="comrade__title">Welcome Comrade!</h2>
+        }
+        <form (ngSubmit)="onSubmit()">
+            <label for="instance" [class.comrade__text]="isComrade()"
+                >Please provide your
+                @if (isComrade()) {
+                    <span>comrade</span>
+                }
+                instance:</label
+            >
 
-    <div>
-      <input type="text" id="instance" class="form-control form-control-sm form-with-button"
-        [(ngModel)]="setInstance" name="instance" [class.comrade__input]="isComrade()"
-        placeholder="mastodon.social" />
+            <div>
+                <input
+                    type="text"
+                    id="instance"
+                    class="form-control form-control-sm form-with-button"
+                    [(ngModel)]="setInstance"
+                    name="instance"
+                    [class.comrade__input]="isComrade()"
+                    placeholder="mastodon.social"
+                />
 
-        <button type="submit" class="form-button"
-          title="add account"
-          [class.comrade__button]="isComrade">
+                <button type="submit" class="form-button" title="add account" [class.comrade__button]="isComrade">
+                    @if (!isLoading() && !this.isInstanceMultiAccountLoading()) {
+                        <span>Submit</span>
+                    }
+                    @if (!isLoading() && this.isInstanceMultiAccountLoading()) {
+                        <span class="faq__warning">See FAQ</span>
+                    }
+                    @if (isLoading()) {
+                        <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+                    }
+                </button>
+            </div>
+        </form>
 
-          @if (!isLoading() && !this.isInstanceMultiAccountLoading()) {
-            <span>Submit</span>
-          }
-          @if (!isLoading() && this.isInstanceMultiAccountLoading()) {
-            <span class="faq__warning">See FAQ</span>
-          }
-          @if (isLoading()) {
-            <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-          }
-        </button>
+        @if (isComrade) {
+            <div class="comrade__video">
+                <iframe
+                    width="300"
+                    height="170"
+                    src="https://www.youtube.com/embed/NzBjnoRG7Mo?feature=oembed&autoplay=1&auto_play=1"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                ></iframe>
+            </div>
+        }
 
-      </div>
-    </form>
-
-    @if (isComrade) {
-      <div class="comrade__video">
-        <iframe width="300" height="170"
-          src="https://www.youtube.com/embed/NzBjnoRG7Mo?feature=oembed&autoplay=1&auto_play=1" frameborder="0"
-          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen></iframe>
-      </div>
-    }
-
-    @if (isInstanceMultiAccount()) {
-      <div class="faq">
-        <p>
-          FAQ<br/>
-          <a href="https://github.com/NicolasConstant/sengi/wiki/How-to-add-multiple-accounts-from-the-same-instance" target="_blank">How to add multiple accounts from the same instance?</a>
-        </p>
-      </div>
-    }
-
-  </div>
+        @if (isInstanceMultiAccount()) {
+            <div class="faq">
+                <p>
+                    FAQ<br />
+                    <a
+                        href="https://github.com/NicolasConstant/sengi/wiki/How-to-add-multiple-accounts-from-the-same-instance"
+                        target="_blank"
+                        >How to add multiple accounts from the same instance?</a
+                    >
+                </p>
+            </div>
+        }
+    </div>
 </div>

@@ -49,7 +49,8 @@ export abstract class TimelineBase extends BrowseBase {
     constructor(
         protected readonly toolsService: ToolsService,
         protected readonly notificationService: NotificationService,
-        protected readonly mastodonService: MastodonWrapperService) {
+        protected readonly mastodonService: MastodonWrapperService,
+    ) {
         super();
     }
 
@@ -90,11 +91,11 @@ export abstract class TimelineBase extends BrowseBase {
                     for (const s of status) {
                         const cwPolicy = this.toolsService.checkContentWarning(s);
                         const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                        this.statuses.update(arr => [...arr, wrapper]);
+                        this.statuses.update((arr) => [...arr, wrapper]);
                     }
                 }
 
-                if(this.lastCallReachedMax){
+                if (this.lastCallReachedMax) {
                     this.maxReached = true;
                 }
             })

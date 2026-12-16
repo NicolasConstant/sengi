@@ -8,19 +8,17 @@ import { AccountEmojiPipe } from '../../../pipes/account-emoji.pipe';
     templateUrl: './account.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./account.component.scss'],
-    imports: [AccountEmojiPipe]
+    imports: [AccountEmojiPipe],
 })
 export class AccountComponent implements OnInit {
-
     readonly account = input<Account>();
     readonly accountSelected = output<Account>();
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    selected(): boolean{
+    selected(): boolean {
         this.accountSelected.emit(this.account());
         return false;
     }

@@ -1,10 +1,23 @@
-import { Component, OnInit, Input, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal } from '@angular/core';
+import {
+    Component,
+    OnInit,
+    Input,
+    OnDestroy,
+    ElementRef,
+    ChangeDetectionStrategy,
+    inject,
+    input,
+    output,
+    viewChild,
+    EventEmitter,
+    signal,
+} from '@angular/core';
 import { Subscription, Observable } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
 import { ToolsService } from '../../../services/tools.service';
-import { Account } from "../../../services/models/mastodon.interfaces";
+import { Account } from '../../../services/models/mastodon.interfaces';
 import { NotificationService } from '../../../services/notification.service';
 import { FollowingResult } from '../../../services/mastodon.service';
 import { scrollToTopAnimated } from '../../../tools/scroll.tools';
@@ -16,13 +29,12 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     templateUrl: './user-follows.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./user-follows.component.scss'],
-    imports: [AccountComponent, WaitingAnimationComponent]
+    imports: [AccountComponent, WaitingAnimationComponent],
 })
 export class UserFollowsComponent implements OnInit, OnDestroy {
     private readonly notificationService = inject(NotificationService);
     private readonly toolsService = inject(ToolsService);
     private readonly mastodonService = inject(MastodonWrapperService);
-
 
     private _type: 'follows' | 'followers';
     private _currentAccount: string;
@@ -64,14 +76,14 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
         if (refreshEventEmitter) {
             this.refreshSubscription = refreshEventEmitter.subscribe(() => {
                 this.refresh();
-            })
+            });
         }
 
         const goToTopEventEmitter = this.goToTopEventEmitter();
         if (goToTopEventEmitter) {
             this.goToTopSubscription = goToTopEventEmitter.subscribe(() => {
                 this.goToTop();
-            })
+            });
         }
     }
 
@@ -87,7 +99,8 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
             this.isLoading.set(true);
 
             const currentAccount = this.toolsService.getSelectedAccounts()[0];
-            this.toolsService.findAccount(currentAccount, accountName)
+            this.toolsService
+                .findAccount(currentAccount, accountName)
                 .then((acc: Account) => {
                     if (type === 'followers') {
                         return this.mastodonService.getFollowers(currentAccount, acc.id, null, null);
@@ -101,7 +114,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
                     this.maxId = result.maxId;
                     this.accounts.set(result.follows);
                 })
-                .catch(err => {
+                .catch((err) => {
                     this.notificationService.notifyHttpError(err, currentAccount);
                 })
                 .then(() => {
@@ -117,7 +130,8 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
         this.isProcessingInfiniteScroll = true;
 
         const currentAccount = this.toolsService.getSelectedAccounts()[0];
-        this.toolsService.findAccount(currentAccount, this._currentAccount)
+        this.toolsService
+            .findAccount(currentAccount, this._currentAccount)
             .then((acc: Account) => {
                 if (this._type === 'followers') {
                     return this.mastodonService.getFollowers(currentAccount, acc.id, this.maxId, null);
@@ -128,7 +142,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
                 }
             })
             .then((result: FollowingResult) => {
-                if(!result) return;
+                if (!result) return;
 
                 const accounts = result.follows;
 
@@ -136,13 +150,13 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
                     this.maxReached = true;
                     return;
                 }
-                
+
                 for (const a of accounts) {
-                    this.accounts.update(arr => [...arr, a]);
+                    this.accounts.update((arr) => [...arr, a]);
                 }
 
                 this.maxId = result.maxId;
-                if(!this.maxId) {
+                if (!this.maxId) {
                     this.maxReached = true;
                 }
             })
@@ -160,7 +174,7 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
             });
     }
 
-    refresh(): any {        
+    refresh(): any {
         this.load(this._type, this._currentAccount);
     }
 
@@ -189,5 +203,4 @@ export class UserFollowsComponent implements OnInit, OnDestroy {
     private scrolledErrorOccured = false;
     private maxReached = false;
     private isProcessingInfiniteScroll = false;
-
 }

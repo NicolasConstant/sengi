@@ -17,7 +17,7 @@ import { StatusComponent } from '../../stream/status/status.component';
     templateUrl: './search.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./search.component.scss'],
-    imports: [FormsModule, WaitingAnimationComponent, AccountComponent, StatusComponent]
+    imports: [FormsModule, WaitingAnimationComponent, AccountComponent, StatusComponent],
 })
 export class SearchComponent implements OnInit {
     private readonly notificationService = inject(NotificationService);
@@ -69,7 +69,7 @@ export class SearchComponent implements OnInit {
     }
 
     processAndBrowseAccount(account: Account): boolean {
-        if(account){
+        if (account) {
             const fullHandle = this.toolsService.getAccountFullHandle(account);
             this.browseAccountEvent.emit(fullHandle);
         }
@@ -87,31 +87,40 @@ export class SearchComponent implements OnInit {
 
         this.lastAccountUsed = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.getInstanceInfo(this.lastAccountUsed)
-            .then(instance => {
+        this.toolsService
+            .getInstanceInfo(this.lastAccountUsed)
+            .then((instance) => {
                 let version: 'v1' | 'v2' = 'v1';
                 if (instance.major >= 3) version = 'v2';
-                return this.mastodonService.search(this.lastAccountUsed, data, version, true)
+                return this.mastodonService.search(this.lastAccountUsed, data, version, true);
             })
             .then((results: Results) => {
                 if (results) {
                     this.accounts.set(results.accounts.slice(0, 7));
                     this.hashtags.set(results.hashtags);
 
-                    if(data && data[0] === '#' && !this.hashtags().map(x => x.toLowerCase()).includes(data.replace('#', '').toLowerCase())){
-                        this.hashtags.update(arr => [data.replace('#', ''), ...arr]);
+                    if (
+                        data &&
+                        data[0] === '#' &&
+                        !this.hashtags()
+                            .map((x) => x.toLowerCase())
+                            .includes(data.replace('#', '').toLowerCase())
+                    ) {
+                        this.hashtags.update((arr) => [data.replace('#', ''), ...arr]);
                     }
 
                     for (const status of results.statuses) {
                         const cwPolicy = this.toolsService.checkContentWarning(status);
                         const statusWrapper = new StatusWrapper(cwPolicy.status, this.lastAccountUsed, cwPolicy.applyCw, cwPolicy.hide);
-                        this.statuses.update(arr => [...arr, statusWrapper]);
+                        this.statuses.update((arr) => [...arr, statusWrapper]);
                     }
                 }
             })
             .catch((err: HttpErrorResponse) => {
                 this.notificationService.notifyHttpError(err, this.lastAccountUsed);
             })
-            .then(() => { this.isLoading.set(false); });
+            .then(() => {
+                this.isLoading.set(false);
+            });
     }
 }

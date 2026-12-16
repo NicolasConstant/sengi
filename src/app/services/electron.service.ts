@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class MyElectronService {
     detectedLangSubject = new Subject<DetectedLang[]>();
@@ -10,7 +10,7 @@ export class MyElectronService {
     constructor() {
         try {
             if ((<any>window).api) {
-                (<any>window).api.receive("detectedLang", (data) => {
+                (<any>window).api.receive('detectedLang', (data) => {
                     const result = [];
                     for (const l of data) {
                         const newLang = new DetectedLang(l[0], l[1]);
@@ -19,21 +19,19 @@ export class MyElectronService {
                     this.detectedLangSubject.next(result);
                 });
             }
-        }
-        catch (err) {
+        } catch (err) {
             console.error(err);
         }
 
-        this.detectLang("ceci est une phrase");
+        this.detectLang('ceci est une phrase');
     }
 
     setLang(lang: string) {
         try {
             if ((<any>window).api) {
-                (<any>window).api.send("changeSpellchecker", lang);
+                (<any>window).api.send('changeSpellchecker', lang);
             }
-        }
-        catch (err) {
+        } catch (err) {
             console.error(err);
         }
     }
@@ -41,10 +39,9 @@ export class MyElectronService {
     detectLang(text: string) {
         try {
             if ((<any>window).api) {
-                (<any>window).api.send("detectLang", text);
+                (<any>window).api.send('detectLang', text);
             }
-        }
-        catch (err) {
+        } catch (err) {
             console.error(err);
         }
     }
@@ -53,6 +50,6 @@ export class MyElectronService {
 export class DetectedLang {
     constructor(
         public lang: string,
-        public score: number
+        public score: number,
     ) {}
 }

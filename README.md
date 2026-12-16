@@ -1,16 +1,14 @@
 ![GitHub release](https://img.shields.io/github/release/nicolasconstant/sengi.svg?style=flat-square) [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg?style=flat-square)](https://www.gnu.org/licenses/agpl-3.0) ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/nicolasconstant/sengi/build-and-test.yaml?style=flat-square)
 
-
- 
 ## Introduction
 
-Sengi is a **Mastodon** and **Pleroma** desktop focused client. It takes inspiration from the old Tweetdeck [client](https://static.makeuseof.com/wp-content/uploads/2012/02/muo-tweetdeck2b.png), the new Tweetdeck webapp and Mastodon UI. 
+Sengi is a **Mastodon** and **Pleroma** desktop focused client. It takes inspiration from the old Tweetdeck [client](https://static.makeuseof.com/wp-content/uploads/2012/02/muo-tweetdeck2b.png), the new Tweetdeck webapp and Mastodon UI.
 
 It is strongly focused on the following points:
 
-  * Heavily oriented on multi-accounts usage 
-  * Desktop based interactions (right click, left click, etc)
-  * One column at a time display (leave it on the side of your screen, and keep an eye on it while doing your other stuff)
+- Heavily oriented on multi-accounts usage
+- Desktop based interactions (right click, left click, etc)
+- One column at a time display (leave it on the side of your screen, and keep an eye on it while doing your other stuff)
 
 It is released as a **browser webapp** and also packaged as an **cross-platform desktop application** (Mac, Windows, and Linux).
 
@@ -39,11 +37,11 @@ docker run -d -p 80:80 nicolasconstant/sengi
 Find more informations [here](https://github.com/NicolasConstant/sengi/blob/master/DOCKER.md).
 
 The docker image also provide a landing page so that you can open a pop-up really easily. <br />
-It's available in ```https://your-host/start/index.html```
+It's available in `https://your-host/start/index.html`
 
 ## Contact
 
-  * [Official Sengi Account](https://mastodon.social/@sengi_app)
+- [Official Sengi Account](https://mastodon.social/@sengi_app)
 
 ## Contribute
 
@@ -64,15 +62,15 @@ npm run format:check # verify formatting without writing files
 
 Install the following extensions:
 
-* [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) (`dbaeumer.vscode-eslint`) — lints TypeScript and Angular templates, including inline templates
-* [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) (`esbenp.prettier-vscode`) — formats on save (use this one, not the deprecated `prettier.prettier-vscode` variant)
-* [Stylelint](https://marketplace.visualstudio.com/items?itemName=stylelint.vscode-stylelint) (`stylelint.vscode-stylelint`, optional) — SCSS lint feedback in the editor
+- [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) (`dbaeumer.vscode-eslint`) — lints TypeScript and Angular templates, including inline templates
+- [Prettier - Code formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) (`esbenp.prettier-vscode`) — formats on save (use this one, not the deprecated `prettier.prettier-vscode` variant)
+- [Stylelint](https://marketplace.visualstudio.com/items?itemName=stylelint.vscode-stylelint) (`stylelint.vscode-stylelint`, optional) — SCSS lint feedback in the editor
 
 The repository already contains a `.vscode/settings.json` which wires everything up, so no manual configuration is needed:
 
-* `editor.formatOnSave` is enabled, with Prettier as the default formatter for TypeScript, HTML and SCSS
-* ESLint reads the flat config (`eslint.config.js`) and applies available fixes on save
-* Stylelint validates `.scss` files
+- `editor.formatOnSave` is enabled, with Prettier as the default formatter for TypeScript, HTML and SCSS
+- ESLint reads the flat config (`eslint.config.js`) and applies available fixes on save
+- Stylelint validates `.scss` files
 
 Once the extensions are installed, opening the project provides in-editor linting and automatic formatting out of the box.
 
@@ -84,17 +82,14 @@ This project is licensed under the AGPLv3 License - see [LICENSE](https://github
 
 See [credits](https://github.com/NicolasConstant/sengi/blob/master/CREDITS.md)
 
-## Dependencies 
+## Dependencies
 
-  * [Angular 22](https://github.com/angular/angular)
-  * [NGXS](https://github.com/ngxs/store)
-  * [SASS](https://github.com/sass/dart-sass)
+- [Angular 22](https://github.com/angular/angular)
+- [NGXS](https://github.com/ngxs/store)
+- [SASS](https://github.com/sass/dart-sass)
 
 ## What's a sengi?!
 
-It's a little [elephant shrew](https://en.wikipedia.org/wiki/Elephant_shrew) from Africa: 
+It's a little [elephant shrew](https://en.wikipedia.org/wiki/Elephant_shrew) from Africa:
 
 ![Rhynchocyon petersi](https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Rhynchocyon_petersi_from_side.jpg/400px-Rhynchocyon_petersi_from_side.jpg)
-
-
-

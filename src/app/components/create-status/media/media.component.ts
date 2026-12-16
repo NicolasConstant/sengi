@@ -15,7 +15,7 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     templateUrl: './media.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./media.component.scss'],
-    imports: [WaitingAnimationComponent, FaIconComponent, FormsModule]
+    imports: [WaitingAnimationComponent, FaIconComponent, FormsModule],
 })
 export class MediaComponent implements OnInit, OnDestroy {
     private readonly store = inject(Store);
@@ -30,8 +30,7 @@ export class MediaComponent implements OnInit, OnDestroy {
     private accountSub: Subscription;
 
     constructor() {
-            
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
@@ -40,7 +39,7 @@ export class MediaComponent implements OnInit, OnDestroy {
         });
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
-            const selectedAccount = accounts.filter(x => x.isSelected)[0];
+            const selectedAccount = accounts.filter((x) => x.isSelected)[0];
             this.mediaService.migrateMedias(selectedAccount);
         });
     }
@@ -56,7 +55,7 @@ export class MediaComponent implements OnInit, OnDestroy {
     }
 
     updateMedia(media: MediaWrapper): boolean {
-        if(media.description === null || media.description === undefined) return false;
+        if (media.description === null || media.description === undefined) return false;
 
         const account = this.toolsService.getSelectedAccounts()[0];
         this.mediaService.update(account, media);
@@ -64,10 +63,10 @@ export class MediaComponent implements OnInit, OnDestroy {
     }
 
     getName(media: MediaWrapper): string {
-        if(media && media.file && media.file.name){
+        if (media && media.file && media.file.name) {
             return media.file.name;
         }
-        if(media.attachment && media.attachment.description){
+        if (media.attachment && media.attachment.description) {
             return media.attachment.description;
         }
     }

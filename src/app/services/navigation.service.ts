@@ -12,7 +12,7 @@ export class NavigationService {
     columnSelectedSubject = new BehaviorSubject<number>(-1);
     enableDraggableIconMenu = new BehaviorSubject<boolean>(false);
 
-    constructor() { }
+    constructor() {}
 
     openColumnEditor(acc: AccountWrapper) {
         this.accountToManage = acc;
@@ -24,7 +24,7 @@ export class NavigationService {
         this.enableDraggableIconMenu.next(draggable);
     }
 
-    openPanel(type: LeftPanelType){
+    openPanel(type: LeftPanelType) {
         const newEvent = new OpenLeftPanelEvent(type);
         this.activatedPanelSubject.next(newEvent);
     }
@@ -41,12 +41,12 @@ export class NavigationService {
         this.activatedPanelSubject.next(newEvent);
     }
 
-    redraft(status: StatusWrapper){
-        const newEvent = new OpenLeftPanelEvent(LeftPanelType.CreateNewStatus, LeftPanelAction.Redraft, null, status);// statusContent.replace(/<[^>]*>/g, ''));
+    redraft(status: StatusWrapper) {
+        const newEvent = new OpenLeftPanelEvent(LeftPanelType.CreateNewStatus, LeftPanelAction.Redraft, null, status); // statusContent.replace(/<[^>]*>/g, ''));
         this.activatedPanelSubject.next(newEvent);
     }
 
-    edit(status: StatusWrapper){
+    edit(status: StatusWrapper) {
         const newEvent = new OpenLeftPanelEvent(LeftPanelType.EditStatus, LeftPanelAction.Edit, null, status);
         this.activatedPanelSubject.next(newEvent);
     }
@@ -59,7 +59,7 @@ export class NavigationService {
         return this.accountToManage;
     }
 
-    openMedia(openMediaEvent: OpenMediaEvent): void{
+    openMedia(openMediaEvent: OpenMediaEvent): void {
         this.activatedMediaSubject.next(openMediaEvent);
     }
 }
@@ -69,8 +69,8 @@ export class OpenLeftPanelEvent {
         public type: LeftPanelType,
         public action: LeftPanelAction = LeftPanelAction.None,
         public userHandle: string = null,
-        public status: StatusWrapper = null) {
-    }
+        public status: StatusWrapper = null,
+    ) {}
 }
 
 export enum LeftPanelAction {

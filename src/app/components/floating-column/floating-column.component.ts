@@ -20,11 +20,19 @@ import { ScheduledStatusesComponent } from './scheduled-statuses/scheduled-statu
     templateUrl: './floating-column.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./floating-column.component.scss'],
-    imports: [StreamOverlayComponent, FaIconComponent, ManageAccountComponent, AddNewStatusComponent, AddNewAccountComponent, SearchComponent, SettingsComponent, ScheduledStatusesComponent]
+    imports: [
+        StreamOverlayComponent,
+        FaIconComponent,
+        ManageAccountComponent,
+        AddNewStatusComponent,
+        AddNewAccountComponent,
+        SearchComponent,
+        SettingsComponent,
+        ScheduledStatusesComponent,
+    ],
 })
 export class FloatingColumnComponent implements OnInit, OnDestroy {
     private readonly navigationService = inject(NavigationService);
-
 
     faTimes = faTimes;
     readonly overlayActive = signal<boolean>(false);
@@ -66,8 +74,8 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
                     } else {
                         this.isDirectMention.set(event.action === LeftPanelAction.DM);
                         this.userHandle.set(event.userHandle);
-                        
-                        if(event.type === LeftPanelType.CreateNewStatus){
+
+                        if (event.type === LeftPanelType.CreateNewStatus) {
                             this.redraftedStatus.set(event.status);
                             this.statusToEdit.set(null);
                         } else {
@@ -155,5 +163,4 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
         this.overlayActive.set(false);
         return false;
     }
-
 }

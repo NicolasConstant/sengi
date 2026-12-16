@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "panel";
+@import 'variables';
+@import 'commons';
+@import 'panel';
 
 .stream-edition {
     display: block;
@@ -46,8 +46,8 @@
         display: block;
         width: $stream-column-width;
         height: calc(#{$stream-header-height} - 1px);
-        background-color: $column-header-background-color;        
-        text-decoration: none; 
+        background-color: $column-header-background-color;
+        text-decoration: none;
         color: var(--stream-column-selector-color);
         position: relative;
 
@@ -91,7 +91,7 @@
             &--only {
                 top: 13px;
             }
-        }        
+        }
 
         &--subtitle {
             color: $font-link-primary-hover;
@@ -123,13 +123,11 @@
     width: 320px;
 }
 
-
 // .stream-overlay {
 //     float: right;
 //     width: $stream-column-width;
 //     height: calc(100%);
 // }
-
 
 // .stream-toots {
 //     height: calc(100% - 30px);

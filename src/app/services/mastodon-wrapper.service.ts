@@ -1,7 +1,24 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngxs/store';
 
-import { Account, Status, Results, Context, Relationship, Instance, Attachment, Notification, List, Poll, Emoji, Conversation, ScheduledStatus, TokenData, Tag, Translation } from "./models/mastodon.interfaces";
+import {
+    Account,
+    Status,
+    Results,
+    Context,
+    Relationship,
+    Instance,
+    Attachment,
+    Notification,
+    List,
+    Poll,
+    Emoji,
+    Conversation,
+    ScheduledStatus,
+    TokenData,
+    Tag,
+    Translation,
+} from './models/mastodon.interfaces';
 import { AccountInfo, UpdateAccount } from '../states/accounts.state';
 import { StreamTypeEnum, StreamElement } from '../states/streams.state';
 import { FavoriteResult, VisibilityEnum, PollParameters, MastodonService, BookmarkResult, FollowingResult } from './mastodon.service';
@@ -10,7 +27,7 @@ import { AppInfo, RegisteredAppsStateModel } from '../states/registered-apps.sta
 import { SettingsService } from './settings.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class MastodonWrapperService {
     private readonly settingsService = inject(SettingsService);
@@ -28,15 +45,14 @@ export class MastodonWrapperService {
         let isExpired = false;
         const storedAccountInfo = this.getStoreAccountInfo(accountInfo.id);
 
-        if (!storedAccountInfo || !(storedAccountInfo.token))
-            return Promise.resolve(accountInfo);
+        if (!storedAccountInfo || !storedAccountInfo.token) return Promise.resolve(accountInfo);
 
         try {
             if (storedAccountInfo.token.refresh_token) {
                 if (!storedAccountInfo.token.created_at || !storedAccountInfo.token.expires_in) {
                     isExpired = true;
                 } else {
-                    const nowEpoch = Date.now() / 1000 | 0;
+                    const nowEpoch = (Date.now() / 1000) | 0;
 
                     //Pleroma workaround
                     let expire_in = storedAccountInfo.token.expires_in;
@@ -53,11 +69,12 @@ export class MastodonWrapperService {
         }
 
         if (storedAccountInfo.token.refresh_token && isExpired) {
-            const app = this.getAllSavedApps().find(x => x.instance === storedAccountInfo.instance);
-            const p = this.authService.refreshToken(storedAccountInfo.instance, app.app.client_id, app.app.client_secret, storedAccountInfo.token.refresh_token)
+            const app = this.getAllSavedApps().find((x) => x.instance === storedAccountInfo.instance);
+            const p = this.authService
+                .refreshToken(storedAccountInfo.instance, app.app.client_id, app.app.client_secret, storedAccountInfo.token.refresh_token)
                 .then((tokenData: TokenData) => {
                     if (tokenData.refresh_token && !tokenData.created_at) {
-                        const nowEpoch = Date.now() / 1000 | 0;
+                        const nowEpoch = (Date.now() / 1000) | 0;
                         tokenData.created_at = nowEpoch;
                     }
 
@@ -66,7 +83,7 @@ export class MastodonWrapperService {
 
                     return storedAccountInfo;
                 })
-                .catch(err => {
+                .catch((err) => {
                     return Promise.resolve(storedAccountInfo);
                 });
 
@@ -88,7 +105,7 @@ export class MastodonWrapperService {
 
     private getStoreAccountInfo(accountId: string): AccountInfo {
         const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        return regAccounts.find(x => x.id === accountId);
+        return regAccounts.find((x) => x.id === accountId);
     }
 
     getInstance(instance: string): Promise<Instance> {
@@ -96,52 +113,101 @@ export class MastodonWrapperService {
     }
 
     translate(account: AccountInfo, statusId: string, lang: string): Promise<Translation> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.translate(refreshedAccount, statusId, lang);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.translate(refreshedAccount, statusId, lang);
+        });
     }
 
     retrieveAccountDetails(account: AccountInfo): Promise<Account> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.retrieveAccountDetails(refreshedAccount);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.retrieveAccountDetails(refreshedAccount);
+        });
     }
 
-    getTimeline(account: AccountInfo, type: StreamTypeEnum, max_id: string = null, since_id: string = null, limit: number = 20, tag: string = null, listId: string = null): Promise<Status[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getTimeline(refreshedAccount, type, max_id, since_id, limit, tag, listId);
-            });
+    getTimeline(
+        account: AccountInfo,
+        type: StreamTypeEnum,
+        max_id: string = null,
+        since_id: string = null,
+        limit: number = 20,
+        tag: string = null,
+        listId: string = null,
+    ): Promise<Status[]> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getTimeline(refreshedAccount, type, max_id, since_id, limit, tag, listId);
+        });
     }
 
-    getConversations(account: AccountInfo, max_id: string = null, since_id: string = null, min_id = null, limit: number = 20): Promise<Conversation[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getConversations(refreshedAccount, max_id, since_id, min_id, limit);
-            });
+    getConversations(
+        account: AccountInfo,
+        max_id: string = null,
+        since_id: string = null,
+        min_id = null,
+        limit: number = 20,
+    ): Promise<Conversation[]> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getConversations(refreshedAccount, max_id, since_id, min_id, limit);
+        });
     }
 
-    postNewStatus(account: AccountInfo, status: string, visibility: VisibilityEnum, spoiler: string = null, in_reply_to_id: string = null, mediaIds: string[], poll: PollParameters = null, scheduled_at: string = null, lang: string = null): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.postNewStatus(refreshedAccount, status, visibility, spoiler, in_reply_to_id, mediaIds, poll, scheduled_at, lang);
-            });
+    postNewStatus(
+        account: AccountInfo,
+        status: string,
+        visibility: VisibilityEnum,
+        spoiler: string = null,
+        in_reply_to_id: string = null,
+        mediaIds: string[],
+        poll: PollParameters = null,
+        scheduled_at: string = null,
+        lang: string = null,
+    ): Promise<Status> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.postNewStatus(
+                refreshedAccount,
+                status,
+                visibility,
+                spoiler,
+                in_reply_to_id,
+                mediaIds,
+                poll,
+                scheduled_at,
+                lang,
+            );
+        });
     }
 
-    editStatus(account: AccountInfo, statusId: string, status: string, visibility: VisibilityEnum, spoiler: string = null, in_reply_to_id: string = null, attachements: Attachment[], poll: PollParameters = null, scheduled_at: string = null, lang: string = null): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.editStatus(refreshedAccount, statusId, status, visibility, spoiler, in_reply_to_id, attachements, poll, scheduled_at, lang);
-            });
+    editStatus(
+        account: AccountInfo,
+        statusId: string,
+        status: string,
+        visibility: VisibilityEnum,
+        spoiler: string = null,
+        in_reply_to_id: string = null,
+        attachements: Attachment[],
+        poll: PollParameters = null,
+        scheduled_at: string = null,
+        lang: string = null,
+    ): Promise<Status> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.editStatus(
+                refreshedAccount,
+                statusId,
+                status,
+                visibility,
+                spoiler,
+                in_reply_to_id,
+                attachements,
+                poll,
+                scheduled_at,
+                lang,
+            );
+        });
     }
 
     getStatus(account: AccountInfo, statusId: string): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getStatus(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getStatus(refreshedAccount, statusId);
+        });
     }
 
     search(account: AccountInfo, query: string, version: 'v1' | 'v2', resolve: boolean = false): Promise<Results> {
@@ -149,10 +215,9 @@ export class MastodonWrapperService {
             query = this.processTwitterQuery(query);
         }
 
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.search(refreshedAccount, query, version, resolve);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.search(refreshedAccount, query, version, resolve);
+        });
     }
 
     private processTwitterQuery(query: string): string {
@@ -172,36 +237,51 @@ export class MastodonWrapperService {
         return `@${name}@${settings.twitterBridgeInstance}`;
     }
 
-    getAccountStatuses(account: AccountInfo, targetAccountId: number, onlyMedia: boolean, onlyPinned: boolean, excludeReplies: boolean, maxId: string, sinceId: string, limit: number = 20): Promise<Status[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getAccountStatuses(refreshedAccount, targetAccountId, onlyMedia, onlyPinned, excludeReplies, maxId, sinceId, limit);
-            });
+    getAccountStatuses(
+        account: AccountInfo,
+        targetAccountId: number,
+        onlyMedia: boolean,
+        onlyPinned: boolean,
+        excludeReplies: boolean,
+        maxId: string,
+        sinceId: string,
+        limit: number = 20,
+    ): Promise<Status[]> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getAccountStatuses(
+                refreshedAccount,
+                targetAccountId,
+                onlyMedia,
+                onlyPinned,
+                excludeReplies,
+                maxId,
+                sinceId,
+                limit,
+            );
+        });
     }
 
     getStatusContext(account: AccountInfo, targetStatusId: string): Promise<Context> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getStatusContext(refreshedAccount, targetStatusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getStatusContext(refreshedAccount, targetStatusId);
+        });
     }
 
     getRemoteStatusContext(instance: string, targetStatusId: string): Promise<Context> {
         return this.mastodonService.getRemoteStatusContext(instance, targetStatusId);
     }
 
-    getFavorites(account: AccountInfo, maxId: string = null): Promise<FavoriteResult> { //, minId: string = null
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getFavorites(refreshedAccount, maxId);
-            });
+    getFavorites(account: AccountInfo, maxId: string = null): Promise<FavoriteResult> {
+        //, minId: string = null
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getFavorites(refreshedAccount, maxId);
+        });
     }
 
     getBookmarks(account: AccountInfo, maxId: string = null): Promise<BookmarkResult> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getBookmarks(refreshedAccount, maxId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getBookmarks(refreshedAccount, maxId);
+        });
     }
 
     searchAccount(account: AccountInfo, query: string, limit: number = 40, following: boolean = false, resolve = true): Promise<Account[]> {
@@ -209,317 +289,278 @@ export class MastodonWrapperService {
             query = this.processTwitterQuery(query);
         }
 
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.searchAccount(refreshedAccount, query, limit, following, resolve);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.searchAccount(refreshedAccount, query, limit, following, resolve);
+        });
     }
 
     reblog(account: AccountInfo, status: Status): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.reblog(refreshedAccount, status);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.reblog(refreshedAccount, status);
+        });
     }
 
     unreblog(account: AccountInfo, status: Status): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unreblog(refreshedAccount, status);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unreblog(refreshedAccount, status);
+        });
     }
 
     favorite(account: AccountInfo, status: Status): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.favorite(refreshedAccount, status);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.favorite(refreshedAccount, status);
+        });
     }
 
     unfavorite(account: AccountInfo, status: Status): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unfavorite(refreshedAccount, status);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unfavorite(refreshedAccount, status);
+        });
     }
 
     bookmark(account: AccountInfo, status: Status): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.bookmark(refreshedAccount, status);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.bookmark(refreshedAccount, status);
+        });
     }
 
     unbookmark(account: AccountInfo, status: Status): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unbookmark(refreshedAccount, status);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unbookmark(refreshedAccount, status);
+        });
     }
 
     getRelationships(account: AccountInfo, accountsToRetrieve: Account[]): Promise<Relationship[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getRelationships(refreshedAccount, accountsToRetrieve);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getRelationships(refreshedAccount, accountsToRetrieve);
+        });
     }
 
     follow(currentlyUsedAccount: AccountInfo, account: Account): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.follow(refreshedAccount, account);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.follow(refreshedAccount, account);
+        });
     }
 
     unfollow(currentlyUsedAccount: AccountInfo, account: Account): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unfollow(refreshedAccount, account);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unfollow(refreshedAccount, account);
+        });
     }
 
     hideBoosts(currentlyUsedAccount: AccountInfo, account: Account): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.hideBoosts(refreshedAccount, account);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.hideBoosts(refreshedAccount, account);
+        });
     }
 
     unhideBoosts(currentlyUsedAccount: AccountInfo, account: Account): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unhideBoosts(refreshedAccount, account);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unhideBoosts(refreshedAccount, account);
+        });
     }
 
     followHashtag(currentlyUsedAccount: AccountInfo, hashtag: string): Promise<Tag> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.followHashtag(refreshedAccount, hashtag);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.followHashtag(refreshedAccount, hashtag);
+        });
     }
 
     unfollowHashtag(currentlyUsedAccount: AccountInfo, hashtag: string): Promise<Tag> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unfollowHashtag(refreshedAccount, hashtag);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unfollowHashtag(refreshedAccount, hashtag);
+        });
     }
 
     getHashtag(currentlyUsedAccount: AccountInfo, hashtag: string): Promise<Tag> {
-        return this.refreshAccountIfNeeded(currentlyUsedAccount)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getHashtag(refreshedAccount, hashtag);
-            });
+        return this.refreshAccountIfNeeded(currentlyUsedAccount).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getHashtag(refreshedAccount, hashtag);
+        });
     }
 
     uploadMediaAttachment(account: AccountInfo, file: File, description: string): Promise<Attachment> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.uploadMediaAttachment(refreshedAccount, file, description);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.uploadMediaAttachment(refreshedAccount, file, description);
+        });
     }
 
     updateMediaAttachment(account: AccountInfo, mediaId: string, description: string): Promise<Attachment> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.updateMediaAttachment(refreshedAccount, mediaId, description);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.updateMediaAttachment(refreshedAccount, mediaId, description);
+        });
     }
 
-    getNotifications(account: AccountInfo, excludeTypes: ('follow' | 'favourite' | 'reblog' | 'mention' | 'poll' | 'follow_request' | 'move' | 'update')[] = null, maxId: string = null, sinceId: string = null, limit: number = 15): Promise<Notification[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getNotifications(refreshedAccount, excludeTypes, maxId, sinceId, limit);
-            });
+    getNotifications(
+        account: AccountInfo,
+        excludeTypes: ('follow' | 'favourite' | 'reblog' | 'mention' | 'poll' | 'follow_request' | 'move' | 'update')[] = null,
+        maxId: string = null,
+        sinceId: string = null,
+        limit: number = 15,
+    ): Promise<Notification[]> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getNotifications(refreshedAccount, excludeTypes, maxId, sinceId, limit);
+        });
     }
 
     getLists(account: AccountInfo): Promise<StreamElement[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getLists(refreshedAccount);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getLists(refreshedAccount);
+        });
     }
 
     createList(account: AccountInfo, title: string): Promise<StreamElement> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.createList(refreshedAccount, title);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.createList(refreshedAccount, title);
+        });
     }
 
     deleteList(account: AccountInfo, listId: string): Promise<any> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.deleteList(refreshedAccount, listId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.deleteList(refreshedAccount, listId);
+        });
     }
 
     getListAccounts(account: AccountInfo, listId: string): Promise<Account[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getListAccounts(refreshedAccount, listId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getListAccounts(refreshedAccount, listId);
+        });
     }
 
     addAccountToList(account: AccountInfo, listId: string, accountId: number): Promise<any> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.addAccountToList(refreshedAccount, listId, accountId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.addAccountToList(refreshedAccount, listId, accountId);
+        });
     }
 
     removeAccountFromList(account: AccountInfo, listId: string, accountId: number): Promise<any> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.removeAccountFromList(refreshedAccount, listId, accountId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.removeAccountFromList(refreshedAccount, listId, accountId);
+        });
     }
 
     voteOnPoll(account: AccountInfo, pollId: string, pollSelection: number[]): Promise<Poll> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.voteOnPoll(refreshedAccount, pollId, pollSelection);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.voteOnPoll(refreshedAccount, pollId, pollSelection);
+        });
     }
 
     getPoll(account: AccountInfo, pollId: string): Promise<Poll> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getPoll(refreshedAccount, pollId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getPoll(refreshedAccount, pollId);
+        });
     }
 
     mute(account: AccountInfo, accounId: number): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.mute(refreshedAccount, accounId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.mute(refreshedAccount, accounId);
+        });
     }
 
     unmute(account: AccountInfo, accounId: number): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unmute(refreshedAccount, accounId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unmute(refreshedAccount, accounId);
+        });
     }
 
     block(account: AccountInfo, accounId: number): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.block(refreshedAccount, accounId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.block(refreshedAccount, accounId);
+        });
     }
 
     unblock(account: AccountInfo, accounId: number): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unblock(refreshedAccount, accounId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unblock(refreshedAccount, accounId);
+        });
     }
 
     blockDomain(account: AccountInfo, domain: string): Promise<void> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.blockDomain(refreshedAccount, domain);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.blockDomain(refreshedAccount, domain);
+        });
     }
 
     unblockDomain(account: AccountInfo, domain: string): Promise<void> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unblockDomain(refreshedAccount, domain);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unblockDomain(refreshedAccount, domain);
+        });
     }
 
     pinOnProfile(account: AccountInfo, statusId: string): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.pinOnProfile(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.pinOnProfile(refreshedAccount, statusId);
+        });
     }
 
     unpinFromProfile(account: AccountInfo, statusId: string): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unpinFromProfile(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unpinFromProfile(refreshedAccount, statusId);
+        });
     }
 
     muteConversation(account: AccountInfo, statusId: string): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.muteConversation(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.muteConversation(refreshedAccount, statusId);
+        });
     }
 
     unmuteConversation(account: AccountInfo, statusId: string): Promise<Status> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.unmuteConversation(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.unmuteConversation(refreshedAccount, statusId);
+        });
     }
 
     deleteStatus(account: AccountInfo, statusId: string): Promise<any> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.deleteStatus(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.deleteStatus(refreshedAccount, statusId);
+        });
     }
 
     getCustomEmojis(account: AccountInfo): Promise<Emoji[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getCustomEmojis(refreshedAccount);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getCustomEmojis(refreshedAccount);
+        });
     }
 
     getScheduledStatuses(account: AccountInfo): Promise<ScheduledStatus[]> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getScheduledStatuses(refreshedAccount);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getScheduledStatuses(refreshedAccount);
+        });
     }
 
     changeScheduledStatus(account: AccountInfo, statusId: string, scheduled_at: string): Promise<ScheduledStatus> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.changeScheduledStatus(refreshedAccount, statusId, scheduled_at);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.changeScheduledStatus(refreshedAccount, statusId, scheduled_at);
+        });
     }
 
     deleteScheduledStatus(account: AccountInfo, statusId: string): Promise<any> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.deleteScheduledStatus(refreshedAccount, statusId);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.deleteScheduledStatus(refreshedAccount, statusId);
+        });
     }
 
     getFollowing(account: AccountInfo, accountId: number, maxId: string, sinceId: string, limit: number = 40): Promise<FollowingResult> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getFollowing(refreshedAccount, accountId, maxId, sinceId, limit);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getFollowing(refreshedAccount, accountId, maxId, sinceId, limit);
+        });
     }
 
     getFollowers(account: AccountInfo, accountId: number, maxId: string, sinceId: string, limit: number = 40): Promise<FollowingResult> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.getFollowers(refreshedAccount, accountId, maxId, sinceId, limit);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getFollowers(refreshedAccount, accountId, maxId, sinceId, limit);
+        });
     }
 
     authorizeFollowRequest(account: AccountInfo, id: number): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.authorizeFollowRequest(refreshedAccount, id);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.authorizeFollowRequest(refreshedAccount, id);
+        });
     }
 
     rejectFollowRequest(account: AccountInfo, id: number): Promise<Relationship> {
-        return this.refreshAccountIfNeeded(account)
-            .then((refreshedAccount: AccountInfo) => {
-                return this.mastodonService.rejectFollowRequest(refreshedAccount, id);
-            });
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.rejectFollowRequest(refreshedAccount, id);
+        });
     }
 }

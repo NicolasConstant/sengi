@@ -1,4 +1,17 @@
-import { Component, OnInit, Input, Renderer2, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal, AfterViewInit } from '@angular/core';
+import {
+    Component,
+    OnInit,
+    Input,
+    Renderer2,
+    ElementRef,
+    ChangeDetectionStrategy,
+    inject,
+    input,
+    output,
+    viewChild,
+    signal,
+    AfterViewInit,
+} from '@angular/core';
 
 import { faAngleDown } from '@fortawesome/free-solid-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -8,7 +21,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     templateUrl: './databinded-text.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./databinded-text.component.scss'],
-    imports: [FaIconComponent]
+    imports: [FaIconComponent],
 })
 export class DatabindedTextComponent implements OnInit, AfterViewInit {
     private renderer = inject(Renderer2);
@@ -36,7 +49,7 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         // console.log(value);
 
         const parser = new DOMParser();
-        const dom = parser.parseFromString(value, 'text/html')
+        const dom = parser.parseFromString(value, 'text/html');
         this.isCollapsed.set([...dom.body.textContent].length > 600);
 
         this.processedText.set('');
@@ -46,7 +59,10 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         } while (value.includes('@<span class="">'));
 
         do {
-            value = value.replace('class="mention" rel="nofollow noopener" target="_blank">@', 'class="mention" rel="nofollow noopener" target="_blank">'); //Misskey sanitarization
+            value = value.replace(
+                'class="mention" rel="nofollow noopener" target="_blank">@',
+                'class="mention" rel="nofollow noopener" target="_blank">',
+            ); //Misskey sanitarization
         } while (value.includes('class="mention" rel="nofollow noopener" target="_blank">@'));
 
         do {
@@ -57,24 +73,31 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
 
         for (const section of linksSections) {
             if (!section.includes('href')) {
-                this.processedText.update(text => text + section);
+                this.processedText.update((text) => text + section);
                 continue;
             }
 
-            if (section.includes('class="mention hashtag"') || section.includes('class="hashtag"') || section.includes('target="_blank">#') || section.includes('rel="tag">')) {
+            if (
+                section.includes('class="mention hashtag"') ||
+                section.includes('class="hashtag"') ||
+                section.includes('target="_blank">#') ||
+                section.includes('rel="tag">')
+            ) {
                 try {
                     this.processHashtag(section);
-                }
-                catch (err) {
+                } catch (err) {
                     console.error('error processing hashtag');
                     console.error(value);
                 }
-
-            } else if (section.includes('class="u-url mention"') || section.includes('class="mention"') || section.includes('class="mention status-link"') || section.includes('class="h-card mention')) {
+            } else if (
+                section.includes('class="u-url mention"') ||
+                section.includes('class="mention"') ||
+                section.includes('class="mention status-link"') ||
+                section.includes('class="h-card mention')
+            ) {
                 try {
                     this.processUser(section);
-                }
-                catch (err) {
+                } catch (err) {
                     console.error('error processing mention');
                     console.error(value);
                 }
@@ -82,8 +105,7 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
                 try {
                     this.processLink(section);
                     //this.processedText += `<a ${section}`;
-                }
-                catch (err) {
+                } catch (err) {
                     console.error('error processing link');
                     console.error(value);
                 }
@@ -98,12 +120,20 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
 
     private processHashtag(section: string) {
         const extractedLinkAndNext = section.split('</a>');
-        const extractedHashtag = extractedLinkAndNext[0].split('#')[1].replace('<span class="article-type">', '').replace('<span>', '').replace('</span>', '');
+        const extractedHashtag = extractedLinkAndNext[0]
+            .split('#')[1]
+            .replace('<span class="article-type">', '')
+            .replace('<span>', '')
+            .replace('</span>', '');
         const extractedUrl = extractedLinkAndNext[0].split('href="')[1].split('"')[0];
 
         const classname = this.getClassNameForHastag(extractedHashtag);
-        this.processedText.update(text => text + `<a href="${extractedUrl}" class="${classname}" title="#${extractedHashtag}" target="_blank" rel="noopener noreferrer">#${extractedHashtag}</a>`);
-        if (extractedLinkAndNext[1]) this.processedText.update(text => text + extractedLinkAndNext[1]);
+        this.processedText.update(
+            (text) =>
+                text +
+                `<a href="${extractedUrl}" class="${classname}" title="#${extractedHashtag}" target="_blank" rel="noopener noreferrer">#${extractedHashtag}</a>`,
+        );
+        if (extractedLinkAndNext[1]) this.processedText.update((text) => text + extractedLinkAndNext[1]);
         this.hashtags.push(extractedHashtag);
     }
 
@@ -111,26 +141,36 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         let extractedAccountAndNext: string[];
         let extractedAccountName: string;
 
-        if (section.includes('<span class="mention">')) { //Friendica
+        if (section.includes('<span class="mention">')) {
+            //Friendica
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split('<span class="mention">')[1].split('</span>')[0];
-        } else if (section.includes('>@<span class="article-type">')) { //Remote status
+        } else if (section.includes('>@<span class="article-type">')) {
+            //Remote status
             extractedAccountAndNext = section.split('</a></span>');
-            extractedAccountName = extractedAccountAndNext[0].split('@<span class="article-type">')[1].replace('<span>', '').replace('</span>', '');
-        } else if (section.includes('class="u-url mention" rel="nofollow noopener noreferrer" target="_blank">@') && !section.includes('target="_blank">@<')) { //Misskey
+            extractedAccountName = extractedAccountAndNext[0]
+                .split('@<span class="article-type">')[1]
+                .replace('<span>', '')
+                .replace('</span>', '');
+        } else if (
+            section.includes('class="u-url mention" rel="nofollow noopener noreferrer" target="_blank">@') &&
+            !section.includes('target="_blank">@<')
+        ) {
+            //Misskey
             extractedAccountAndNext = section.split('</a>');
-            extractedAccountName = extractedAccountAndNext[0].split('class="u-url mention" rel="nofollow noopener noreferrer" target="_blank">@')[1];
+            extractedAccountName = extractedAccountAndNext[0].split(
+                'class="u-url mention" rel="nofollow noopener noreferrer" target="_blank">@',
+            )[1];
 
-            if (extractedAccountName.includes('@'))
-                extractedAccountName = extractedAccountName.split('@')[0];
-        } else if (section.includes(' class="u-url mention">@') && !section.includes(' class="u-url mention">@<')) { //Misskey in pleroma
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
+        } else if (section.includes(' class="u-url mention">@') && !section.includes(' class="u-url mention">@<')) {
+            //Misskey in pleroma
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split(' class="u-url mention">@')[1];
 
-            if (extractedAccountName.includes('@'))
-                extractedAccountName = extractedAccountName.split('@')[0];
-
-        } else if (!section.includes('@<span>')) { //GNU social
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
+        } else if (!section.includes('@<span>')) {
+            //GNU social
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split('>')[1];
         } else {
@@ -138,7 +178,12 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '');
         }
 
-        const extractedAccountLink = extractedAccountAndNext[0].split('href="https://')[1].split('"')[0].replace(' ', '').replace('@', '').split('/');
+        const extractedAccountLink = extractedAccountAndNext[0]
+            .split('href="https://')[1]
+            .split('"')[0]
+            .replace(' ', '')
+            .replace('@', '')
+            .split('/');
 
         const domain = extractedAccountLink[0];
         //let username = extractedAccountLink[extractedAccountLink.length - 1];
@@ -147,30 +192,32 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         const extractedUrl = section.split('href="')[1].split('"')[0];
 
         const classname = this.getClassNameForAccount(extractedAccount);
-        this.processedText.update(text => text + `<a href="${extractedUrl}" class="${classname}" title="${extractedAccount}" target="_blank" rel="noopener noreferrer">@${extractedAccountName}</a>`);
+        this.processedText.update(
+            (text) =>
+                text +
+                `<a href="${extractedUrl}" class="${classname}" title="${extractedAccount}" target="_blank" rel="noopener noreferrer">@${extractedAccountName}</a>`,
+        );
 
-        if (extractedAccountAndNext[1])
-            this.processedText.update(text => text + extractedAccountAndNext[1]);
+        if (extractedAccountAndNext[1]) this.processedText.update((text) => text + extractedAccountAndNext[1]);
 
         //GNU Social clean up
-        if (this.processedText()!.includes('@<a'))
-            this.processedText.update(text => text.replace('@<a', '<a'));
+        if (this.processedText()!.includes('@<a')) this.processedText.update((text) => text.replace('@<a', '<a'));
 
         this.accounts.push(extractedAccount);
     }
 
     private processLink(section: string) {
         if (!section.includes('</a>')) {
-            this.processedText.update(text => text + section);
+            this.processedText.update((text) => text + section);
             return;
         }
 
-        const extractedLinkAndNext = section.split('</a>')
+        const extractedLinkAndNext = section.split('</a>');
         const extractedUrl = extractedLinkAndNext[0].split('"')[1];
 
-        let extractedName = '';      
+        let extractedName = '';
 
-        if(extractedLinkAndNext[0].includes('<span class="article-type">')){
+        if (extractedLinkAndNext[0].includes('<span class="article-type">')) {
             extractedName = extractedLinkAndNext[0].split('<span class="article-type">')[2].split('</span>')[0];
         } else {
             try {
@@ -178,11 +225,11 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             } catch (err) {
                 try {
                     extractedName = extractedLinkAndNext[0].split(`<span class="">`)[1].split('</span>')[0];
-                }
-                catch (err) {
+                } catch (err) {
                     try {
                         extractedName = extractedLinkAndNext[0].split(' target="_blank">')[1].split('</span>')[0];
-                    } catch (err) { // Pleroma
+                    } catch (err) {
+                        // Pleroma
                         try {
                             extractedName = extractedLinkAndNext[0].split('</span><span>')[1].split('</span>')[0];
                         } catch (err) {
@@ -192,24 +239,27 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
                 }
             }
         }
-        
+
         this.links.push(extractedUrl);
         const classname = this.getClassNameForLink(extractedUrl);
 
         const sanitizedLink = this.sanitizeLink(extractedUrl);
 
-        this.processedText.update(text => text + `<a href="${sanitizedLink}" class="${classname}" title="open link" target="_blank" rel="noopener noreferrer">${extractedName}</a>`);
-        if (extractedLinkAndNext.length > 1) this.processedText.update(text => text + extractedLinkAndNext[1]);
+        this.processedText.update(
+            (text) =>
+                text +
+                `<a href="${sanitizedLink}" class="${classname}" title="open link" target="_blank" rel="noopener noreferrer">${extractedName}</a>`,
+        );
+        if (extractedLinkAndNext.length > 1) this.processedText.update((text) => text + extractedLinkAndNext[1]);
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     ngAfterViewInit() {
         this.processEventBindings();
     }
 
-    processEventBindings(){
+    processEventBindings() {
         for (const hashtag of this.hashtags) {
             const classname = this.getClassNameForHastag(hashtag);
             const els = <Element[]>this.contentElement().nativeElement.querySelectorAll(`.${classname}`);
@@ -272,7 +322,7 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
     }
 
     private getClassNameForHastag(value: string): string {
-        const res = value.replace(/[.,\/#?!@$%+\^&\*;:{}=\-_`~()]/g, "");
+        const res = value.replace(/[.,\/#?!@$%+\^&\*;:{}=\-_`~()]/g, '');
         return `hashtag-${res}`;
     }
 
@@ -284,7 +334,7 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
     }
 
     private getClassNameForLink(value: string): string {
-        const res = value.replace(/[.,\/#?!@°$%+\'\^&\*;:{}=\-_`~()]/g, "");
+        const res = value.replace(/[.,\/#?!@°$%+\'\^&\*;:{}=\-_`~()]/g, '');
         return `link-${res}`;
     }
 
@@ -301,5 +351,4 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             this.textSelected.emit();
         }
     }
-
 }

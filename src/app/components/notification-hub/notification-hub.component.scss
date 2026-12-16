@@ -1,10 +1,10 @@
 .notification-hub {
-    position: fixed;    
+    position: fixed;
     bottom: 30px;
     z-index: 9999999;
     margin: 0 0 10px;
-    
-    &__notification{
+
+    &__notification {
         background-color: var(--notification-success-bg);
         color: var(--notification-success-fg);
         padding: 5px 10px 5px 5px;
@@ -12,11 +12,11 @@
         margin: 0 0 5px 15px;
         max-width: 305px;
         min-height: 40px;
-        white-space: pre-line;        
-        overflow-wrap: break-word;        
+        white-space: pre-line;
+        overflow-wrap: break-word;
         cursor: pointer;
 
-        &--error{
+        &--error {
             background-color: var(--notification-error-bg);
             color: var(--notification-error-fg);
         }

@@ -1,25 +1,25 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, inject, viewChild, signal } from "@angular/core";
-import { Subject } from "rxjs";
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faHome, faGlobe, faUser, faHashtag, faListUl, faBars, faBell } from '@fortawesome/free-solid-svg-icons';
 
-import { StreamElement, StreamTypeEnum } from "../../states/streams.state";
-import { OpenThreadEvent, ToolsService } from "../../services/tools.service";
+import { StreamElement, StreamTypeEnum } from '../../states/streams.state';
+import { OpenThreadEvent, ToolsService } from '../../services/tools.service';
 import { StreamStatusesComponent } from './stream-statuses/stream-statuses.component';
 import { StreamNotificationsComponent } from './stream-notifications/stream-notifications.component';
 import { TimeLineHeaderEnum } from '../../states/settings.state';
 import { AccountInfo } from '../../states/accounts.state';
 import { SettingsService } from '../../services/settings.service';
-import { StreamOverlayComponent } from "./stream-overlay/stream-overlay.component";
-import { StreamEditionComponent } from "./stream-edition/stream-edition.component";
+import { StreamOverlayComponent } from './stream-overlay/stream-overlay.component';
+import { StreamEditionComponent } from './stream-edition/stream-edition.component';
 
 @Component({
-    selector: "app-stream",
-    templateUrl: "./stream.component.html",
+    selector: 'app-stream',
+    templateUrl: './stream.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ["./stream.component.scss"],
-    imports: [StreamOverlayComponent, FaIconComponent, StreamEditionComponent, StreamStatusesComponent, StreamNotificationsComponent]
+    styleUrls: ['./stream.component.scss'],
+    imports: [StreamOverlayComponent, FaIconComponent, StreamEditionComponent, StreamStatusesComponent, StreamNotificationsComponent],
 })
 export class StreamComponent implements OnInit {
     private readonly settingsService = inject(SettingsService);
@@ -72,11 +72,12 @@ export class StreamComponent implements OnInit {
 
         this._streamElement = stream;
         this.account.set(this.toolsService.getAccountById(stream.accountId));
-        this.toolsService.getAvatar(this.account())
-            .then(a => {
+        this.toolsService
+            .getAvatar(this.account())
+            .then((a) => {
                 this.avatar.set(a);
             })
-            .catch(err => { });
+            .catch((err) => {});
     }
     get streamElement(): StreamElement {
         return this._streamElement;
@@ -142,4 +143,3 @@ export class StreamComponent implements OnInit {
         return false;
     }
 }
-

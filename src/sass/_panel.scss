@@ -1,4 +1,4 @@
-.panel{
+.panel {
     // width: 100%;
     width: calc(100%);
     height: calc(100%);
@@ -17,10 +17,10 @@
         text-transform: uppercase;
         margin: 4px 0 6px 5px;
     }
-} 
+}
 
 .sliding-column {
-    transition: all .25s;    
+    transition: all 0.25s;
     transition-timing-function: ease-out;
     width: calc(2 * #{$stream-column-width});
     height: calc(100%);

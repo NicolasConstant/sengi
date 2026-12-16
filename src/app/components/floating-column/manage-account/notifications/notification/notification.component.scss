@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "mixins";
+@import 'variables';
+@import 'commons';
+@import 'mixins';
 
 .notification {
     position: relative;
@@ -26,7 +26,6 @@
             margin: 0 10px 0 $avatar-column-space;
             padding-top: 5px;
         }
-
 
         &:not(:last-child) {
             border: solid var(--floating-column-manage-account-notification-border);
@@ -67,11 +66,11 @@ $acccount-info-left: 70px;
         height: 45px;
         border-radius: 2px;
     }
-    
+
     &__display-name {
         position: absolute;
         top: 7px;
-        left:  $acccount-info-left;
+        left: $acccount-info-left;
         color: var(--floating-column-manage-account-notification-follow-account-display-name);
         white-space: nowrap;
         overflow: hidden;
@@ -106,7 +105,7 @@ $acccount-info-left: 70px;
         padding: 2px;
         text-align: center;
         color: var(--floating-column-manage-account-notification-follow-request-link);
-        transition: all .2s;
+        transition: all 0.2s;
 
         // outline: 1px dotted greenyellow;
 

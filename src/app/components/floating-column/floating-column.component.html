@@ -1,50 +1,57 @@
 <div class="floating-column">
-  <div class="floating-column__inner">
-    <div class="sliding-column" [class.sliding-column__right-display]="overlayActive()">
-      @if (overlayActive()) {
-        <app-stream-overlay class="stream-overlay"
-          (closeOverlay)="closeOverlay()"
-          [browseAccountData]="overlayAccountToBrowse()"
-          [browseHashtagData]="overlayHashtagToBrowse()"
-        [browseThreadData]="overlayThreadToBrowse()"></app-stream-overlay>
-      }
+    <div class="floating-column__inner">
+        <div class="sliding-column" [class.sliding-column__right-display]="overlayActive()">
+            @if (overlayActive()) {
+                <app-stream-overlay
+                    class="stream-overlay"
+                    (closeOverlay)="closeOverlay()"
+                    [browseAccountData]="overlayAccountToBrowse()"
+                    [browseHashtagData]="overlayHashtagToBrowse()"
+                    [browseThreadData]="overlayThreadToBrowse()"
+                ></app-stream-overlay>
+            }
 
-      <div class="floating-column__inner--left">
-        <div class="floating-column__header">
-          <a class="close-button" href (click)="closePanel()" title="close">
-            <fa-icon class="close-button__icon" [icon]="faTimes"></fa-icon>
-          </a>
+            <div class="floating-column__inner--left">
+                <div class="floating-column__header">
+                    <a class="close-button" href (click)="closePanel()" title="close">
+                        <fa-icon class="close-button__icon" [icon]="faTimes"></fa-icon>
+                    </a>
+                </div>
+
+                @if (openPanel() === 'manageAccount') {
+                    <app-manage-account
+                        [account]="userAccountUsed()"
+                        (browseAccountEvent)="browseAccount($event)"
+                        (browseHashtagEvent)="browseHashtag($event)"
+                        (browseThreadEvent)="browseThread($event)"
+                    ></app-manage-account>
+                }
+                @if (openPanel() === 'createNewStatus') {
+                    <app-add-new-status
+                        [isDirectMention]="isDirectMention()"
+                        [userHandle]="userHandle()"
+                        [redraftedStatus]="redraftedStatus()"
+                        [statusToEdit]="statusToEdit()"
+                    ></app-add-new-status>
+                }
+                @if (openPanel() === 'addNewAccount') {
+                    <app-add-new-account></app-add-new-account>
+                }
+                @if (openPanel() === 'search') {
+                    <app-search
+                        (browseAccountEvent)="browseAccount($event)"
+                        (browseHashtagEvent)="browseHashtag($event)"
+                        (browseThreadEvent)="browseThread($event)"
+                    >
+                    </app-search>
+                }
+                @if (openPanel() === 'settings') {
+                    <app-settings></app-settings>
+                }
+                @if (openPanel() === 'scheduledStatuses') {
+                    <app-scheduled-statuses></app-scheduled-statuses>
+                }
+            </div>
         </div>
-
-        @if (openPanel() === 'manageAccount') {
-          <app-manage-account [account]="userAccountUsed()"
-            (browseAccountEvent)="browseAccount($event)"
-            (browseHashtagEvent)="browseHashtag($event)"
-          (browseThreadEvent)="browseThread($event)"></app-manage-account>
-        }
-        @if (openPanel() === 'createNewStatus') {
-          <app-add-new-status [isDirectMention]="isDirectMention()"
-            [userHandle]="userHandle()"
-            [redraftedStatus]="redraftedStatus()"
-          [statusToEdit]="statusToEdit()"></app-add-new-status>
-        }
-        @if (openPanel() === 'addNewAccount') {
-          <app-add-new-account></app-add-new-account>
-        }
-        @if (openPanel() === 'search') {
-          <app-search
-            (browseAccountEvent)="browseAccount($event)"
-            (browseHashtagEvent)="browseHashtag($event)"
-            (browseThreadEvent)="browseThread($event)">
-          </app-search>
-        }
-        @if (openPanel() === 'settings') {
-          <app-settings></app-settings>
-        }
-        @if (openPanel() === 'scheduledStatuses') {
-          <app-scheduled-statuses></app-scheduled-statuses>
-        }
-      </div>
     </div>
-  </div>
 </div>

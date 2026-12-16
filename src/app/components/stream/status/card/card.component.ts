@@ -9,13 +9,12 @@ import { NavigationService } from '../../../../services/navigation.service';
 import { OpenMediaEvent } from '../../../../models/common.model';
 import { EnsureHttpsPipe } from '../../../../pipes/ensure-https.pipe';
 
-
 @Component({
     selector: 'app-card',
     templateUrl: './card.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./card.component.scss'],
-    imports: [FaIconComponent, EnsureHttpsPipe]
+    imports: [FaIconComponent, EnsureHttpsPipe],
 })
 export class CardComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
@@ -37,25 +36,25 @@ export class CardComponent implements OnInit {
         this.host.set(this.card.url.replace('https://', '').replace('http://', '').split('/')[0]);
     }
 
-    private sanitize(card: Card): SafeHtml{
-        if(!card.html) return null;     
+    private sanitize(card: Card): SafeHtml {
+        if (!card.html) return null;
 
         let html = card.html.replace(`width="${card.width}"`, '');
         html = html.replace(`height="${card.height}"`, '');
         html = html.replace(`<iframe `, '<iframe allow="autoplay" style="width:100%; height:100%;"');
         return this.sanitizer.bypassSecurityTrustHtml(html);
     }
-    
+
     play(): boolean {
         this.html = this.sanitize(this.card);
         this.showHtml = true;
 
         setTimeout(() => {
             const myVideo = this.myVideo();
-            if(myVideo.nativeElement.childNodes[0].src.includes('?')){
-                myVideo.nativeElement.childNodes[0].src+='&autoplay=1&auto_play=1';
+            if (myVideo.nativeElement.childNodes[0].src.includes('?')) {
+                myVideo.nativeElement.childNodes[0].src += '&autoplay=1&auto_play=1';
             } else {
-                myVideo.nativeElement.childNodes[0].src+='?autoplay=1&auto_play=1';
+                myVideo.nativeElement.childNodes[0].src += '?autoplay=1&auto_play=1';
             }
         }, 500);
         return false;

@@ -12,11 +12,11 @@ import { AttachementImageComponent } from './attachement-image/attachement-image
     templateUrl: './attachements.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./attachements.component.scss'],
-    imports: [AttachementImageComponent, FaIconComponent]
+    imports: [AttachementImageComponent, FaIconComponent],
 })
 export class AttachementsComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);
-    
+
     readonly imageAttachments = signal<Attachment[]>([]);
     readonly videoAttachments = signal<Attachment[]>([]);
     readonly audioAttachments = signal<AudioAttachment[]>([]);
@@ -47,26 +47,25 @@ export class AttachementsComponent implements OnInit {
 
     readonly videoplayer = viewChild<ElementRef>('videoPlayer');
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    private setAttachments(att: Attachment[]){
-        att.forEach(a => {
-            if(a.type === 'image' || a.type === 'gifv'){
-                this.imageAttachments.update(arr => [...arr, a]);
-            } else if(a.type === 'video') {
-                this.videoAttachments.update(arr => [...arr, a]);
-            } else if(a.type === 'audio') {
-                this.audioAttachments.update(arr => [...arr, new AudioAttachment(a)]);
+    private setAttachments(att: Attachment[]) {
+        att.forEach((a) => {
+            if (a.type === 'image' || a.type === 'gifv') {
+                this.imageAttachments.update((arr) => [...arr, a]);
+            } else if (a.type === 'video') {
+                this.videoAttachments.update((arr) => [...arr, a]);
+            } else if (a.type === 'audio') {
+                this.audioAttachments.update((arr) => [...arr, new AudioAttachment(a)]);
             }
         });
     }
 
     attachmentSelected(type: 'image' | 'video', index: number): boolean {
         let openMediaEvent: OpenMediaEvent;
-        if(type === 'image'){
+        if (type === 'image') {
             openMediaEvent = new OpenMediaEvent(index, this.imageAttachments(), null);
-        } else if(type === 'video') {
+        } else if (type === 'video') {
             openMediaEvent = new OpenMediaEvent(index, this.videoAttachments(), null);
         }
 
@@ -102,17 +101,15 @@ export class AttachementsComponent implements OnInit {
         return false;
     }
 
-    onMute(): boolean {        
+    onMute(): boolean {
         this.isMuted = !this.isMuted;
         this.getVideo().muted = this.isMuted;
         return false;
     }
-
-    
 }
 
 class AudioAttachment implements Attachment {
-    constructor(att: Attachment){
+    constructor(att: Attachment) {
         this.id = att.id;
         this.type = att.type;
         this.url = att.url;
@@ -127,15 +124,15 @@ class AudioAttachment implements Attachment {
     }
 
     setAudioData(att: Attachment): any {
-        if(att.meta && att.meta.audio_encode){
+        if (att.meta && att.meta.audio_encode) {
             this.audioType = `audio/${att.meta.audio_encode}`;
-        } else if(att.pleroma && att.pleroma.mime_type){
+        } else if (att.pleroma && att.pleroma.mime_type) {
             this.audioType = att.pleroma.mime_type;
         }
     }
 
     id: string;
-    type: "image" | "video" | "gifv" | "audio";
+    type: 'image' | 'video' | 'gifv' | 'audio';
     url: string;
     remote_url: string;
     preview_url: string;

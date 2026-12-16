@@ -4,13 +4,10 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
     selector: 'app-labels-tutorial',
     templateUrl: './labels-tutorial.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['../tutorial-enhanced.component.scss', 'labels-tutorial.component.scss']
+    styleUrls: ['../tutorial-enhanced.component.scss', 'labels-tutorial.component.scss'],
 })
 export class LabelsTutorialComponent implements OnInit {
+    constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+    ngOnInit() {}
 }

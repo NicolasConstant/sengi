@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 
 import { AccountWrapper } from '../../../models/account.models';
-import { Account } from "../../../services/models/mastodon.interfaces";
+import { Account } from '../../../services/models/mastodon.interfaces';
 import { AccountWithNotificationWrapper } from '../left-side-bar.component';
 import { ToolsService } from '../../../services/tools.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -10,7 +10,7 @@ import { NotificationService } from '../../../services/notification.service';
     selector: 'app-account-icon',
     templateUrl: './account-icon.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['./account-icon.component.scss']
+    styleUrls: ['./account-icon.component.scss'],
 })
 export class AccountIconComponent implements OnInit {
     private readonly notificationService = inject(NotificationService);
@@ -23,7 +23,10 @@ export class AccountIconComponent implements OnInit {
     private promiseGetUser: Promise<Account>;
 
     ngOnInit() {
-        this.promiseGetUser = this.mastodonTools.findAccount(this.account().info, `@${this.account().info.username}@${this.account().info.instance}`);
+        this.promiseGetUser = this.mastodonTools.findAccount(
+            this.account().info,
+            `@${this.account().info.username}@${this.account().info.instance}`,
+        );
     }
 
     toogleAccount(): boolean {
@@ -44,7 +47,7 @@ export class AccountIconComponent implements OnInit {
                 .then((account: Account) => {
                     window.open(account.url, '_blank');
                 })
-                .catch(err => {
+                .catch((err) => {
                     this.notificationService.notifyHttpError(err, null);
                 });
             return false;

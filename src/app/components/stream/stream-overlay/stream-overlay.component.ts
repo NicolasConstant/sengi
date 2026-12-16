@@ -13,13 +13,12 @@ import { UserFollowsComponent } from '../user-follows/user-follows.component';
 import { HashtagComponent } from '../hashtag/hashtag.component';
 import { ThreadComponent } from '../thread/thread.component';
 
-
 @Component({
     selector: 'app-stream-overlay',
     templateUrl: './stream-overlay.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./stream-overlay.component.scss'],
-    imports: [NgClass, FaIconComponent, UserProfileComponent, UserFollowsComponent, HashtagComponent, ThreadComponent]
+    imports: [NgClass, FaIconComponent, UserProfileComponent, UserFollowsComponent, HashtagComponent, ThreadComponent],
 })
 export class StreamOverlayComponent implements OnInit, OnDestroy {
     private readonly store = inject(Store);
@@ -59,7 +58,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     private accountSub: Subscription;
 
     constructor() {
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
@@ -70,7 +69,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     }
 
     checkAccountChanges(accounts: AccountInfo[]): any {
-        const selectedAccount = accounts.filter(x => x.isSelected)[0];
+        const selectedAccount = accounts.filter((x) => x.isSelected)[0];
         this.refreshFocused.set(selectedAccount.id !== this.currentlyUsedAccount.id);
     }
 
@@ -86,7 +85,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     next(): boolean {
         if (this.visibleElementIndex >= this.loadedElements().length - 1) {
             return false;
-        }    
+        }
 
         this.loadedElements()[this.visibleElementIndex].hide();
         const newIndex = this.visibleElementIndex + 1;
@@ -118,7 +117,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
 
     refresh(): boolean {
         this.currentlyUsedAccount = this.toolsService.getSelectedAccounts()[0];
-        this.refreshFocused.set(false);  
+        this.refreshFocused.set(false);
 
         this.loadedElements()[this.visibleElementIndex].refresh();
         return false;
@@ -140,7 +139,15 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
         if (!hashtag) return;
 
         const selectedAccount = this.toolsService.getSelectedAccounts()[0];
-        const hashTagElement = new StreamElement(StreamTypeEnum.tag, hashtag, selectedAccount.id, hashtag, null, null, selectedAccount.instance);
+        const hashTagElement = new StreamElement(
+            StreamTypeEnum.tag,
+            hashtag,
+            selectedAccount.id,
+            hashtag,
+            null,
+            null,
+            selectedAccount.instance,
+        );
         const newElement = new OverlayBrowsing('hashtag', hashTagElement, null, null);
         this.loadElement(newElement);
     }
@@ -167,17 +174,16 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     }
 
     private loadElement(element: OverlayBrowsing) {
-        
         this.currentlyUsedAccount = this.toolsService.getSelectedAccounts()[0];
         this.refreshFocused.set(false);
 
         if (this.visibleElementIndex >= 0) {
             this.loadedElements()[this.visibleElementIndex].hide();
-            this.loadedElements.update(elements => elements.slice(0, this.visibleElementIndex + 1));
+            this.loadedElements.update((elements) => elements.slice(0, this.visibleElementIndex + 1));
         }
 
         this.visibleElementIndex = this.visibleElementIndex + 1;
-        this.loadedElements.update(elements => [...elements, element]);
+        this.loadedElements.update((elements) => [...elements, element]);
         this.loadedElements()[this.visibleElementIndex].show();
 
         this.hasPreviousElements.set(this.visibleElementIndex > 0);
@@ -185,7 +191,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     }
 }
 
-class OverlayBrowsing {   
+class OverlayBrowsing {
     refreshEventEmitter = new EventEmitter<void>();
     goToTopEventEmitter = new EventEmitter<void>();
 
@@ -193,13 +199,13 @@ class OverlayBrowsing {
         public readonly type: 'hashtag' | 'account' | 'thread' | 'follows' | 'followers',
         public readonly hashtag: StreamElement,
         public readonly account: string,
-        public readonly thread: OpenThreadEvent) {
-    }
+        public readonly thread: OpenThreadEvent,
+    ) {}
 
     show(): any {
         setTimeout(() => {
             this.isVisible.set(true);
-        }, 200);        
+        }, 200);
     }
     hide(): any {
         this.isVisible.set(false);

@@ -8,7 +8,7 @@ import { NotificationService } from '../../../services/notification.service';
     selector: 'app-thankyou-tutorial',
     templateUrl: './thankyou-tutorial.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['../tutorial-enhanced.component.scss', './thankyou-tutorial.component.scss']
+    styleUrls: ['../tutorial-enhanced.component.scss', './thankyou-tutorial.component.scss'],
 })
 export class ThankyouTutorialComponent implements OnInit {
     private readonly notificationService = inject(NotificationService);
@@ -17,20 +17,20 @@ export class ThankyouTutorialComponent implements OnInit {
 
     readonly followingDisabled = signal<boolean>(false);
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     follow(): boolean {
-        if(this.followingDisabled()) return;
+        if (this.followingDisabled()) return;
         this.followingDisabled.set(true);
 
         const accounts = this.toolsService.getAllAccounts();
         for (const acc of accounts) {
-            this.toolsService.findAccount(acc, "@sengi_app@mastodon.social")
-                .then(sengi => {
+            this.toolsService
+                .findAccount(acc, '@sengi_app@mastodon.social')
+                .then((sengi) => {
                     return this.mastodonService.follow(acc, sengi);
                 })
-                .catch(err => {
+                .catch((err) => {
                     this.followingDisabled.set(false);
                     this.notificationService.notifyHttpError(err, acc);
                 });

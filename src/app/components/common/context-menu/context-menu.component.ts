@@ -7,7 +7,7 @@ import { ContextMenuService, ContextMenuShowEvent } from './context-menu.service
 @Component({
     selector: 'app-context-menu',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: ' '
+    template: ' ',
 })
 export class ContextMenuComponent implements OnDestroy {
     private contextMenuService = inject(ContextMenuService);
@@ -25,9 +25,11 @@ export class ContextMenuComponent implements OnDestroy {
     constructor() {
         const contextMenuService = this.contextMenuService;
 
-        this.subscription.add(contextMenuService.show.subscribe(menuEvent => {
-            this.onMenuEvent(menuEvent);
-        }));
+        this.subscription.add(
+            contextMenuService.show.subscribe((menuEvent) => {
+                this.onMenuEvent(menuEvent);
+            }),
+        );
     }
 
     ngOnDestroy(): void {
@@ -44,13 +46,13 @@ export class ContextMenuComponent implements OnDestroy {
             return;
         }
 
-        const visibleMenuItems = this.menuItems().filter(menuItem => this.isMenuItemVisible(menuItem));
+        const visibleMenuItems = this.menuItems().filter((menuItem) => this.isMenuItemVisible(menuItem));
         this.contextMenuService.openContextMenu({
             contextMenu: this,
             event: event,
             item: item,
             menuItems: visibleMenuItems,
-            menuClass: this.menuClass()
+            menuClass: this.menuClass(),
         });
 
         this.open.emit(menuEvent);

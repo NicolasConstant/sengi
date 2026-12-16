@@ -16,7 +16,7 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './favorites.component.scss'],
-    imports: [StatusComponent, WaitingAnimationComponent]
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
 export class FavoritesComponent extends TimelineBase implements OnInit, OnDestroy {
     protected readonly toolsService: ToolsService;
@@ -41,19 +41,16 @@ export class FavoritesComponent extends TimelineBase implements OnInit, OnDestro
         const notificationService = inject(NotificationService);
         const mastodonService = inject(MastodonWrapperService);
 
-
         super(toolsService, notificationService, mastodonService);
-    
+
         this.toolsService = toolsService;
         this.notificationService = notificationService;
         this.mastodonService = mastodonService;
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    ngOnDestroy() {
-    }
+    ngOnDestroy() {}
 
     private reset() {
         this.isLoading.set(true);
@@ -66,7 +63,8 @@ export class FavoritesComponent extends TimelineBase implements OnInit, OnDestro
     private getFavorites() {
         this.reset();
 
-        this.mastodonService.getFavorites(this.account)
+        this.mastodonService
+            .getFavorites(this.account)
             .then((result: FavoriteResult) => {
                 this.maxId = result.max_id;
 
@@ -77,35 +75,33 @@ export class FavoritesComponent extends TimelineBase implements OnInit, OnDestro
                 for (const s of result.favorites) {
                     const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.update(arr => [...arr, wrapper]);
+                    this.statuses.update((arr) => [...arr, wrapper]);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
                 this.isLoading.set(false);
             });
-
     }
 
     protected getNextStatuses(): Promise<Status[]> {
         if (this.lastCallReachedMax) return Promise.resolve([]);
 
-        return this.mastodonService.getFavorites(this.account, this.maxId)
-            .then((result: FavoriteResult) => {
-                const statuses = result.favorites;
-                this.maxId = result.max_id;
+        return this.mastodonService.getFavorites(this.account, this.maxId).then((result: FavoriteResult) => {
+            const statuses = result.favorites;
+            this.maxId = result.max_id;
 
-                if (!this.maxId) {
-                    this.lastCallReachedMax = true;
-                }
+            if (!this.maxId) {
+                this.lastCallReachedMax = true;
+            }
 
-                return statuses;
-            });
+            return statuses;
+        });
     }
 
-    protected scrolledToTop() { }
+    protected scrolledToTop() {}
 
-    protected statusProcessOnGoToTop() { }
+    protected statusProcessOnGoToTop() {}
 }

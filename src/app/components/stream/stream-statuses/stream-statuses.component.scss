@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "mixins";
+@import 'variables';
+@import 'commons';
+@import 'mixins';
 
 .stream-toots {
     height: calc(100%);
@@ -11,7 +11,7 @@
     &__load-buffer {
         position: relative;
         z-index: 1;
-        display:  inline-block;
+        display: inline-block;
         border-bottom: 1px solid var(--stream-toot-load-buffer-border);
         padding: 10px;
         margin: 0;
@@ -19,7 +19,7 @@
         width: 100%;
 
         // border: 1px dotted greenyellow ;
-        transition: all .2s;
+        transition: all 0.2s;
         color: $status-secondary-color;
 
         &:hover {
@@ -36,10 +36,10 @@
     &__content {
         height: calc(100%);
         overflow: auto;
-        outline: none; 
+        outline: none;
 
         :focus {
-            outline: none; 
+            outline: none;
         }
     }
 
@@ -49,8 +49,13 @@
         height: 25px;
         position: absolute;
         top: -15px;
-        background: radial-gradient(ellipse at center, var(--stream-new-notification-1), var(--stream-new-notification-2), var(--stream-new-notification-3));
-        transition: all .5s;
+        background: radial-gradient(
+            ellipse at center,
+            var(--stream-new-notification-1),
+            var(--stream-new-notification-2),
+            var(--stream-new-notification-3)
+        );
+        transition: all 0.5s;
         opacity: 0;
 
         &--display {
@@ -58,14 +63,12 @@
         }
     }
 
-   
-
     &__status:not(:last-child) {
         border: solid var(--stream-toot-status-not-last-child-border);
         border-width: 0 0 1px;
     }
 
-    &__remove-cw {   
+    &__remove-cw {
         z-index: 100;
         position: absolute;
         top: 10px;
@@ -73,19 +76,19 @@
         padding: 5px;
         height: 45px;
 
-        &--button {            
-            transition: all .2s;
-            text-decoration: none;   
-            padding: 5px 10px;       
+        &--button {
+            transition: all 0.2s;
+            text-decoration: none;
+            padding: 5px 10px;
             text-align: center;
-            border: 3px $status-secondary-color double;    
-            border: 0;           
+            border: 3px $status-secondary-color double;
+            border: 0;
             background-color: $status-secondary-color;
 
             // background-color: rgb(238, 238, 238);
             color: var(--stream-remove-cw-color);
 
-            &:hover{
+            &:hover {
                 background-color: var(--stream-remove-cw-background-hover);
                 color: var(--stream-remove-cw-color-hover);
             }

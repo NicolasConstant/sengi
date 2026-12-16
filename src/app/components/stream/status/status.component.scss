@@ -1,5 +1,5 @@
-@import "variables";
-@import "commons";
+@import 'variables';
+@import 'commons';
 
 .status-wrapper {
     position: relative;
@@ -185,7 +185,7 @@
         }
 
         &--title {
-            color:  $content-warning-font-color;
+            color: $content-warning-font-color;
             font-size: 11px;
             display: block;
             width: calc(100%);
@@ -212,10 +212,10 @@
         }
     }
 
-    &__navigation{
+    &__navigation {
         display: block;
         position: absolute;
-        top:65px;
+        top: 65px;
         bottom: 40px;
         width: 65px;
         min-height: 40px;
@@ -230,7 +230,7 @@
 }
 
 .notification {
-     position: relative;
+    position: relative;
 
     &--icon {
         position: absolute;
@@ -284,14 +284,14 @@
 }
 
 .pinned {
-    &__icon{
+    &__icon {
         position: absolute;
         top: 2px;
         color: $status-secondary-color;
         font-size: 12px;
     }
 
-    &__label{
+    &__label {
         color: $status-secondary-color;
     }
 }

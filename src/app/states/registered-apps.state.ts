@@ -4,7 +4,7 @@ import { AppData } from '../services/models/mastodon.interfaces';
 
 export class AddRegisteredApp {
     static readonly type = '[RegisteredApps] Add app';
-    constructor(public app: AppInfo) { }
+    constructor(public app: AppInfo) {}
 }
 
 export interface RegisteredAppsStateModel {
@@ -15,15 +15,15 @@ export interface RegisteredAppsStateModel {
 @State<RegisteredAppsStateModel>({
     name: 'registeredapps',
     defaults: {
-        apps: []
-    }
+        apps: [],
+    },
 })
 export class RegisteredAppsState {
     @Action(AddRegisteredApp)
     AddRegisteredApp(ctx: StateContext<RegisteredAppsStateModel>, action: AddRegisteredApp) {
         const state = ctx.getState();
         ctx.patchState({
-            apps: [...state.apps, action.app]
+            apps: [...state.apps, action.app],
         });
 
         // ctx.setState({

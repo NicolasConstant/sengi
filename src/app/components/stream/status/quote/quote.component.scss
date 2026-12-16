@@ -1,5 +1,5 @@
-@import "variables";
-@import "commons";
+@import 'variables';
+@import 'commons';
 
 .quote {
     border: 1px solid $quote-border-color;
@@ -45,7 +45,7 @@
         padding-right: 18px;
         color: $status-secondary-color;
         overflow: hidden;
-        
+
         &:hover {
             color: var(--status-secondary-color-lighten-20);
         }
@@ -100,4 +100,3 @@
         margin-top: 5px;
     }
 }
-

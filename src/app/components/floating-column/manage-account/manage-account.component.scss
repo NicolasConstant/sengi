@@ -1,6 +1,6 @@
-@import "variables";
-@import "panel";
-@import "commons";
+@import 'variables';
+@import 'panel';
+@import 'commons';
 
 $account-header-height: 60px;
 
@@ -31,7 +31,7 @@ $account-header-height: 60px;
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
             text-rendering: optimizelegibility;
-            transition: all .2s;
+            transition: all 0.2s;
 
             &:hover {
                 color: $font-link-primary-hover;

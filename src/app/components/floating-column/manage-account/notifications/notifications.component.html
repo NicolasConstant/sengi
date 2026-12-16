@@ -1,11 +1,16 @@
 <div class="stream flexcroll" #statusstream (scroll)="onScroll()">
-  @for (notification of notifications(); track notification) {
-    <div class="stream__notification">
-      <app-notification [notification]="notification" (browseAccountEvent)="browseAccount($event)" (browseHashtagEvent)="browseHashtag($event)" (browseThreadEvent)="browseThread($event)"></app-notification>
-    </div>
-  }
+    @for (notification of notifications(); track notification) {
+        <div class="stream__notification">
+            <app-notification
+                [notification]="notification"
+                (browseAccountEvent)="browseAccount($event)"
+                (browseHashtagEvent)="browseHashtag($event)"
+                (browseThreadEvent)="browseThread($event)"
+            ></app-notification>
+        </div>
+    }
 
-  @if (isLoading()) {
-    <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-  }
+    @if (isLoading()) {
+        <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+    }
 </div>

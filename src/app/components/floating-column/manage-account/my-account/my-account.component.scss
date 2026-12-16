@@ -1,12 +1,11 @@
-@import "variables";
-@import "commons";
-
+@import 'variables';
+@import 'commons';
 
 $list-width: 60px;
 $button-width: $list-width / 2;
 
 .my-account {
-    transition: all .2s;
+    transition: all 0.2s;
 
     &__body {
         overflow: auto;
@@ -104,7 +103,7 @@ $button-width: $list-width / 2;
 
         &--button {
             margin-left: 1px;
-            width: calc(#{$list-width}/2);
+            width: calc(#{$list-width}/ 2);
             float: right;
             padding: 5px 10px;
             background-color: var(--color-primary);
@@ -120,7 +119,7 @@ $button-width: $list-width / 2;
             color: var(--floating-column-manage-account-myaccount-list-new);
             background-color: var(--color-primary-darker-4);
             border: 2px solid var(--color-primary);
-            width: calc(100% - #{$list-width}/2 - 1px);
+            width: calc(100% - #{$list-width}/ 2 - 1px);
             padding: 3px 5px;
 
             &:focus {
@@ -138,9 +137,9 @@ $button-width: $list-width / 2;
 .advanced-settings {
     position: relative;
 
-    &__checkbox{
+    &__checkbox {
         position: relative;
-        top:3px;
+        top: 3px;
         left: 5px;
         margin-right: 7px;
     }

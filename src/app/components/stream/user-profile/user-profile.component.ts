@@ -1,4 +1,17 @@
-import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, EventEmitter, signal, OnInit, OnDestroy } from '@angular/core';
+import {
+    Component,
+    Input,
+    ElementRef,
+    ChangeDetectionStrategy,
+    inject,
+    input,
+    output,
+    viewChild,
+    EventEmitter,
+    signal,
+    OnInit,
+    OnDestroy,
+} from '@angular/core';
 import { NgStyle, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -7,7 +20,7 @@ import { faUser as faUserRegular } from '@fortawesome/free-regular-svg-icons';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 
-import { Account, Status, Relationship, Attachment } from "../../../services/models/mastodon.interfaces";
+import { Account, Status, Relationship, Attachment } from '../../../services/models/mastodon.interfaces';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
 import { ToolsService, OpenThreadEvent, InstanceType } from '../../../services/tools.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -29,7 +42,17 @@ import { AccountEmojiPipe } from '../../../pipes/account-emoji.pipe';
     templateUrl: './user-profile.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./user-profile.component.scss'],
-    imports: [NgStyle, FaIconComponent, WaitingAnimationComponent, StatusUserContextMenuComponent, NgClass, DatabindedTextComponent, StatusComponent, AttachementImageComponent, AccountEmojiPipe]
+    imports: [
+        NgStyle,
+        FaIconComponent,
+        WaitingAnimationComponent,
+        StatusUserContextMenuComponent,
+        NgClass,
+        DatabindedTextComponent,
+        StatusComponent,
+        AttachementImageComponent,
+        AccountEmojiPipe,
+    ],
 })
 export class UserProfileComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly store = inject(Store);
@@ -92,9 +115,8 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
     }
 
     constructor() {
-
         super();
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
@@ -102,23 +124,24 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         if (refreshEventEmitter) {
             this.refreshSubscription = refreshEventEmitter.subscribe(() => {
                 this.refresh();
-            })
+            });
         }
 
         const goToTopEventEmitter = this.goToTopEventEmitter();
         if (goToTopEventEmitter) {
             this.goToTopSubscription = goToTopEventEmitter.subscribe(() => {
                 this.goToTop();
-            })
+            });
         }
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             if (this.displayedAccount()) {
-                const userAccount = accounts.filter(x => x.isSelected)[0];
+                const userAccount = accounts.filter((x) => x.isSelected)[0];
 
                 this.loadingRelationShip.set(true);
                 this.relationShipError.set(false);
-                this.toolsService.findAccount(userAccount, this.lastAccountName)
+                this.toolsService
+                    .findAccount(userAccount, this.lastAccountName)
                     .then((account: Account) => {
                         if (!account) throw Error(`Could not find ${this.lastAccountName}`);
 
@@ -136,9 +159,14 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
 
         this.deleteStatusSubscription = this.notificationService.deletedStatusStream.subscribe((status: StatusWrapper) => {
             if (status) {
-                this.statuses.update(arr => arr.filter(x => {
-                    return !(x.status.url.replace('https://', '').split('/')[0] === status.provider.instance && x.status.id === status.status.id);
-                }));
+                this.statuses.update((arr) =>
+                    arr.filter((x) => {
+                        return !(
+                            x.status.url.replace('https://', '').split('/')[0] === status.provider.instance &&
+                            x.status.id === status.status.id
+                        );
+                    }),
+                );
             }
         });
     }
@@ -169,7 +197,8 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         this.lastAccountName = accountName;
         this.currentlyUsedAccount = this.toolsService.getSelectedAccounts()[0];
 
-        return this.toolsService.findAccount(this.currentlyUsedAccount, this.lastAccountName)
+        return this.toolsService
+            .findAccount(this.currentlyUsedAccount, this.lastAccountName)
             .then((account: Account) => {
                 this.isLoading.set(false);
                 this.statusLoading.set(true);
@@ -200,7 +229,7 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
 
     private fixPleromaFieldsUrl(acc: Account): Account {
         if (acc.fields) {
-            acc.fields.forEach(f => {
+            acc.fields.forEach((f) => {
                 if (f.value.includes('<a href="') && !f.value.includes('target="_blank"')) {
                     f.value = f.value.replace('<a href="', '<a target="_blank" href="');
                 }
@@ -211,28 +240,36 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
     }
 
     private getPinnedStatuses(userAccount: AccountInfo, account: Account): Promise<void> {
-        return this.mastodonService.getAccountStatuses(userAccount, account.id, false, true, false, null, null, 20)
+        return this.mastodonService
+            .getAccountStatuses(userAccount, account.id, false, true, false, null, null, 20)
             .then((statuses: Status[]) => {
                 for (const status of statuses) {
                     status.pinned = true;
                     const cwPolicy = this.toolsService.checkContentWarning(status);
                     const wrapper = new StatusWrapper(cwPolicy.status, userAccount, cwPolicy.applyCw, cwPolicy.hide);
-                    this.pinnedStatuses.update(arr => [...arr, wrapper]);
+                    this.pinnedStatuses.update((arr) => [...arr, wrapper]);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, userAccount);
             });
     }
 
-    private getStatuses(userAccount: AccountInfo, account: Account, onlyMedia: boolean, excludeReplies: boolean, maxId: string): Promise<void> {
+    private getStatuses(
+        userAccount: AccountInfo,
+        account: Account,
+        onlyMedia: boolean,
+        excludeReplies: boolean,
+        maxId: string,
+    ): Promise<void> {
         this.statusLoading.set(true);
 
-        return this.mastodonService.getAccountStatuses(userAccount, account.id, onlyMedia, false, excludeReplies, maxId, null, 40)
+        return this.mastodonService
+            .getAccountStatuses(userAccount, account.id, onlyMedia, false, excludeReplies, maxId, null, 40)
             .then((statuses: Status[]) => {
                 this.loadStatus(userAccount, statuses);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, userAccount);
             })
             .then(() => {
@@ -242,11 +279,12 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
 
     private getFollowStatus(userAccount: AccountInfo, account: Account): Promise<void> {
         this.loadingRelationShip.set(true);
-        return this.mastodonService.getRelationships(userAccount, [account])
+        return this.mastodonService
+            .getRelationships(userAccount, [account])
             .then((result: Relationship[]) => {
-                this.relationship.set(result.filter(x => x.id === account.id)[0]);
+                this.relationship.set(result.filter((x) => x.id === account.id)[0]);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, userAccount);
             })
             .then(() => {
@@ -264,12 +302,12 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
             meta: null,
             text_url: '',
             description: '',
-            pleroma: null
-        }
+            pleroma: null,
+        };
         this.navigationService.openMedia({
             selectedIndex: 0,
             attachments: [att],
-            iframe: null
+            iframe: null,
         });
 
         return false;
@@ -280,8 +318,8 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         this.showFloatingStatusMenu.set(false);
         this.load(this.lastAccountName);
     }
-    
-    relationshipChanged(relationship: Relationship){
+
+    relationshipChanged(relationship: Relationship) {
         this.relationship.set(relationship);
     }
 
@@ -303,26 +341,27 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         const userAccount = this.toolsService.getSelectedAccounts()[0];
 
         let foundAccountToFollow: Account;
-        this.toolsService.findAccount(userAccount, this.lastAccountName)
+        this.toolsService
+            .findAccount(userAccount, this.lastAccountName)
             .then((account: Account) => {
                 foundAccountToFollow = account;
                 return this.mastodonService.follow(userAccount, account);
             })
             .then((relationship: Relationship) => {
-                this.relationship.set(relationship);                
+                this.relationship.set(relationship);
             })
             .then(async () => {
                 // Double check for pleroma users
                 const instanceInfo = await this.toolsService.getInstanceInfo(userAccount);
-                if(instanceInfo.type === InstanceType.Pleroma || instanceInfo.type === InstanceType.Akkoma){
-                    await new Promise(resolve => setTimeout(resolve, 1000))
+                if (instanceInfo.type === InstanceType.Pleroma || instanceInfo.type === InstanceType.Akkoma) {
+                    await new Promise((resolve) => setTimeout(resolve, 1000));
 
                     const relationships = await this.mastodonService.getRelationships(userAccount, [foundAccountToFollow]);
-                    const relationship = relationships.find(x => x.id === foundAccountToFollow.id);
-                    if(relationship){
+                    const relationship = relationships.find((x) => x.id === foundAccountToFollow.id);
+                    if (relationship) {
                         this.relationship.set(relationship);
                     }
-                }                
+                }
             })
             .catch((err: HttpErrorResponse) => {
                 this.notificationService.notifyHttpError(err, userAccount);
@@ -337,7 +376,8 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         this.loadingRelationShip.set(true);
 
         const userAccount = this.toolsService.getSelectedAccounts()[0];
-        this.toolsService.findAccount(userAccount, this.lastAccountName)
+        this.toolsService
+            .findAccount(userAccount, this.lastAccountName)
             .then((account: Account) => {
                 return this.mastodonService.unfollow(userAccount, account);
             })
@@ -396,7 +436,7 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         for (const status of statuses) {
             const cwPolicy = this.toolsService.checkContentWarning(status);
             const wrapper = new StatusWrapper(cwPolicy.status, userAccount, cwPolicy.applyCw, cwPolicy.hide);
-            this.statuses.update(arr => [...arr, wrapper]);
+            this.statuses.update((arr) => [...arr, wrapper]);
         }
 
         const allStatuses = this.statuses();
@@ -427,20 +467,19 @@ export class UserProfileComponent extends BrowseBase implements OnInit, OnDestro
         let promise: Promise<any>;
         const account = this.displayedAccount()!;
         switch (section) {
-            case "status":
+            case 'status':
                 promise = this.getStatuses(this.currentlyUsedAccount, account, false, true, this.maxId);
                 break;
-            case "replies":
+            case 'replies':
                 promise = this.getStatuses(this.currentlyUsedAccount, account, false, false, this.maxId);
                 break;
-            case "media":
+            case 'media':
                 promise = this.getStatuses(this.currentlyUsedAccount, account, true, true, this.maxId);
                 break;
         }
         if (promise) {
             promise
-                .catch(err => {
-                })
+                .catch((err) => {})
                 .then(() => {
                     this.isSwitchingSection.set(false);
                 });

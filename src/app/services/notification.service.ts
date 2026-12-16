@@ -25,26 +25,25 @@ export class NotificationService {
     public notifyHttpError(err: HttpErrorResponse, account: AccountInfo) {
         let message = 'Oops, Unknown Error';
         let code: number;
-        
+
         try {
             code = err.status;
-            if(err.error && err.error.error) {
+            if (err.error && err.error.error) {
                 message = err.error.error; //Mastodon
-            } else if(err.error && err.error.errors && err.error.errors.detail){
+            } else if (err.error && err.error.errors && err.error.errors.detail) {
                 message = err.error.errors.detail; //Pleroma
-            } else if(err.message){
+            } else if (err.message) {
                 message = err.message;
             }
-        } catch (err) { }
+        } catch (err) {}
 
         if (account) {
-            this.toolsService.getAvatar(account)
+            this.toolsService
+                .getAvatar(account)
                 .then((avatar: string) => {
                     this.notify(avatar, code, message, true);
                 })
-                .catch(err => {
-
-                });
+                .catch((err) => {});
         } else {
             this.notify(null, code, message, true);
         }
@@ -64,7 +63,7 @@ export class NotificationService {
         this.deletedStatusStream.next(status);
     }
 
-    public notifyRestartNotification(label: string){
+    public notifyRestartNotification(label: string) {
         this.restartNotificationStream.next(label);
     }
 }
@@ -76,14 +75,15 @@ export class NotificationData {
         public avatar: string,
         public errorCode: number,
         public message: string,
-        public isError: boolean
+        public isError: boolean,
     ) {
         this.id = `${message}${new Date().getTime()}`;
     }
 }
 
 export class NewReplyData {
-    constructor(public uiStatusId: string, public response: StatusWrapper) {
-
-    }
+    constructor(
+        public uiStatusId: string,
+        public response: StatusWrapper,
+    ) {}
 }

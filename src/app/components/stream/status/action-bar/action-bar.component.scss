@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .action-bar {
     // outline: 1px solid greenyellow; // height: 20px;
@@ -37,9 +37,9 @@
         &--fav {
             font-size: 17px;
         }
-        
+
         &--bookmark {
-            display: inline-block;  
+            display: inline-block;
             position: relative;
             padding: 0 8px;
 
@@ -62,7 +62,7 @@
         }
     }
 
-    &__lock {       
+    &__lock {
         color: $status-secondary-color;
         width: 22px;
 

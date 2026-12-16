@@ -10,13 +10,12 @@ import { ScheduledStatusService } from '../../../../services/scheduled-status.se
 import { StatusSchedulerComponent } from '../../../../components/create-status/status-scheduler/status-scheduler.component';
 import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
-
 @Component({
     selector: 'app-scheduled-status',
     templateUrl: './scheduled-status.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./scheduled-status.component.scss'],
-    imports: [WaitingAnimationComponent, DatePipe, StatusSchedulerComponent]
+    imports: [WaitingAnimationComponent, DatePipe, StatusSchedulerComponent],
 })
 export class ScheduledStatusComponent implements OnInit {
     private readonly scheduledStatusService = inject(ScheduledStatusService);
@@ -36,10 +35,9 @@ export class ScheduledStatusComponent implements OnInit {
     readonly rescheduledEvent = output<void>();
 
     ngOnInit() {
-        this.toolsService.getAvatar(this.account())
-            .then((avatar: string) => {
-                this.avatar.set(avatar);
-            });
+        this.toolsService.getAvatar(this.account()).then((avatar: string) => {
+            this.avatar.set(avatar);
+        });
     }
 
     delete(): boolean {
@@ -53,14 +51,15 @@ export class ScheduledStatusComponent implements OnInit {
     }
 
     confirmDeletion(): boolean {
-        if(this.isLoading()) return false;
+        if (this.isLoading()) return false;
         this.isLoading.set(true);
 
-        this.mastodonService.deleteScheduledStatus(this.account(), this.status.id)
+        this.mastodonService
+            .deleteScheduledStatus(this.account(), this.status.id)
             .then(() => {
                 this.scheduledStatusService.removeStatus(this.account(), this.status.id);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account());
             })
             .then(() => {
@@ -80,17 +79,18 @@ export class ScheduledStatusComponent implements OnInit {
     }
 
     confirmReschedule(): boolean {
-        if(this.isLoading()) return false;
+        if (this.isLoading()) return false;
         this.isLoading.set(true);
 
         const scheduledTime = this.statusScheduler().getScheduledDate();
-        this.mastodonService.changeScheduledStatus(this.account(), this.status.id, scheduledTime)
+        this.mastodonService
+            .changeScheduledStatus(this.account(), this.status.id, scheduledTime)
             .then(() => {
                 this.status.scheduled_at = scheduledTime;
                 this.rescheduling.set(false);
                 this.rescheduledEvent.emit();
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account());
             })
             .then(() => {

@@ -1,8 +1,8 @@
-@import "variables";
-@import "commons";
+@import 'variables';
+@import 'commons';
 
 // @import "panel";
-@import "buttons";
+@import 'buttons';
 
 .poll {
     color: var(--poll-color);
@@ -51,11 +51,11 @@
             white-space: nowrap;
         }
 
-        &:hover &__input~&__checkmark {
+        &:hover &__input ~ &__checkmark {
             background-color: var(--poll-hover-checkmark-background);
         }
 
-        & &__input:checked~&__checkmark {
+        & &__input:checked ~ &__checkmark {
             background-color: var(--poll-checked-checkmark-background);
         }
 
@@ -82,7 +82,7 @@
             background-color: var(--poll-checkmark-box-background);
 
             &::after {
-                content: "";
+                content: '';
                 position: absolute;
                 display: none;
             }
@@ -98,7 +98,7 @@
             border-radius: 50%;
         }
 
-        & &__input:checked:checked~&__checkmark::after {
+        & &__input:checked:checked ~ &__checkmark::after {
             display: block;
         }
 
@@ -113,7 +113,7 @@
         }
 
         &__checkmark--round::after {
-            content: "";
+            content: '';
             position: absolute;
             display: none;
         }
@@ -144,7 +144,6 @@
             color: var(--poll-result-percentage-color);
             display: inline;
             margin-right: 10px;
-
         }
 
         &--progress-bar {

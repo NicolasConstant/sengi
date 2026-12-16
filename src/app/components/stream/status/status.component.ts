@@ -1,34 +1,62 @@
-import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, inject, input, output, viewChild, signal, OnDestroy } from "@angular/core";
-import { NgClass, AsyncPipe, DatePipe } from "@angular/common";
+import {
+    Component,
+    OnInit,
+    Input,
+    ElementRef,
+    ChangeDetectionStrategy,
+    inject,
+    input,
+    output,
+    viewChild,
+    signal,
+    OnDestroy,
+} from '@angular/core';
+import { NgClass, AsyncPipe, DatePipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faStar, faRetweet, faList, faThumbtack, faEdit } from '@fortawesome/free-solid-svg-icons';
-import { Subscription } from "rxjs";
+import { Subscription } from 'rxjs';
 
-import { Status, Account, Translation } from "../../../services/models/mastodon.interfaces";
-import { OpenThreadEvent, ToolsService } from "../../../services/tools.service";
-import { ActionBarComponent } from "./action-bar/action-bar.component";
+import { Status, Account, Translation } from '../../../services/models/mastodon.interfaces';
+import { OpenThreadEvent, ToolsService } from '../../../services/tools.service';
+import { ActionBarComponent } from './action-bar/action-bar.component';
 import { StatusWrapper } from '../../../models/common.model';
 import { EmojiConverter, EmojiTypeEnum } from '../../../tools/emoji.tools';
 import { ContentWarningPolicyEnum } from '../../../states/settings.state';
-import { StatusesStateService, StatusState } from "../../../services/statuses-state.service";
-import { DatabindedTextComponent } from "./databinded-text/databinded-text.component";
-import { SettingsService } from "../../../services/settings.service";
-import { StatusTranslateComponent } from "./status-translate/status-translate.component";
-import { PollComponent } from "./poll/poll.component";
-import { CardComponent } from "./card/card.component";
-import { AttachementsComponent } from "./attachements/attachements.component";
-import { QuoteComponent } from "./quote/quote.component";
-import { CreateStatusComponent } from "../../create-status/create-status.component";
-import { TimeAgoPipe } from "../../../pipes/time-ago.pipe";
-import { AccountEmojiPipe } from "../../../pipes/account-emoji.pipe";
-import { EnsureHttpsPipe } from "../../../pipes/ensure-https.pipe";
+import { StatusesStateService, StatusState } from '../../../services/statuses-state.service';
+import { DatabindedTextComponent } from './databinded-text/databinded-text.component';
+import { SettingsService } from '../../../services/settings.service';
+import { StatusTranslateComponent } from './status-translate/status-translate.component';
+import { PollComponent } from './poll/poll.component';
+import { CardComponent } from './card/card.component';
+import { AttachementsComponent } from './attachements/attachements.component';
+import { QuoteComponent } from './quote/quote.component';
+import { CreateStatusComponent } from '../../create-status/create-status.component';
+import { TimeAgoPipe } from '../../../pipes/time-ago.pipe';
+import { AccountEmojiPipe } from '../../../pipes/account-emoji.pipe';
+import { EnsureHttpsPipe } from '../../../pipes/ensure-https.pipe';
 
 @Component({
-    selector: "app-status",
-    templateUrl: "./status.component.html",
+    selector: 'app-status',
+    templateUrl: './status.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ["./status.component.scss"],
-    imports: [FaIconComponent, NgClass, DatabindedTextComponent, StatusTranslateComponent, PollComponent, CardComponent, AttachementsComponent, QuoteComponent, ActionBarComponent, CreateStatusComponent, AsyncPipe, DatePipe, TimeAgoPipe, AccountEmojiPipe, EnsureHttpsPipe]
+    styleUrls: ['./status.component.scss'],
+    imports: [
+        FaIconComponent,
+        NgClass,
+        DatabindedTextComponent,
+        StatusTranslateComponent,
+        PollComponent,
+        CardComponent,
+        AttachementsComponent,
+        QuoteComponent,
+        ActionBarComponent,
+        CreateStatusComponent,
+        AsyncPipe,
+        DatePipe,
+        TimeAgoPipe,
+        AccountEmojiPipe,
+        EnsureHttpsPipe,
+    ],
 })
 export class StatusComponent implements OnInit, OnDestroy {
     elem = inject(ElementRef);
@@ -53,7 +81,7 @@ export class StatusComponent implements OnInit, OnDestroy {
     readonly reblog = signal<boolean>(false);
     readonly hasAttachments = signal<boolean>(false);
     replyingToStatus: boolean;
-    readonly isCrossPoster= signal<boolean>(false);
+    readonly isCrossPoster = signal<boolean>(false);
     readonly isThread = signal<boolean>(false);
     readonly isOld = signal<boolean>(false);
     readonly isContentWarned = signal<boolean>(false);
@@ -86,7 +114,7 @@ export class StatusComponent implements OnInit, OnDestroy {
 
     @Input()
     set statusWrapper(value: StatusWrapper) {
-        if(!value || !value.status) {
+        if (!value || !value.status) {
             console.error('null status provided');
             this.hideStatus.set(true);
             return;
@@ -122,7 +150,11 @@ export class StatusComponent implements OnInit, OnDestroy {
 
         // const instanceUrl = 'https://' + this.status.uri.split('https://')[1].split('/')[0];
         // this.statusAccountName = this.emojiConverter.applyEmojis(this.displayedStatus.account.emojis, this.displayedStatus.account.display_name, EmojiTypeEnum.small);
-        const statusContent = this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, this.displayedStatus()!.content, EmojiTypeEnum.medium);
+        const statusContent = this.emojiConverter.applyEmojis(
+            this.displayedStatus()!.emojis,
+            this.displayedStatus()!.content,
+            EmojiTypeEnum.medium,
+        );
         this.statusContent.set(this.ensureMentionAreDisplayed(statusContent));
 
         this.validateFilteringStatus();
@@ -132,7 +164,7 @@ export class StatusComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.statusesStateServiceSub = this.statusesStateService.stateNotification.subscribe(notification => {
+        this.statusesStateServiceSub = this.statusesStateService.stateNotification.subscribe((notification) => {
             if (this._statusWrapper()!.status.url === notification.statusId && notification.isEdited) {
                 this.statusWrapper = notification.editedStatus;
             }
@@ -145,10 +177,10 @@ export class StatusComponent implements OnInit, OnDestroy {
         if (this.statusesStateServiceSub) this.statusesStateServiceSub.unsubscribe();
     }
 
-    private validateFilteringStatus(){
+    private validateFilteringStatus() {
         const filterStatus = this.displayedStatus()!.filtered;
 
-        if(!filterStatus || filterStatus.length === 0) return;
+        if (!filterStatus || filterStatus.length === 0) return;
 
         // if(!this.context){
         //     console.warn('this.context not found');
@@ -157,27 +189,27 @@ export class StatusComponent implements OnInit, OnDestroy {
 
         for (const filter of filterStatus) {
             const context = this.context();
-            if(context && filter.filter.context && filter.filter.context.length > 0){
-                if(!filter.filter.context.includes(context)) continue;
+            if (context && filter.filter.context && filter.filter.context.length > 0) {
+                if (!filter.filter.context.includes(context)) continue;
             }
 
-            if(filter.filter.filter_action === 'warn'){
+            if (filter.filter.filter_action === 'warn') {
                 this.isContentWarned.set(true);
 
                 let filterTxt = `FILTERED:`;
-                for(const w of filter.keyword_matches){
+                for (const w of filter.keyword_matches) {
                     filterTxt += ` ${w}`;
                 }
 
                 this.contentWarningText.set(filterTxt);
-            } else if (filter.filter.filter_action === 'hide'){
+            } else if (filter.filter.filter_action === 'hide') {
                 this.hideStatus.set(true);
             }
         }
     }
 
     getAvatar(acc: Account): string {
-        if(this.freezeAvatarEnabled){
+        if (this.freezeAvatarEnabled) {
             return acc.avatar_static;
         } else {
             return acc.avatar;
@@ -191,7 +223,7 @@ export class StatusComponent implements OnInit, OnDestroy {
         let textMentions = '';
         for (const m of mentions) {
             if (!data.includes(m.url)) {
-                textMentions += `<span class="h-card"><a class="u-url mention" data-user="${m.id}" href="${m.url}" rel="ugc">@<span>${m.username}</span></a></span> `
+                textMentions += `<span class="h-card"><a class="u-url mention" data-user="${m.id}" href="${m.url}" rel="ugc">@<span>${m.username}</span></a></span> `;
             }
         }
         if (textMentions !== '') {
@@ -224,7 +256,6 @@ export class StatusComponent implements OnInit, OnDestroy {
     changeCw(cwIsActive: boolean) {
         this.isContentWarned.set(cwIsActive);
     }
-   
 
     public readonly databindedText = viewChild<DatabindedTextComponent>('databindedtext');
 
@@ -235,19 +266,19 @@ export class StatusComponent implements OnInit, OnDestroy {
         while (statusContent.includes('<span>@')) {
             statusContent = statusContent.replace('<span>@', '@<span>');
         }
-        while (statusContent.includes('h<span class="invisible">')){
+        while (statusContent.includes('h<span class="invisible">')) {
             statusContent = statusContent.replace('h<span class="invisible">', '<span class="invisible">h');
         }
-        while (statusContent.includes('<span>#')){
+        while (statusContent.includes('<span>#')) {
             statusContent = statusContent.replace('<span>#', '#<span>');
         }
 
         statusContent = this.emojiConverter.applyEmojis(this.displayedStatus()!.emojis, statusContent, EmojiTypeEnum.medium);
         this.statusContent.set(this.ensureMentionAreDisplayed(statusContent));
 
-        setTimeout(x => {
+        setTimeout((x) => {
             this.databindedText().processEventBindings();
-        }, 500);        
+        }, 500);
     }
 
     private checkLabels(status: Status) {
@@ -255,8 +286,7 @@ export class StatusComponent implements OnInit, OnDestroy {
         if (!status.account.bot) {
             if (status.uri.includes('birdsite.link')) {
                 this.isCrossPoster.set(true);
-            }
-            else if (status.application) {
+            } else if (status.application) {
                 const usedApp = status.application.name.toLowerCase();
                 if (usedApp && (usedApp.includes('moa') || usedApp.includes('birdsite') || usedApp.includes('twitter'))) {
                     this.isCrossPoster.set(true);
@@ -329,7 +359,7 @@ export class StatusComponent implements OnInit, OnDestroy {
 
     openUrl(url: string): boolean {
         event.preventDefault();
-        window.open(url, "_blank");
+        window.open(url, '_blank');
         return false;
     }
 }

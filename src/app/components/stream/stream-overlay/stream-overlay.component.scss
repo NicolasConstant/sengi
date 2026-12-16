@@ -1,6 +1,6 @@
-@import "variables";
-@import "mixins";
-@import "commons";
+@import 'variables';
+@import 'mixins';
+@import 'commons';
 
 $header-content-height: 40px;
 
@@ -12,15 +12,15 @@ $header-content-height: 40px;
     &__header {
         width: calc(100%);
         height: $header-content-height;
-        background-color: $column-header-background-color; 
+        background-color: $column-header-background-color;
 
         // border-bottom: 1px solid #222736;
         border-bottom: 1px solid var(--stream-column-border);
         display: flex;
     }
 
-    &__content-wrapper  {
-        transition: all .2s;
+    &__content-wrapper {
+        transition: all 0.2s;
         position: absolute;
         inset: $header-content-height 0 0 0;
         z-index: 1;
@@ -30,7 +30,7 @@ $header-content-height: 40px;
             z-index: 10;
             opacity: 1;
         }
-    }    
+    }
 
     &__content {
         display: block;
@@ -54,8 +54,8 @@ $header-content-height: 40px;
         justify-content: center;
         align-items: center;
         color: var(--stream-navigation-button);
-        transition: all .2s;
-        
+        transition: all 0.2s;
+
         &:hover {
             color: var(--stream-navigation-button-hover);
         }
@@ -97,7 +97,7 @@ $header-content-height: 40px;
     &-close {
         font-size: 12px;
         color: var(--stream-navigation-close);
-    }    
+    }
 }
 
 .not-active {

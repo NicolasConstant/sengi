@@ -1,17 +1,15 @@
-<div class="follow flexcroll" #accountslist (scroll)="onScroll()" >
-  @if (accounts().length > 0) {
-    <div class="accounts">
-      @for (account of accounts(); track account) {
-        <app-account class="account"
-          [account]="account"
-        (accountSelected)="browseAccount($event)"></app-account>
-      }
-    </div>
-  }
-  @if (accounts().length === 0 && !isLoading()) {
-    <div class="follow__empty"> There is nothing here! </div>
-  }
-  @if (isLoading()) {
-    <app-waiting-animation class="waiting-icon"></app-waiting-animation>
-  }
+<div class="follow flexcroll" #accountslist (scroll)="onScroll()">
+    @if (accounts().length > 0) {
+        <div class="accounts">
+            @for (account of accounts(); track account) {
+                <app-account class="account" [account]="account" (accountSelected)="browseAccount($event)"></app-account>
+            }
+        </div>
+    }
+    @if (accounts().length === 0 && !isLoading()) {
+        <div class="follow__empty">There is nothing here!</div>
+    }
+    @if (isLoading()) {
+        <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+    }
 </div>

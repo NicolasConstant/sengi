@@ -1,21 +1,14 @@
 {
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../out-tsc/app",
-    "baseUrl": "./",
-    "types": ["node"]
-  },
-  "files": [
-    "main.ts",
-    "polyfills.ts"
-  ],
-  "include": [
-    "**/*.d.ts"
-  ],
-  "exclude": [
-    "**/*.spec.ts"
-  ],
-  "angularCompilerOptions": {
-    "strictTemplates": false
-  }
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "outDir": "../out-tsc/app",
+        "baseUrl": "./",
+        "types": ["node"]
+    },
+    "files": ["main.ts", "polyfills.ts"],
+    "include": ["**/*.d.ts"],
+    "exclude": ["**/*.spec.ts"],
+    "angularCompilerOptions": {
+        "strictTemplates": false
+    }
 }

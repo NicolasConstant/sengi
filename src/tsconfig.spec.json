@@ -1,20 +1,12 @@
 {
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../out-tsc/spec",
-    "baseUrl": "./",
-    "types": [
-      "vitest/globals",
-      "node"
-    ]
-  },
-  "include": [
-    "test-setup.ts",
-    "app/app.module.ts",
-    "**/*.spec.ts",
-    "**/*.d.ts"
-  ],
-  "angularCompilerOptions": {
-    "strictTemplates": false
-  }
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "outDir": "../out-tsc/spec",
+        "baseUrl": "./",
+        "types": ["vitest/globals", "node"]
+    },
+    "include": ["test-setup.ts", "app/app.module.ts", "**/*.spec.ts", "**/*.d.ts"],
+    "angularCompilerOptions": {
+        "strictTemplates": false
+    }
 }

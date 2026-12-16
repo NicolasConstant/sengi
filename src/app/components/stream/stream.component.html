@@ -1,54 +1,77 @@
 <div class="stream-column">
-  <div class="sliding-column" [class.sliding-column__right-display]="overlayActive">
-    @if (overlayActive) {
-      <app-stream-overlay class="stream-overlay" (closeOverlay)="closeOverlay()"
-        [browseAccountData]="overlayAccountToBrowse" [browseHashtagData]="overlayHashtagToBrowse"
-      [browseThreadData]="overlayThreadToBrowse"></app-stream-overlay>
-    }
-
-    <!-- <div> -->
-    <div class="stream-column__stream-header">
-      <a class="stream-column__stream-selector" href title="return to top" (click)="goToTop()">
-        @if (timelineHeader() === 3 || timelineHeader() === 4 || timelineHeader() === 6) {
-          <img class="stream-column__stream-selector--avatar" src="{{avatar()}}" />
+    <div class="sliding-column" [class.sliding-column__right-display]="overlayActive">
+        @if (overlayActive) {
+            <app-stream-overlay
+                class="stream-overlay"
+                (closeOverlay)="closeOverlay()"
+                [browseAccountData]="overlayAccountToBrowse"
+                [browseHashtagData]="overlayHashtagToBrowse"
+                [browseThreadData]="overlayThreadToBrowse"
+            ></app-stream-overlay>
         }
-        <fa-icon class="stream-column__stream-selector--icon" [icon]="columnFaIcon()"></fa-icon>
-        <span class="stream-column__stream-selector--text">
-          <h1 class="stream-column__stream-selector--title" [class.stream-column__stream-selector--title--only]="timelineHeader() === 4 || timelineHeader() === 5">{{ streamElement.name.toUpperCase() }}</h1>
-          @if (streamElement.instance && timelineHeader() !== 4 && timelineHeader() !== 5) {
-            <span class="stream-column__stream-selector--subtitle">
-              @if (timelineHeader() === 2 || timelineHeader() === 6) {
-                <span>{{account().username}}@</span>
-                }{{ streamElement.instance.toLowerCase() }}
-              </span>
-            }
-          </span>
-        </a>
-        <a class="stream-column__open-menu" href title="edit column" (click)="openEditionMenu()">
-          <fa-icon class="stream-column__open-menu--icon" [icon]="menuFaIcon"></fa-icon>
-        </a>
-      </div>
 
-      @if (editionPanelIsOpen) {
-        <app-stream-edition class="stream-edition" [streamElement]="streamElement"
-          [displayingNotifications]="displayingNotifications()" (closed)="streamEditionClosed()">
-        </app-stream-edition>
-      }
+        <!-- <div> -->
+        <div class="stream-column__stream-header">
+            <a class="stream-column__stream-selector" href title="return to top" (click)="goToTop()">
+                @if (timelineHeader() === 3 || timelineHeader() === 4 || timelineHeader() === 6) {
+                    <img class="stream-column__stream-selector--avatar" src="{{ avatar() }}" />
+                }
+                <fa-icon class="stream-column__stream-selector--icon" [icon]="columnFaIcon()"></fa-icon>
+                <span class="stream-column__stream-selector--text">
+                    <h1
+                        class="stream-column__stream-selector--title"
+                        [class.stream-column__stream-selector--title--only]="timelineHeader() === 4 || timelineHeader() === 5"
+                    >
+                        {{ streamElement.name.toUpperCase() }}
+                    </h1>
+                    @if (streamElement.instance && timelineHeader() !== 4 && timelineHeader() !== 5) {
+                        <span class="stream-column__stream-selector--subtitle">
+                            @if (timelineHeader() === 2 || timelineHeader() === 6) {
+                                <span>{{ account().username }}@</span>
+                            }
+                            {{ streamElement.instance.toLowerCase() }}
+                        </span>
+                    }
+                </span>
+            </a>
+            <a class="stream-column__open-menu" href title="edit column" (click)="openEditionMenu()">
+                <fa-icon class="stream-column__open-menu--icon" [icon]="menuFaIcon"></fa-icon>
+            </a>
+        </div>
 
-      @if (!displayingNotifications()) {
-        <app-stream-statuses class="stream-statuses" [streamElement]="streamElement"
-          [goToTop]="goToTopSubject.asObservable()" (browseAccountEvent)="browseAccount($event)"
-          (browseHashtagEvent)="browseHashtag($event)" (browseThreadEvent)="browseThread($event)">
-        </app-stream-statuses>
-      }
+        @if (editionPanelIsOpen) {
+            <app-stream-edition
+                class="stream-edition"
+                [streamElement]="streamElement"
+                [displayingNotifications]="displayingNotifications()"
+                (closed)="streamEditionClosed()"
+            >
+            </app-stream-edition>
+        }
 
-      @if (displayingNotifications()) {
-        <app-stream-notifications class="stream-statuses"
-          [streamElement]="streamElement" [goToTop]="goToTopSubject.asObservable()"
-          (browseAccountEvent)="browseAccount($event)" (browseHashtagEvent)="browseHashtag($event)"
-          (browseThreadEvent)="browseThread($event)">
-        </app-stream-notifications>
-      }
-    <!-- </div> -->
-  </div>
+        @if (!displayingNotifications()) {
+            <app-stream-statuses
+                class="stream-statuses"
+                [streamElement]="streamElement"
+                [goToTop]="goToTopSubject.asObservable()"
+                (browseAccountEvent)="browseAccount($event)"
+                (browseHashtagEvent)="browseHashtag($event)"
+                (browseThreadEvent)="browseThread($event)"
+            >
+            </app-stream-statuses>
+        }
+
+        @if (displayingNotifications()) {
+            <app-stream-notifications
+                class="stream-statuses"
+                [streamElement]="streamElement"
+                [goToTop]="goToTopSubject.asObservable()"
+                (browseAccountEvent)="browseAccount($event)"
+                (browseHashtagEvent)="browseHashtag($event)"
+                (browseThreadEvent)="browseThread($event)"
+            >
+            </app-stream-notifications>
+        }
+        <!-- </div> -->
+    </div>
 </div>

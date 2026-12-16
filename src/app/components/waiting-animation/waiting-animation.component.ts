@@ -4,13 +4,10 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
     selector: 'app-waiting-animation',
     templateUrl: './waiting-animation.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ['./waiting-animation.component.scss']
+    styleUrls: ['./waiting-animation.component.scss'],
 })
 export class WaitingAnimationComponent implements OnInit {
+    constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+    ngOnInit() {}
 }

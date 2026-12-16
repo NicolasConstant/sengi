@@ -10,7 +10,7 @@ import { AccountEmojiPipe } from '../../../../../../pipes/account-emoji.pipe';
     templateUrl: './list-account.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./list-account.component.scss'],
-    imports: [FaIconComponent, AccountEmojiPipe]
+    imports: [FaIconComponent, AccountEmojiPipe],
 })
 export class ListAccountComponent implements OnInit {
     faTimes = faTimes;
@@ -20,21 +20,20 @@ export class ListAccountComponent implements OnInit {
     readonly addEvent = output<AccountListWrapper>();
     readonly removeEvent = output<AccountListWrapper>();
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     add(): boolean {
         const accountWrapper = this.accountWrapper();
-        if(accountWrapper && accountWrapper.isLoading) return;
+        if (accountWrapper && accountWrapper.isLoading) return;
         this.addEvent.emit(accountWrapper);
         return false;
     }
 
     remove(): boolean {
         const accountWrapper = this.accountWrapper();
-        if(accountWrapper && accountWrapper.isLoading) return;
+        if (accountWrapper && accountWrapper.isLoading) return;
         this.removeEvent.emit(accountWrapper);
         return false;
     }

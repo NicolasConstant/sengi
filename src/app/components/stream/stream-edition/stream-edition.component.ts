@@ -12,7 +12,7 @@ import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./stream-edition.component.scss'],
     imports: [FormsModule, FaIconComponent],
-    host: { '(document:click)': 'clickout($event)' }
+    host: { '(document:click)': 'clickout($event)' },
 })
 export class StreamEditionComponent implements OnInit {
     private readonly store = inject(Store);

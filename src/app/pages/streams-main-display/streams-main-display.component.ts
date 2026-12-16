@@ -1,26 +1,25 @@
-import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChildren } from "@angular/core";
-import { AsyncPipe } from "@angular/common";
-import { Observable, Subscription } from "rxjs";
-import { Select } from "@ngxs/store";
-import scrollIntoView from "smooth-scroll-into-view-if-needed";
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Observable, Subscription } from 'rxjs';
+import { Select } from '@ngxs/store';
+import scrollIntoView from 'smooth-scroll-into-view-if-needed';
 
-import { StreamElement } from "../../states/streams.state";
-import { NavigationService } from "../../services/navigation.service";
+import { StreamElement } from '../../states/streams.state';
+import { NavigationService } from '../../services/navigation.service';
 import { StreamComponent } from '../../components/stream/stream.component';
 
 @Component({
-    selector: "app-streams-main-display",
-    templateUrl: "./streams-main-display.component.html",
+    selector: 'app-streams-main-display',
+    templateUrl: './streams-main-display.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ["./streams-main-display.component.scss"],
-    imports: [StreamComponent, AsyncPipe]
+    styleUrls: ['./streams-main-display.component.scss'],
+    imports: [StreamComponent, AsyncPipe],
 })
 export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
     private readonly navigationService = inject(NavigationService);
 
-
     private readonly streamComponents = viewChildren(StreamComponent);
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
     private columnSelectedSub: Subscription;
 
     ngOnInit() {
@@ -40,14 +39,11 @@ export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
                 const element = this.streamsElementRef()[columnIndex].nativeElement;
                 //element.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
 
-                const scrolling = <Promise<any>><any>scrollIntoView(element, { behavior: 'smooth', block: 'nearest', inline: 'start'});
-                scrolling
-                    .then(() => {
-                        this.streamComponents()[columnIndex].focus();
-                    });
+                const scrolling = <Promise<any>>(<any>scrollIntoView(element, { behavior: 'smooth', block: 'nearest', inline: 'start' }));
+                scrolling.then(() => {
+                    this.streamComponents()[columnIndex].focus();
+                });
             }, 0);
-
-
         }
     }
 }

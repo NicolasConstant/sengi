@@ -1,29 +1,28 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from "@angular/core";
-import { NgClass } from "@angular/common";
-import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from "@angular/cdk/drag-drop";
-import { Subscription, Observable } from "rxjs";
-import { Store } from "@ngxs/store";
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
+import { Subscription, Observable } from 'rxjs';
+import { Store } from '@ngxs/store';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faCog, faSearch, faArrowsAltV } from '@fortawesome/free-solid-svg-icons';
 import { faCommentAlt, faCalendarAlt } from '@fortawesome/free-regular-svg-icons';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
-import { AccountWrapper } from "../../models/account.models";
-import { AccountInfo, ReorderAccounts, SelectAccount } from "../../states/accounts.state";
-import { NavigationService, LeftPanelType } from "../../services/navigation.service";
+import { AccountWrapper } from '../../models/account.models';
+import { AccountInfo, ReorderAccounts, SelectAccount } from '../../states/accounts.state';
+import { NavigationService, LeftPanelType } from '../../services/navigation.service';
 import { UserNotificationService, UserNotification } from '../../services/user-notification.service';
 import { ToolsService } from '../../services/tools.service';
 import { ScheduledStatusService, ScheduledStatusNotification } from '../../services/scheduled-status.service';
 import { SettingsService } from '../../services/settings.service';
-import { AccountIconComponent } from "./account-icon/account-icon.component";
-
+import { AccountIconComponent } from './account-icon/account-icon.component';
 
 @Component({
-    selector: "app-left-side-bar",
-    templateUrl: "./left-side-bar.component.html",
+    selector: 'app-left-side-bar',
+    templateUrl: './left-side-bar.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrls: ["./left-side-bar.component.scss"],
-    imports: [FaIconComponent, AccountIconComponent, CdkDropList, CdkDrag, NgClass]
+    styleUrls: ['./left-side-bar.component.scss'],
+    imports: [FaIconComponent, AccountIconComponent, CdkDropList, CdkDrag, NgClass],
 })
 export class LeftSideBarComponent implements OnInit, OnDestroy {
     private readonly settingsService = inject(SettingsService);
@@ -52,48 +51,61 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     private draggableIconMenuSub: Subscription;
 
     constructor() {
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
 
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+        this.hotkeysService.add(
+            new Hotkey('n', (event: KeyboardEvent): boolean => {
+                this.createNewStatus();
+                return false;
+            }),
+        );
 
-        this.hotkeysService.add(new Hotkey('n', (event: KeyboardEvent): boolean => {
-            this.createNewStatus();
-            return false;
-        }));
+        this.hotkeysService.add(
+            new Hotkey('s', (event: KeyboardEvent): boolean => {
+                this.openSearch();
+                return false;
+            }),
+        );
 
-        this.hotkeysService.add(new Hotkey('s', (event: KeyboardEvent): boolean => {
-            this.openSearch();
-            return false;
-        }));
+        this.hotkeysService.add(
+            new Hotkey('a', (event: KeyboardEvent): boolean => {
+                this.addNewAccount();
+                return false;
+            }),
+        );
 
-        this.hotkeysService.add(new Hotkey('a', (event: KeyboardEvent): boolean => {
-            this.addNewAccount();
-            return false;
-        }));
+        this.hotkeysService.add(
+            new Hotkey('c', (event: KeyboardEvent): boolean => {
+                this.navigationService.openPanel(LeftPanelType.Closed);
+                return false;
+            }),
+        );
 
-        this.hotkeysService.add(new Hotkey('c', (event: KeyboardEvent): boolean => {
-            this.navigationService.openPanel(LeftPanelType.Closed);
-            return false;
-        }));
+        this.hotkeysService.add(
+            new Hotkey('escape', (event: KeyboardEvent): boolean => {
+                this.navigationService.openPanel(LeftPanelType.Closed);
+                return false;
+            }),
+        );
 
-        this.hotkeysService.add(new Hotkey('escape', (event: KeyboardEvent): boolean => {
-            this.navigationService.openPanel(LeftPanelType.Closed);
-            return false;
-        }));
+        this.hotkeysService.add(
+            new Hotkey('ctrl+up', (event: KeyboardEvent): boolean => {
+                this.selectPreviousAccount();
+                return false;
+            }),
+        );
 
-        this.hotkeysService.add(new Hotkey('ctrl+up', (event: KeyboardEvent): boolean => {
-            this.selectPreviousAccount();
-            return false;
-        }));
-
-        this.hotkeysService.add(new Hotkey('ctrl+down', (event: KeyboardEvent): boolean => {
-            this.selectNextAccount();
-            return false;
-        }));
+        this.hotkeysService.add(
+            new Hotkey('ctrl+down', (event: KeyboardEvent): boolean => {
+                this.selectNextAccount();
+                return false;
+            }),
+        );
     }
 
     private selectPreviousAccount() {
         const accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        const selectedAccount = accounts.find(x => x.isSelected);
+        const selectedAccount = accounts.find((x) => x.isSelected);
         const selectedIndex = accounts.indexOf(selectedAccount);
 
         if (selectedIndex > 0) {
@@ -104,7 +116,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
 
     private selectNextAccount() {
         const accounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        const selectedAccount = accounts.find(x => x.isSelected);
+        const selectedAccount = accounts.find((x) => x.isSelected);
         const selectedIndex = accounts.indexOf(selectedAccount);
 
         if (selectedIndex < accounts.length - 1) {
@@ -116,7 +128,7 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     readonly iconMenuIsDraggable = signal(false);
 
     ngOnInit() {
-        this.draggableIconMenuSub = this.navigationService.enableDraggableIconMenu.subscribe(x => {
+        this.draggableIconMenuSub = this.navigationService.enableDraggableIconMenu.subscribe((x) => {
             this.iconMenuIsDraggable.set(x);
         });
 
@@ -124,32 +136,39 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
             if (accounts) {
                 //Update and Add
                 for (const acc of accounts) {
-                    const previousAcc = this.accounts().find(x => x.info.id === acc.id)
+                    const previousAcc = this.accounts().find((x) => x.info.id === acc.id);
                     if (previousAcc) {
-                        this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, info: { ...x.info, isSelected: acc.isSelected } } : x));
+                        this.accounts.update((arr) =>
+                            arr.map((x) => (x.info.id === acc.id ? { ...x, info: { ...x.info, isSelected: acc.isSelected } } : x)),
+                        );
                     } else {
                         const accWrapper = new AccountWithNotificationWrapper();
                         accWrapper.info = acc;
 
-                        this.accounts.update(arr => [...arr, accWrapper]);
+                        this.accounts.update((arr) => [...arr, accWrapper]);
 
                         const avatarNotFoundImage = 'assets/img/avatar-not-found.png';
-                        this.toolsService.getAvatar(acc)
+                        this.toolsService
+                            .getAvatar(acc)
                             .then((avatar: string) => {
                                 const resolvedAvatar = avatar ? avatar : avatarNotFoundImage;
-                                this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, avatar: resolvedAvatar } : x));
+                                this.accounts.update((arr) =>
+                                    arr.map((x) => (x.info.id === acc.id ? { ...x, avatar: resolvedAvatar } : x)),
+                                );
                             })
-                            .catch(err => {
+                            .catch((err) => {
                                 console.error(err);
-                                this.accounts.update(arr => arr.map(x => x.info.id === acc.id ? { ...x, avatar: avatarNotFoundImage } : x));
+                                this.accounts.update((arr) =>
+                                    arr.map((x) => (x.info.id === acc.id ? { ...x, avatar: avatarNotFoundImage } : x)),
+                                );
                             });
                     }
                 }
 
                 //Delete
-                const deletedAccounts = this.accounts().filter(x => accounts.findIndex(y => y.id === x.info.id) === -1);
+                const deletedAccounts = this.accounts().filter((x) => accounts.findIndex((y) => y.id === x.info.id) === -1);
                 for (const delAcc of deletedAccounts) {
-                    this.accounts.update(arr => arr.filter(x => x.info.id !== delAcc.info.id));
+                    this.accounts.update((arr) => arr.filter((x) => x.info.id !== delAcc.info.id));
                 }
 
                 this.hasAccounts.set(this.accounts().length > 0);
@@ -159,12 +178,18 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
         this.notificationSub = this.userNotificationService.userNotifications.subscribe((notifications: UserNotification[]) => {
             const settings = this.settingsService.getSettings();
             notifications.forEach((notification: UserNotification) => {
-                const acc = this.accounts().find(x => x.info.id === notification.account.id);
+                const acc = this.accounts().find((x) => x.info.id === notification.account.id);
 
                 if (acc) {
-                    const accSettings = settings.accountSettings.find(x => x.accountId === acc.info.id);
+                    const accSettings = settings.accountSettings.find((x) => x.accountId === acc.info.id);
                     if (!settings.disableAvatarNotifications && !accSettings.disableAvatarNotifications) {
-                        this.accounts.update(arr => arr.map(x => x.info.id === acc.info.id ? { ...x, hasActivityNotifications: notification.hasNewMentions || notification.hasNewNotifications } : x));
+                        this.accounts.update((arr) =>
+                            arr.map((x) =>
+                                x.info.id === acc.info.id
+                                    ? { ...x, hasActivityNotifications: notification.hasNewMentions || notification.hasNewNotifications }
+                                    : x,
+                            ),
+                        );
                     }
                 }
             });
@@ -172,11 +197,11 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
 
         this.scheduledSub = this.scheduledStatusService.scheduledStatuses.subscribe((notifications: ScheduledStatusNotification[]) => {
             const statuses = [];
-            notifications.forEach(n => {
-                n.statuses.forEach(x => {
+            notifications.forEach((n) => {
+                n.statuses.forEach((x) => {
                     statuses.push(x);
-                })
-            })
+                });
+            });
 
             this.hasScheduledStatuses.set(statuses.length > 0);
         });
@@ -192,12 +217,10 @@ export class LeftSideBarComponent implements OnInit, OnDestroy {
     onDrop(event: CdkDragDrop<AccountWithNotificationWrapper[]>) {
         if (event.previousContainer === event.container) {
             const data = [...event.container.data];
-            moveItemInArray(data,
-                event.previousIndex,
-                event.currentIndex);
+            moveItemInArray(data, event.previousIndex, event.currentIndex);
             this.accounts.set(data);
 
-            this.store.dispatch([new ReorderAccounts(this.accounts().map(x => x.info))])
+            this.store.dispatch([new ReorderAccounts(this.accounts().map((x) => x.info))]);
         }
     }
 

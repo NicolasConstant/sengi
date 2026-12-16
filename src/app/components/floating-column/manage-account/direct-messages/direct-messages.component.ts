@@ -19,13 +19,13 @@ import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-an
     templateUrl: './direct-messages.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './direct-messages.component.scss'],
-    imports: [FaIconComponent, StatusComponent, WaitingAnimationComponent]
+    imports: [FaIconComponent, StatusComponent, WaitingAnimationComponent],
 })
 export class DirectMessagesComponent extends BrowseBase implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
     private readonly notificationService = inject(NotificationService);
     private readonly mastodonService = inject(MastodonWrapperService);
-   
+
     faUserFriends = faUserFriends;
 
     readonly conversations = signal<ConversationWrapper[]>([]);
@@ -50,11 +50,9 @@ export class DirectMessagesComponent extends BrowseBase implements OnInit, OnDes
 
     public readonly statustream = viewChild<ElementRef>('statusstream');
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    ngOnDestroy() {
-    }
+    ngOnDestroy() {}
 
     private reset() {
         this.isLoading.set(true);
@@ -65,15 +63,16 @@ export class DirectMessagesComponent extends BrowseBase implements OnInit, OnDes
     private getDirectMessages() {
         this.reset();
 
-        this.mastodonService.getConversations(this.account.info)
+        this.mastodonService
+            .getConversations(this.account.info)
             .then((conversations: Conversation[]) => {
                 for (const c of conversations) {
                     const cwPolicy = this.toolsService.checkContentWarning(c.last_status);
                     const wrapper = new ConversationWrapper(c, this.account.info, this.account.avatar, cwPolicy.applyCw, cwPolicy.hide);
-                    this.conversations.update(arr => [...arr, wrapper]);
+                    this.conversations.update((arr) => [...arr, wrapper]);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
@@ -95,10 +94,11 @@ export class DirectMessagesComponent extends BrowseBase implements OnInit, OnDes
         if (this.isLoading() || this.maxReached || this.scrolledErrorOccured) return;
 
         const maxId = this.conversations()[this.conversations().length - 1].conversation.last_status.id;
-        
+
         this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
-        this.mastodonService.getConversations(this.account.info, maxId)
+        this.mastodonService
+            .getConversations(this.account.info, maxId)
             .then((conversations: Conversation[]) => {
                 if (conversations.length === 0) {
                     this.maxReached = true;
@@ -108,10 +108,10 @@ export class DirectMessagesComponent extends BrowseBase implements OnInit, OnDes
                 for (const c of conversations) {
                     const cwPolicy = this.toolsService.checkContentWarning(c.last_status);
                     const wrapper = new ConversationWrapper(c, this.account.info, this.account.avatar, cwPolicy.applyCw, cwPolicy.hide);
-                    this.conversations.update(arr => [...arr, wrapper]);
+                    this.conversations.update((arr) => [...arr, wrapper]);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.scrolledErrorOccured = true;
                 setTimeout(() => {
                     this.scrolledErrorOccured = false;
@@ -140,7 +140,7 @@ class ConversationWrapper {
         public provider: AccountInfo,
         public userAvatar: string,
         applyCw: boolean,
-        hideStatus: boolean
+        hideStatus: boolean,
     ) {
         this.lastStatus = new StatusWrapper(conversation.last_status, provider, applyCw, hideStatus);
     }

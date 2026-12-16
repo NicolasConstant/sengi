@@ -16,14 +16,14 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
     templateUrl: './add-new-account.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./add-new-account.component.scss'],
-    imports: [FormsModule, WaitingAnimationComponent]
+    imports: [FormsModule, WaitingAnimationComponent],
 })
 export class AddNewAccountComponent implements OnInit {
     private readonly toolsService = inject(ToolsService);
     private readonly notificationService = inject(NotificationService);
     private readonly authService = inject(AuthService);
     private readonly store = inject(Store);
-    
+
     private blockList = ['gab.com', 'gab.ai', 'cyzed.com'];
     private comradeList = ['juche.town'];
 
@@ -41,8 +41,7 @@ export class AddNewAccountComponent implements OnInit {
         return this.instance;
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     checkComrad(): any {
         if (this.instance) {
@@ -61,9 +60,9 @@ export class AddNewAccountComponent implements OnInit {
     readonly isInstanceMultiAccount = signal<boolean>(false);
     readonly isInstanceMultiAccountLoading = signal<boolean>(false);
     checkInstanceMultiAccount(value: string) {
-        if(value) {
-            const instances: string[] = this.toolsService.getAllAccounts().map(x => x.instance);
-            if(instances && instances.indexOf(value) > -1){
+        if (value) {
+            const instances: string[] = this.toolsService.getAllAccounts().map((x) => x.instance);
+            if (instances && instances.indexOf(value) > -1) {
                 this.isInstanceMultiAccount.set(true);
                 this.isInstanceMultiAccountLoading.set(true);
 
@@ -78,27 +77,32 @@ export class AddNewAccountComponent implements OnInit {
     }
 
     onSubmit(): boolean {
-        if(this.isLoading() || !this.instance || this.isInstanceMultiAccountLoading()) return false;
+        if (this.isLoading() || !this.instance || this.isInstanceMultiAccountLoading()) return false;
 
-        this.isLoading.set(true);       
+        this.isLoading.set(true);
 
         this.checkBlockList(this.instance);
-        
+
         this.checkAndCreateApplication(this.instance)
             .then((appData: AppData) => {
                 this.redirectToInstanceAuthPage(this.instance, appData);
             })
-            .then(x => {
+            .then((x) => {
                 setTimeout(() => {
-                    this.isLoading.set(false);    
-                }, 1000);                
+                    this.isLoading.set(false);
+                }, 1000);
             })
             .catch((err: HttpErrorResponse) => {
                 this.isLoading.set(false);
                 if (err instanceof HttpErrorResponse) {
                     this.notificationService.notifyHttpError(err, null);
                 } else if ((<Error>err).message === 'CORS') {
-                    this.notificationService.notify(null, null, 'Connection Error. It\'s usually a CORS issue with the server you\'re connecting to. Please check in the console and if so, contact your administrator with those informations.', true);
+                    this.notificationService.notify(
+                        null,
+                        null,
+                        "Connection Error. It's usually a CORS issue with the server you're connecting to. Please check in the console and if so, contact your administrator with those informations.",
+                        true,
+                    );
                 } else {
                     this.notificationService.notify(null, null, 'Unkown error', true);
                 }
@@ -111,7 +115,8 @@ export class AddNewAccountComponent implements OnInit {
         const cleanInstance = instance.replace('http://', '').replace('https://', '').toLowerCase();
         for (const b of this.blockList) {
             if (cleanInstance == b || cleanInstance.includes(`.${b}`)) {
-                const content = '<div style="width:100%; height:100%; background-color: black;"><iframe style="pointer-events: none;" width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&autoplay=1&showinfo=0&controls=0" allow="autoplay; fullscreen"></div>';
+                const content =
+                    '<div style="width:100%; height:100%; background-color: black;"><iframe style="pointer-events: none;" width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&autoplay=1&showinfo=0&controls=0" allow="autoplay; fullscreen"></div>';
 
                 document.open();
                 document.write(content);
@@ -123,7 +128,7 @@ export class AddNewAccountComponent implements OnInit {
 
     private checkAndCreateApplication(instance: string): Promise<AppData> {
         const alreadyRegisteredApps = this.getAllSavedApps();
-        const instanceApps = alreadyRegisteredApps.filter(x => x.instance === instance);
+        const instanceApps = alreadyRegisteredApps.filter((x) => x.instance === instance);
 
         if (instanceApps.length !== 0) {
             return Promise.resolve(instanceApps[0].app);
@@ -137,12 +142,12 @@ export class AddNewAccountComponent implements OnInit {
             //     redirect_uri += '/register';
             // }
 
-            return this.authService.createNewApplication(instance, 'Sengi', redirect_uri, 'read write follow', 'https://nicolasconstant.github.io/sengi/')
+            return this.authService
+                .createNewApplication(instance, 'Sengi', redirect_uri, 'read write follow', 'https://nicolasconstant.github.io/sengi/')
                 .then((appData: AppData) => {
-                    return this.saveNewApp(instance, appData)
-                        .then(() => { 
-                            return new Promise<AppData>(resolve => setTimeout(resolve, 1000, appData));
-                        });
+                    return this.saveNewApp(instance, appData).then(() => {
+                        return new Promise<AppData>((resolve) => setTimeout(resolve, 1000, appData));
+                    });
                 })
                 .catch((err: HttpErrorResponse) => {
                     if (err.status === 0) {
@@ -170,7 +175,7 @@ export class AddNewAccountComponent implements OnInit {
 
     private getLocalHostname(): string {
         const href = window.location.href;
-        if(href.includes('/home')){
+        if (href.includes('/home')) {
             return href.split('/home')[0];
         } else {
             return location.protocol + '//' + location.hostname + (location.port ? ':' + location.port : '');
@@ -182,8 +187,6 @@ export class AddNewAccountComponent implements OnInit {
         appInfo.instance = instance;
         appInfo.app = app;
 
-        return lastValueFrom(this.store.dispatch([
-            new AddRegisteredApp(appInfo)
-        ]));
+        return lastValueFrom(this.store.dispatch([new AddRegisteredApp(appInfo)]));
     }
 }

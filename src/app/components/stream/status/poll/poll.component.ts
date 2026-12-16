@@ -18,7 +18,7 @@ import { TimeLeftPipe } from '../../../../pipes/time-left.pipe';
     templateUrl: './poll.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./poll.component.scss'],
-    imports: [NgClass, FaIconComponent, AsyncPipe, TimeLeftPipe]
+    imports: [NgClass, FaIconComponent, AsyncPipe, TimeLeftPipe],
 })
 export class PollComponent implements OnInit {
     private readonly store = inject(Store);
@@ -37,7 +37,7 @@ export class PollComponent implements OnInit {
     private pollSelection: number[] = [];
     readonly options = signal<PollOptionWrapper[]>([]);
 
-    private pollPerAccountId: { [id: string]: Promise<Poll>; } = {};
+    private pollPerAccountId: { [id: string]: Promise<Poll> } = {};
 
     private readonly _poll = signal<Poll | undefined>(undefined);
     @Input()
@@ -56,18 +56,19 @@ export class PollComponent implements OnInit {
 
         this.options.set([]);
 
-        const maxVotes = Math.max(...this.poll.options.map(x => x.votes_count));
+        const maxVotes = Math.max(...this.poll.options.map((x) => x.votes_count));
 
-        if(!this.poll.multiple){ //Fix for absurd values in pleroma
+        if (!this.poll.multiple) {
+            //Fix for absurd values in pleroma
             this.poll.voters_count = this.poll.votes_count;
-        } else if(this.poll.voters_count * this.poll.options.length < this.poll.votes_count){
+        } else if (this.poll.voters_count * this.poll.options.length < this.poll.votes_count) {
             this.poll.voters_count = this.poll.votes_count;
         }
 
         let i = 0;
         for (const opt of this.poll.options) {
             const optWrapper = new PollOptionWrapper(i, opt, this.poll.votes_count, this.poll.voters_count, opt.votes_count === maxVotes);
-            this.options.update(arr => [...arr, optWrapper]);
+            this.options.update((arr) => [...arr, optWrapper]);
             i++;
         }
     }
@@ -84,8 +85,7 @@ export class PollComponent implements OnInit {
     private selectedAccount: AccountInfo;
 
     constructor() {
-
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
@@ -100,37 +100,51 @@ export class PollComponent implements OnInit {
     private checkStatus(accounts: AccountInfo[]): void {
         this.pollLocked.set(false);
         this.errorOccuredWhenRetrievingPoll.set(false);
-        const newSelectedAccount = accounts.find(x => x.isSelected);
+        const newSelectedAccount = accounts.find((x) => x.isSelected);
 
         const accountChanged = this.selectedAccount.id !== newSelectedAccount.id;
         const statusWrapperValue = this.statusWrapper();
-        if (accountChanged && !this.pollPerAccountId[newSelectedAccount.id] && (statusWrapperValue.status.visibility === 'public' || statusWrapperValue.status.visibility === 'unlisted')) {
+        if (
+            accountChanged &&
+            !this.pollPerAccountId[newSelectedAccount.id] &&
+            (statusWrapperValue.status.visibility === 'public' || statusWrapperValue.status.visibility === 'unlisted')
+        ) {
             this.setStatsAtZero();
 
-            const statusWrapper = new StatusWrapper(statusWrapperValue.status, statusWrapperValue.provider, statusWrapperValue.applyCw, statusWrapperValue.hide);
-            this.pollPerAccountId[newSelectedAccount.id] = this.toolsService.getStatusUsableByAccount(newSelectedAccount, statusWrapper)
+            const statusWrapper = new StatusWrapper(
+                statusWrapperValue.status,
+                statusWrapperValue.provider,
+                statusWrapperValue.applyCw,
+                statusWrapperValue.hide,
+            );
+            this.pollPerAccountId[newSelectedAccount.id] = this.toolsService
+                .getStatusUsableByAccount(newSelectedAccount, statusWrapper)
                 .then((status: Status) => {
-                    if (!status || !(status.poll)) return null;
+                    if (!status || !status.poll) return null;
                     return this.mastodonService.getPoll(newSelectedAccount, status.poll.id);
                 })
                 .then((poll: Poll) => {
                     this.poll = poll;
                     return poll;
                 })
-                .catch(err => {
+                .catch((err) => {
                     //this.notificationService.notifyHttpError(err, newSelectedAccount);
                     this.errorOccuredWhenRetrievingPoll.set(true);
                     this.pollPerAccountId[newSelectedAccount.id] = null;
                     return null;
                 });
-        } else if (statusWrapperValue.status.visibility !== 'public' && statusWrapperValue.status.visibility !== 'unlisted' && statusWrapperValue.provider.id !== newSelectedAccount.id) {
+        } else if (
+            statusWrapperValue.status.visibility !== 'public' &&
+            statusWrapperValue.status.visibility !== 'unlisted' &&
+            statusWrapperValue.provider.id !== newSelectedAccount.id
+        ) {
             this.pollLocked.set(true);
         } else {
             this.pollPerAccountId[newSelectedAccount.id]
                 .then((poll: Poll) => {
                     this.poll = poll;
                 })
-                .catch(err => this.notificationService.notifyHttpError(err, newSelectedAccount));
+                .catch((err) => this.notificationService.notifyHttpError(err, newSelectedAccount));
         }
         this.selectedAccount = newSelectedAccount;
     }
@@ -149,12 +163,12 @@ export class PollComponent implements OnInit {
                 this.poll = poll;
                 this.pollPerAccountId[selectedAccount.id] = Promise.resolve(poll);
             })
-            .catch(err => this.notificationService.notifyHttpError(err, selectedAccount));
+            .catch((err) => this.notificationService.notifyHttpError(err, selectedAccount));
         return false;
     }
 
     private setStatsAtZero() {
-        this.options.update(options => options.map(p => ({ ...p, votes_count: 0, percentage: '0' })));
+        this.options.update((options) => options.map((p) => ({ ...p, votes_count: 0, percentage: '0' })));
     }
 
     refresh(): boolean {
@@ -173,7 +187,7 @@ export class PollComponent implements OnInit {
                 this.poll = poll;
                 this.pollPerAccountId[selectedAccount.id] = Promise.resolve(poll);
             })
-            .catch(err => this.notificationService.notifyHttpError(err, selectedAccount));
+            .catch((err) => this.notificationService.notifyHttpError(err, selectedAccount));
 
         return false;
     }
@@ -182,7 +196,7 @@ export class PollComponent implements OnInit {
         const index = entry.id;
         if (this.poll.multiple) {
             if (this.pollSelection.includes(index)) {
-                this.pollSelection = this.pollSelection.filter(x => x !== index);
+                this.pollSelection = this.pollSelection.filter((x) => x !== index);
             } else {
                 this.pollSelection.push(index);
             }
@@ -191,13 +205,12 @@ export class PollComponent implements OnInit {
             this.pollSelection.push(index);
         }
     }
-
 }
 
 class PollOptionWrapper implements PollOption {
     constructor(index: number, option: PollOption, totalVotes: number, totalVoters: number, isMax: boolean) {
         let votesDivider = totalVotes;
-        if(totalVoters && totalVoters > 0){
+        if (totalVoters && totalVoters > 0) {
             votesDivider = totalVoters;
         }
 
@@ -207,7 +220,7 @@ class PollOptionWrapper implements PollOption {
         if (totalVotes === 0) {
             this.percentage = '0';
         } else {
-            this.percentage = ((this.votes_count / votesDivider) * 100).toFixed(0);            
+            this.percentage = ((this.votes_count / votesDivider) * 100).toFixed(0);
         }
         this.isMax = isMax;
     }
