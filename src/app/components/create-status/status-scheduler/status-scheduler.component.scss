@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .scheduler {
     background-color: $scheduler-background;
@@ -10,10 +10,12 @@
         border: 1px solid $scheduler-background;
         outline: 0;
         background-color: $scheduler-background;
+
         &::-webkit-calendar-picker-indicator {
             display: none;
         }
-        &:focus{
+
+        &:focus {
             border: 1px solid $scheduler-background;
             outline: 0;
         }
@@ -21,9 +23,11 @@
 
     &__icon {
         color: var(--scheduler-text);
+
         &:hover {
             color: var(--scheduler-text-hover);
         }
-        margin-left: 5px;        
+
+        margin-left: 5px;
     }
 }

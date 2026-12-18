@@ -1,6 +1,6 @@
-@import"variables";
-@import "commons";
-@import "panel";
+@import 'variables';
+@import 'commons';
+@import 'panel';
 
 $border-color: var(--tutorial-bg-primary);
 $footer-height: 30px;
@@ -28,7 +28,7 @@ $footer-height: 30px;
             width: calc(33.33333% - 1px);
             color: var(--tutorial-text-primary);
             padding-top: 4px;
-            transition: all .2s;
+            transition: all 0.2s;
 
             &:not(:last-child) {
                 border-right: 1px solid $border-color;
@@ -65,7 +65,7 @@ $footer-height: 30px;
                 &:hover {
                     cursor: default;
                     text-decoration: none;
-                    background-color: rgba(0, 0, 0, 0);
+                    background-color: rgb(0 0 0 / 0%);
                 }
             }
         }
@@ -74,14 +74,12 @@ $footer-height: 30px;
 
 .tutorial-content {
     font-size: 14px;
-
     padding: 5px 10px;
     overflow-y: auto;
     height: calc(100%);
 
     &__title {
         font-size: 20px;
-
     }
 
     &__title-important {
@@ -91,7 +89,6 @@ $footer-height: 30px;
 
     &__subtitle {
         font-size: 16px;
-
     }
 }
 
@@ -129,11 +126,12 @@ $footer-height: 30px;
     }
 }
 
-.clean-outline{
+.clean-outline {
     display: block;
+
     &:focus {
         background: none !important;
-        border: 0px !important;
+        border: 0 !important;
         outline: none !important;
     }
 }

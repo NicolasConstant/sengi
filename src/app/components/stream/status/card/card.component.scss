@@ -1,12 +1,11 @@
-@import "variables";
+@import 'variables';
 
-.card-data {    
+.card-data {
     border-radius: 3px;
-    border: 0px;
-    
-    transition: all .2s;
+    border: 0;
+    transition: all 0.2s;
     white-space: nowrap;
-    overflow: hidden;    
+    overflow: hidden;
 
     &:hover {
         background-color: var(--column-background-lighter-5);
@@ -15,10 +14,9 @@
     &__link {
         display: block;
         text-decoration: none;
-                color: var(--card-provider);
+        color: var(--card-provider);
         overflow: hidden;
         text-overflow: ellipsis;
-
         border: 1px solid $card-border-color;
 
         &--image {
@@ -38,28 +36,25 @@
         }
 
         &--title {
-            margin: 7px 0 0 0;
+            margin: 7px 0 0;
             padding-right: 5px;
             font-size: 1em;
-
             text-overflow: ellipsis;
             white-space: nowrap;
             overflow: hidden;
         }
 
         &--host {
-            margin: 11px 0 0 0px;
+            margin: 11px 0 0;
             font-size: 0.8em;
-            opacity: .7;
-
+            opacity: 0.7;
             text-overflow: ellipsis;
         }
     }
 
-    //&__photo {}
+    // &__photo {}
 
     &__video {
-
         $height-content: 150px;
 
         &--preview {
@@ -78,11 +73,11 @@
             }
 
             &--link {
-                transition: all .2s;
+                transition: all 0.2s;
                 display: block;
-        color: var(--card-provider);
+                color: var(--card-provider);
                 font-size: 16px;
-                margin: 8px 5px 0 5px;
+                margin: 8px 5px 0;
                 float: left;
 
                 &:hover {

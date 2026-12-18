@@ -2,7 +2,6 @@
     position: relative;
     width: 100%;
     height: 100%;
-
     object-fit: cover;
     object-position: 50% 50%;
 
@@ -12,12 +11,12 @@
         top: 0;
         right: 0;
         padding: 5px 5px 8px 8px;
-        transition: all .2s;
+        transition: all 0.2s;
         opacity: 0;
         color: var(--attachment-icon-overlay);
 
-        &--icon {  
-            filter: drop-shadow(0 0 3px var(--attachment-icon-shadow));        
+        &--icon {
+            filter: drop-shadow(0 0 3px var(--attachment-icon-shadow));
         }
 
         // &:hover {
@@ -31,12 +30,12 @@
         top: 0;
         right: 25px;
         padding: 5px 5px 8px 8px;
-        transition: all .2s;
+        transition: all 0.2s;
         opacity: 0;
         color: var(--attachment-icon-overlay);
 
-        &--icon {  
-            filter: drop-shadow(0 0 3px var(--attachment-icon-shadow-hover));        
+        &--icon {
+            filter: drop-shadow(0 0 3px var(--attachment-icon-shadow-hover));
         }
     }
 
@@ -53,16 +52,12 @@
     &__alt {
         display: inline;
         color: var(--attachment-icon-overlay);
-
         z-index: 10;
-
         position: absolute;
         bottom: 5px;
         left: 5px;
-
         font-size: 10px;
         font-weight: bolder;
-
         background-color: var(--media-overlay-bg);
         border-radius: 3px;
         padding: 2px 5px;

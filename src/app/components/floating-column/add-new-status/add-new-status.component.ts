@@ -1,26 +1,25 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
 
 import { NavigationService } from '../../../services/navigation.service';
 import { StatusWrapper } from '../../../models/common.model';
+import { CreateStatusComponent } from '../../create-status/create-status.component';
 
 @Component({
-    standalone: false,
     selector: 'app-add-new-status',
     templateUrl: './add-new-status.component.html',
-    styleUrls: ['./add-new-status.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./add-new-status.component.scss'],
+    imports: [CreateStatusComponent],
 })
 export class AddNewStatusComponent implements OnInit {
+    private readonly navigationService = inject(NavigationService);
 
-    @Input() isDirectMention: boolean;
-    @Input() userHandle: string;
-    @Input() redraftedStatus: StatusWrapper;
-    @Input() statusToEdit: StatusWrapper;
+    readonly isDirectMention = input<boolean>();
+    readonly userHandle = input<string>();
+    readonly redraftedStatus = input<StatusWrapper>();
+    readonly statusToEdit = input<StatusWrapper>();
 
-    constructor(private readonly navigationService: NavigationService) {
-    }
-    
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     closeColumn() {
         this.navigationService.closePanel();

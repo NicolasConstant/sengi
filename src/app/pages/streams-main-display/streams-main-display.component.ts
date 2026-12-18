@@ -1,27 +1,26 @@
-import { Component, OnInit, OnDestroy, QueryList, ViewChildren, ElementRef } from "@angular/core";
-import { Observable, Subscription } from "rxjs";
-import { Select } from "@ngxs/store";
-import scrollIntoView from "smooth-scroll-into-view-if-needed";
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Observable, Subscription } from 'rxjs';
+import { Select } from '@ngxs/store';
+import scrollIntoView from 'smooth-scroll-into-view-if-needed';
 
-import { StreamElement } from "../../states/streams.state";
-import { NavigationService } from "../../services/navigation.service";
+import { StreamElement } from '../../states/streams.state';
+import { NavigationService } from '../../services/navigation.service';
 import { StreamComponent } from '../../components/stream/stream.component';
 
 @Component({
-    standalone: false,
-    selector: "app-streams-main-display",
-    templateUrl: "./streams-main-display.component.html",
-    styleUrls: ["./streams-main-display.component.scss"]
+    selector: 'app-streams-main-display',
+    templateUrl: './streams-main-display.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./streams-main-display.component.scss'],
+    imports: [StreamComponent, AsyncPipe],
 })
 export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
+    private readonly navigationService = inject(NavigationService);
 
-    @ViewChildren(StreamComponent) private streamComponents: QueryList<StreamComponent>;
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+    private readonly streamComponents = viewChildren(StreamComponent);
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
     private columnSelectedSub: Subscription;
-
-    constructor(
-        private readonly navigationService: NavigationService) {
-    }
 
     ngOnInit() {
         this.columnSelectedSub = this.navigationService.columnSelectedSubject.subscribe((columnIndex: number) => {
@@ -33,21 +32,18 @@ export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
         this.columnSelectedSub.unsubscribe();
     }
 
-    @ViewChildren('stream', { read: ElementRef }) public streamsElementRef: QueryList<ElementRef>;;
+    public readonly streamsElementRef = viewChildren('stream', { read: ElementRef });
     private focusOnColumn(columnIndex: number): void {
         if (columnIndex > -1) {
             setTimeout(() => {
-                let element = this.streamsElementRef.toArray()[columnIndex].nativeElement;
+                const element = this.streamsElementRef()[columnIndex].nativeElement;
                 //element.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
 
-                const scrolling = <Promise<any>><any>scrollIntoView(element, { behavior: 'smooth', block: 'nearest', inline: 'start'});
-                scrolling
-                    .then(() => {
-                        this.streamComponents.toArray()[columnIndex].focus();
-                    });
+                const scrolling = <Promise<any>>(<any>scrollIntoView(element, { behavior: 'smooth', block: 'nearest', inline: 'start' }));
+                scrolling.then(() => {
+                    this.streamComponents()[columnIndex].focus();
+                });
             }, 0);
-
-
         }
     }
 }

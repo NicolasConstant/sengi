@@ -1,4 +1,3 @@
-
 export class ApiRoutes {
     createApp = '/api/v1/apps';
     getToken = '/oauth/token';

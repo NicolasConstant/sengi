@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
@@ -22,18 +22,22 @@ export interface ContextMenuOpenContext extends ContextMenuShowEvent {
 
 @Injectable()
 export class ContextMenuService {
+    private overlay = inject(Overlay);
+
     public show = new Subject<ContextMenuShowEvent>();
     public close = new Subject<any>();
 
     private overlays: OverlayRef[] = [];
     private fakeElement = {
         getBoundingClientRect: (): any => ({
-            bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0
-        })
+            bottom: 0,
+            height: 0,
+            left: 0,
+            right: 0,
+            top: 0,
+            width: 0,
+        }),
     };
-
-    constructor(private overlay: Overlay) {
-    }
 
     public openContextMenu(context: ContextMenuOpenContext): void {
         const { anchorElement, event } = context;
@@ -45,12 +49,13 @@ export class ContextMenuService {
             left: mouseEvent ? mouseEvent.clientX : 0,
             right: mouseEvent ? mouseEvent.clientX : 0,
             top: mouseEvent ? mouseEvent.clientY : 0,
-            width: 0
+            width: 0,
         });
 
         this.closeAllContextMenus({ eventType: 'cancel', event });
 
-        const positionStrategy = this.overlay.position()
+        const positionStrategy = this.overlay
+            .position()
             .flexibleConnectedTo(anchorElement ? anchorElement : new ElementRef(this.fakeElement as any))
             .withFlexibleDimensions(false)
             .withPositions([
@@ -59,13 +64,13 @@ export class ContextMenuService {
                 { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
                 { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top' },
                 { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center' },
-                { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center' }
+                { originX: 'start', originY: 'center', overlayX: 'end', overlayY: 'center' },
             ]);
 
         const overlayRef = this.overlay.create({
             positionStrategy,
             panelClass: 'ngx-contextmenu',
-            scrollStrategy: this.overlay.scrollStrategies.close()
+            scrollStrategy: this.overlay.scrollStrategies.close(),
         });
         this.overlays = [overlayRef];
         this.attachContextMenu(overlayRef, context);
@@ -82,13 +87,19 @@ export class ContextMenuService {
         contextMenuContent.instance.menuClass = menuClass;
 
         const subscriptions = new Subscription();
-        subscriptions.add(contextMenuContent.instance.execute
-            .subscribe((executeEvent: any) => this.closeAllContextMenus(Object.assign({ eventType: 'execute' }, executeEvent))));
-        subscriptions.add(contextMenuContent.instance.closeAllMenus
-            .subscribe((closeAllEvent: any) => this.closeAllContextMenus(Object.assign({ eventType: 'cancel' }, closeAllEvent))));
+        subscriptions.add(
+            contextMenuContent.instance.execute.subscribe((executeEvent: any) =>
+                this.closeAllContextMenus(Object.assign({ eventType: 'execute' }, executeEvent)),
+            ),
+        );
+        subscriptions.add(
+            contextMenuContent.instance.closeAllMenus.subscribe((closeAllEvent: any) =>
+                this.closeAllContextMenus(Object.assign({ eventType: 'cancel' }, closeAllEvent)),
+            ),
+        );
 
         contextMenuContent.onDestroy(() => {
-            menuItems.forEach(menuItem => menuItem.isActive = false);
+            menuItems.forEach((menuItem) => (menuItem.isActive = false));
             subscriptions.unsubscribe();
         });
         contextMenuContent.changeDetectorRef.detectChanges();
@@ -97,7 +108,7 @@ export class ContextMenuService {
     public closeAllContextMenus(closeEvent: any): void {
         if (this.overlays) {
             this.close.next(closeEvent);
-            this.overlays.forEach(overlay => {
+            this.overlays.forEach((overlay) => {
                 overlay.detach();
                 overlay.dispose();
             });

@@ -1,16 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-    standalone: false,
-  selector: 'app-labels-tutorial',
-  templateUrl: './labels-tutorial.component.html',
-  styleUrls: ['../tutorial-enhanced.component.scss', 'labels-tutorial.component.scss']
+    selector: 'app-labels-tutorial',
+    templateUrl: './labels-tutorial.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../tutorial-enhanced.component.scss', 'labels-tutorial.component.scss'],
 })
 export class LabelsTutorialComponent implements OnInit {
+    constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+    ngOnInit() {}
 }

@@ -1,28 +1,27 @@
-@import "variables";
+@import 'variables';
 
 .streams-selection-footer {
     width: calc(100%);
     height: $stream-selector-height;
     text-align: center;
-
     background-color: var(--color-secondary);
 }
 
 .stream-selection {
     display: inline-block;
     width: 9px;
-    padding: 4px 5px 0 5px;
+    padding: 4px 5px 0;
     height: $stream-selector-height;
 
     &__column-reprensentation {
-        transition: all .2s;
+        transition: all 0.2s;
         display: inline-block;
         width: 5px;
         height: $stream-selector-height - 8px;
         background-color: var(--stream-selection-representation-background);
 
         &--selected {
-            height: ($stream-selector-height - 8px)/1.75;
+            height: ($stream-selector-height - 8px) / 1.75;
             background-color: var(--stream-selection-representation-selected-background);
         }
     }

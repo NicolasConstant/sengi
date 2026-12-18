@@ -3,10 +3,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { EmojiConverter, EmojiTypeEnum } from '../tools/emoji.tools';
 import { Account } from '../services/models/mastodon.interfaces';
 
-@Pipe({
-    standalone: false,
-    name: "accountEmoji"
-})
+@Pipe({ name: 'accountEmoji' })
 export class AccountEmojiPipe implements PipeTransform {
     private emojiConverter = new EmojiConverter();
 
@@ -19,7 +16,7 @@ export class AccountEmojiPipe implements PipeTransform {
             }
 
             return this.emojiConverter.applyEmojis(value.emojis, textToTransform, EmojiTypeEnum.small);
-        } catch (err){
+        } catch (err) {
             return '';
         }
     }

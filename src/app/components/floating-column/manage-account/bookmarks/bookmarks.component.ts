@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ElementRef, ChangeDetectionStrategy, inject, viewChild, OnInit, OnDestroy } from '@angular/core';
 
 import { StatusWrapper } from '../../../../models/common.model';
 import { ToolsService } from '../../../../services/tools.service';
@@ -8,14 +8,21 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { Status } from '../../../../services/models/mastodon.interfaces';
 import { NotificationService } from '../../../../services/notification.service';
 import { TimelineBase } from '../../../../components/common/timeline-base';
+import { StatusComponent } from '../../../stream/status/status.component';
+import { WaitingAnimationComponent } from '../../../waiting-animation/waiting-animation.component';
 
 @Component({
-    standalone: false,
     selector: 'app-bookmarks',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
-    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss'],
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
-export class BookmarksComponent extends TimelineBase {    
+export class BookmarksComponent extends TimelineBase implements OnInit, OnDestroy {
+    protected readonly toolsService: ToolsService;
+    protected readonly notificationService: NotificationService;
+    protected readonly mastodonService: MastodonWrapperService;
+
     private maxId: string;
     private _accountWrapper: AccountWrapper;
 
@@ -29,26 +36,28 @@ export class BookmarksComponent extends TimelineBase {
         return this._accountWrapper;
     }
 
-    @ViewChild('statusstream') public statustream: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
 
-    constructor(
-        protected readonly toolsService: ToolsService,
-        protected readonly notificationService: NotificationService,
-        protected readonly mastodonService: MastodonWrapperService) {
+    constructor() {
+        const toolsService = inject(ToolsService);
+        const notificationService = inject(NotificationService);
+        const mastodonService = inject(MastodonWrapperService);
 
         super(toolsService, notificationService, mastodonService);
+
+        this.toolsService = toolsService;
+        this.notificationService = notificationService;
+        this.mastodonService = mastodonService;
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
-    ngOnDestroy() {
-    }
+    ngOnDestroy() {}
 
     private reset() {
-        this.isLoading = true;
-        this.statuses.length = 0;
-        this.maxReached = false;        
+        this.isLoading.set(true);
+        this.statuses.set([]);
+        this.maxReached = false;
         this.lastCallReachedMax = false;
         this.maxId = null;
     }
@@ -56,45 +65,45 @@ export class BookmarksComponent extends TimelineBase {
     private getBookmarks() {
         this.reset();
 
-        this.mastodonService.getBookmarks(this.account)
+        this.mastodonService
+            .getBookmarks(this.account)
             .then((result: BookmarkResult) => {
                 this.maxId = result.max_id;
 
-                if(!this.maxId){
+                if (!this.maxId) {
                     this.lastCallReachedMax = true;
                 }
 
                 for (const s of result.bookmarked) {
-                    let cwPolicy = this.toolsService.checkContentWarning(s);
+                    const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.push(wrapper);
+                    this.statuses.update((arr) => [...arr, wrapper]);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
             });
     }
 
     protected getNextStatuses(): Promise<Status[]> {
-        if(this.lastCallReachedMax) return Promise.resolve([]);
+        if (this.lastCallReachedMax) return Promise.resolve([]);
 
-        return this.mastodonService.getBookmarks(this.account, this.maxId)
-            .then((result: BookmarkResult) => {
-                const statuses = result.bookmarked;
-                this.maxId = result.max_id;
+        return this.mastodonService.getBookmarks(this.account, this.maxId).then((result: BookmarkResult) => {
+            const statuses = result.bookmarked;
+            this.maxId = result.max_id;
 
-                if(!this.maxId){
-                    this.lastCallReachedMax = true;
-                }
+            if (!this.maxId) {
+                this.lastCallReachedMax = true;
+            }
 
-                return statuses;
-            });
+            return statuses;
+        });
     }
 
     protected scrolledToTop() {}
 
-    protected  statusProcessOnGoToTop(){}
+    protected statusProcessOnGoToTop() {}
 }

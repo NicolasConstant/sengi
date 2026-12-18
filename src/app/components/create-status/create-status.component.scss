@@ -1,8 +1,9 @@
-@import "variables";
-@import "commons";
-@import "panel";
-@import "buttons";
-@import "mixins";
+@import 'variables';
+@import 'commons';
+@import 'panel';
+@import 'buttons';
+@import 'mixins';
+
 $btn-send-status-width: 60px;
 $counter-width: 90px;
 
@@ -11,7 +12,8 @@ $counter-width: 90px;
 .form-control {
     margin: 0 0 5px 5px;
     width: calc(100% - 10px);
-    //background-color: var(--column-color);
+
+    // background-color: var(--column-color);
     background-color: var(--status-editor-background);
     border-color: var(--status-secondary-color);
     color: var(--status-editor-color);
@@ -35,10 +37,7 @@ $counter-width: 90px;
     &__title {
         background-color: var(--status-editor-title-background);
         color: var(--status-editor-color);
-        border-top-left-radius: 2px;
-        border-top-right-radius: 2px;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
+        border-radius: 2px 2px 0 0;
         border-width: 0;
         margin-bottom: 0;
     }
@@ -49,24 +48,16 @@ $counter-width: 90px;
         right: 10px;
 
         &--image {
-            transition: all .2s;
-
+            transition: all 0.2s;
             width: 24px;
             height: 24px;
-
-            -webkit-filter: grayscale(100%);
-            -moz-filter: grayscale(100%);
-            -ms-filter: grayscale(100%);
-            -o-filter: grayscale(100%);
+            filter: grayscale(100%);
             filter: gray;
-            opacity: .7;
+            opacity: 0.7;
 
             &:hover {
                 filter: none;
-                -webkit-filter: grayscale(0%);
-                -moz-filter: grayscale(0%);
-                -ms-filter: grayscale(0%);
-                -o-filter: grayscale(0%);
+                filter: grayscale(0%);
                 opacity: 1;
             }
         }
@@ -76,58 +67,49 @@ $counter-width: 90px;
         position: absolute;
         top: 64px;
         right: 12px;
-
         font-weight: bolder;
         font-size: 12px;
         color: var(--status-editor-lang-color);
         text-decoration: none;
-
         display: block;
         width: 20px;
         height: 19px;
         border-radius: 2px;
         background-color: var(--status-editor-lang-background);
-
         padding: 1px 0 0 2px;
         text-transform: uppercase;
 
         &:hover {
             text-decoration: none;
-            color:var(--status-editor-lang-color-hover);
+            color: var(--status-editor-lang-color-hover);
             background-color: var(--status-editor-lang-background-hover);
         }
     }
 
     &__content {
         border-radius: 0;
-        border-width: 0;
         background-color: var(--status-editor-background);
         color: var(--status-editor-color);
         margin-bottom: 0;
-
         resize: none;
         border: none;
         overflow: auto;
         outline: none;
-
-        -webkit-box-shadow: none;
-        -moz-box-shadow: none;
         box-shadow: none;
-
         min-height: 110px;
         height: 110px;
-
         padding-bottom: 10px;
         padding-right: 30px;
-        //border-bottom: 1px solid black;
+
+        // border-bottom: 1px solid black;
 
         &::-webkit-resizer {
-            width: 0px;
-            height: 0px;
+            width: 0;
+            height: 0;
         }
 
         &::-webkit-scrollbar {
-            width: 0px;
+            width: 0;
         }
     }
 
@@ -147,7 +129,6 @@ $counter-width: 90px;
         height: 34px;
         margin: 0 5px;
         border-width: 0;
-
         background-color: var(--status-editor-footer-background);
 
         &--link {
@@ -161,14 +142,15 @@ $counter-width: 90px;
             font-size: 16px;
             margin: 0 0 0 5px;
             position: relative;
-            top: 0px;
+            top: 0;
         }
 
         &--send-button {
             @include clearButton;
-            transition: all .2s;
+
+            transition: all 0.2s;
             float: right;
-            padding: 0 15px 0 15px;
+            padding: 0 15px;
             height: 34px;
             background-color: var(--status-editor-footer-background);
             color: var(--status-editor-footer-send-button-color);
@@ -178,6 +160,7 @@ $counter-width: 90px;
             }
 
             outline: inherit;
+
             &:focus {
                 background-color: var(--status-editor-footer-background--darker-20);
             }
@@ -185,7 +168,6 @@ $counter-width: 90px;
             & span {
                 position: relative;
                 top: 1px;
-
                 margin: 0;
                 padding: 0;
             }
@@ -194,14 +176,13 @@ $counter-width: 90px;
         &__counter {
             float: right;
             height: 34px;
-            padding: 6px 7px 0 7px;
+            padding: 6px 7px 0;
             vertical-align: center;
-
             color: var(--status-editor-footer-counter-color);
 
             &--count {
                 display: block;
-                margin-right: 40px
+                margin-right: 40px;
             }
 
             &--posts {
@@ -234,7 +215,7 @@ $counter-width: 90px;
 
 .scheduler {
     display: block;
-    margin: 0 5px; 
+    margin: 0 5px;
     border-bottom: 1px solid var(--stream-overlay-border);
 }
 

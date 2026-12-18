@@ -13,7 +13,7 @@ if (!version) {
 
 const environmentFiles = [
     join(rootDir, 'src', 'environments', 'environment.ts'),
-    join(rootDir, 'src', 'environments', 'environment.prod.ts')
+    join(rootDir, 'src', 'environments', 'environment.prod.ts'),
 ];
 
 for (const file of environmentFiles) {

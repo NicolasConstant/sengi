@@ -1,5 +1,6 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { faEllipsisH } from "@fortawesome/free-solid-svg-icons";
+import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faEllipsisH } from '@fortawesome/free-solid-svg-icons';
 import { ContextMenuComponent } from '../../../../common/context-menu/context-menu.component';
 import { ContextMenuService } from '../../../../common/context-menu/context-menu.service';
 import { Observable, Subscription } from 'rxjs';
@@ -12,90 +13,104 @@ import { NavigationService } from '../../../../../services/navigation.service';
 import { AccountInfo } from '../../../../../states/accounts.state';
 import { MastodonWrapperService } from '../../../../../services/mastodon-wrapper.service';
 import { NotificationService } from '../../../../../services/notification.service';
-
+import { ContextMenuItemDirective } from '../../../../common/context-menu/context-menu-item.directive';
 
 @Component({
-    standalone: false,
     selector: 'app-status-user-context-menu',
     templateUrl: './status-user-context-menu.component.html',
-    styleUrls: ['./status-user-context-menu.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./status-user-context-menu.component.scss'],
+    imports: [FaIconComponent, ContextMenuComponent, ContextMenuItemDirective],
 })
 export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
+    private readonly store = inject(Store);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly notificationService = inject(NotificationService);
+    private readonly navigationService = inject(NavigationService);
+    private readonly toolsService = inject(ToolsService);
+    private readonly contextMenuService = inject(ContextMenuService);
+
     faEllipsisH = faEllipsisH;
 
     private fullHandle: string;
     private loadedAccounts: AccountInfo[];
-    displayedStatus: Status;
-    username: string;
-    domain: string;
-    isOwnerSelected: boolean;
+    readonly displayedStatus = signal<Status | undefined>(undefined);
+    readonly username = signal<string | undefined>(undefined);
+    readonly domain = signal<string | undefined>(undefined);
+    readonly isOwnerSelected = signal<boolean>(false);
 
-    isEditingAvailable: boolean;
+    readonly isEditingAvailable = signal<boolean>(false);
 
-    @Input() statusWrapper: StatusWrapper;
-    @Input() displayedAccount: Account;
-    @Input() relationship: Relationship;
+    readonly statusWrapper = input<StatusWrapper>();
+    readonly displayedAccount = input<Account>();
 
-    @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
-    @Output() relationshipChanged = new EventEmitter<Relationship>();
+    private readonly _relationship = signal<Relationship | undefined>(undefined);
 
-    @ViewChild(ContextMenuComponent) public contextMenu: ContextMenuComponent;
+    @Input() //TODO: check this
+    set relationship(value: Relationship) {
+        this._relationship.set(value);
+    }
+    get relationship(): Relationship {
+        return this._relationship();
+    }
+
+    readonly browseThreadEvent = output<OpenThreadEvent>();
+    readonly relationshipChanged = output<Relationship>();
+
+    public readonly contextMenu = viewChild(ContextMenuComponent);
 
     private accounts$: Observable<AccountInfo[]>;
     private accountSub: Subscription;
 
-    constructor(
-        private readonly store: Store,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly notificationService: NotificationService,
-        private readonly navigationService: NavigationService,
-        private readonly toolsService: ToolsService,
-        private readonly contextMenuService: ContextMenuService) {
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+    constructor() {
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
-        if (this.statusWrapper) {
-            const status = this.statusWrapper.status;
+        const statusWrapper = this.statusWrapper();
+        if (statusWrapper) {
+            const status = statusWrapper.status;
             if (status.reblog) {
-                this.displayedStatus = status.reblog;
+                this.displayedStatus.set(status.reblog);
             } else {
-                this.displayedStatus = status;
+                this.displayedStatus.set(status);
             }
         }
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             this.loadedAccounts = accounts;
-            if (this.statusWrapper) this.checkStatus(accounts);
+            if (this.statusWrapper()) this.checkStatus(accounts);
         });
 
         let account: Account;
-        if (this.statusWrapper) {
-            account = this.displayedStatus.account;
+        if (statusWrapper) {
+            account = this.displayedStatus()!.account;
         } else {
-            account = this.displayedAccount;
+            account = this.displayedAccount();
         }
 
-        this.username = account.acct.split('@')[0];
-        this.domain = account.acct.split('@')[1];
+        this.username.set(account.acct.split('@')[0]);
+        this.domain.set(account.acct.split('@')[1]);
         this.fullHandle = this.toolsService.getAccountFullHandle(account);
     }
 
     private checkStatus(accounts: AccountInfo[]): void {
-        const selectedAccount = accounts.find(x => x.isSelected);
+        const selectedAccount = accounts.find((x) => x.isSelected);
 
-        this.isOwnerSelected = selectedAccount.username.toLowerCase() === this.displayedStatus.account.username.toLowerCase()
-            && selectedAccount.instance.toLowerCase() === this.displayedStatus.account.url.replace('https://', '').split('/')[0].toLowerCase();
+        this.isOwnerSelected.set(
+            selectedAccount.username.toLowerCase() === this.displayedStatus()!.account.username.toLowerCase() &&
+                selectedAccount.instance.toLowerCase() ===
+                    this.displayedStatus()!.account.url.replace('https://', '').split('/')[0].toLowerCase(),
+        );
 
         this.toolsService.getInstanceInfo(selectedAccount).then((instanceInfo: InstanceInfo) => {
             if (instanceInfo.major >= 4) {
-                this.isEditingAvailable = true;
+                this.isEditingAvailable.set(true);
             } else {
-                this.isEditingAvailable = false;
+                this.isEditingAvailable.set(false);
             }
         });
     }
-
 
     ngOnDestroy(): void {
         if (this.accountSub) this.accountSub.unsubscribe();
@@ -104,27 +119,27 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     public onContextMenu($event: MouseEvent): void {
         this.contextMenuService.show.next({
             // Optional - if unspecified, all context menu components will open
-            contextMenu: this.contextMenu,
+            contextMenu: this.contextMenu(),
             event: $event,
-            item: null
+            item: null,
         });
         $event.preventDefault();
         $event.stopPropagation();
     }
 
     expandStatus(): boolean {
-        const openThread = new OpenThreadEvent(this.displayedStatus, this.statusWrapper.provider);
-        this.browseThreadEvent.next(openThread);
+        const openThread = new OpenThreadEvent(this.displayedStatus()!, this.statusWrapper().provider);
+        this.browseThreadEvent.emit(openThread);
         return false;
     }
 
     copyStatusLink(): boolean {
-        let selBox = document.createElement('textarea');
+        const selBox = document.createElement('textarea');
         selBox.style.position = 'fixed';
         selBox.style.left = '0';
         selBox.style.top = '0';
         selBox.style.opacity = '0';
-        selBox.value = this.displayedStatus.url;
+        selBox.value = this.displayedStatus()!.url;
         document.body.appendChild(selBox);
         selBox.focus();
         selBox.select();
@@ -137,18 +152,18 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     copyAllData(): boolean {
         const newLine = String.fromCharCode(13, 10);
 
-        let selBox = document.createElement('textarea');
+        const selBox = document.createElement('textarea');
         selBox.style.position = 'fixed';
         selBox.style.left = '0';
         selBox.style.top = '0';
         selBox.style.opacity = '0';
-        selBox.value = `${this.displayedStatus.url}${newLine}${newLine}${this.displayedStatus.content}${newLine}${newLine}`;
+        selBox.value = `${this.displayedStatus()!.url}${newLine}${newLine}${this.displayedStatus()!.content}${newLine}${newLine}`;
 
-        let parser = new DOMParser();
-        var dom = parser.parseFromString(this.displayedStatus.content, 'text/html')
+        const parser = new DOMParser();
+        const dom = parser.parseFromString(this.displayedStatus()!.content, 'text/html');
         selBox.value += `${dom.body.textContent}${newLine}${newLine}`;
 
-        for (const att of this.displayedStatus.media_attachments) {
+        for (const att of this.displayedStatus()!.media_attachments) {
             selBox.value += `${att.url}${newLine}${newLine}`;
         }
 
@@ -174,13 +189,14 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     hideBoosts(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.findAccount(acc, this.fullHandle)
+        this.toolsService
+            .findAccount(acc, this.fullHandle)
             .then(async (target: Account) => {
                 const relationship = await this.mastodonService.hideBoosts(acc, target);
                 this.relationship = relationship;
-                this.relationshipChanged.next(relationship);
+                this.relationshipChanged.emit(relationship);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -190,13 +206,14 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     unhideBoosts(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.findAccount(acc, this.fullHandle)
+        this.toolsService
+            .findAccount(acc, this.fullHandle)
             .then(async (target: Account) => {
                 const relationship = await this.mastodonService.unhideBoosts(acc, target);
                 this.relationship = relationship;
-                this.relationshipChanged.next(relationship);
+                this.relationshipChanged.emit(relationship);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -206,17 +223,18 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     muteAccount(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.findAccount(acc, this.fullHandle)
+        this.toolsService
+            .findAccount(acc, this.fullHandle)
             .then(async (target: Account) => {
                 const relationship = await this.mastodonService.mute(acc, target.id);
                 this.relationship = relationship;
-                this.relationshipChanged.next(relationship);
+                this.relationshipChanged.emit(relationship);
                 return target;
             })
             .then((target: Account) => {
                 this.notificationService.hideAccount(target);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -226,14 +244,15 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     unmuteAccount(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.findAccount(acc, this.fullHandle)
+        this.toolsService
+            .findAccount(acc, this.fullHandle)
             .then(async (target: Account) => {
                 const relationship = await this.mastodonService.unmute(acc, target.id);
                 this.relationship = relationship;
-                this.relationshipChanged.next(relationship);
+                this.relationshipChanged.emit(relationship);
                 return target;
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -243,17 +262,18 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     blockAccount(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.findAccount(acc, this.fullHandle)
+        this.toolsService
+            .findAccount(acc, this.fullHandle)
             .then(async (target: Account) => {
                 const relationship = await this.mastodonService.block(acc, target.id);
                 this.relationship = relationship;
-                this.relationshipChanged.next(relationship);
+                this.relationshipChanged.emit(relationship);
                 return target;
             })
             .then((target: Account) => {
                 this.notificationService.hideAccount(target);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -263,14 +283,15 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     unblockAccount(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.toolsService.findAccount(acc, this.fullHandle)
+        this.toolsService
+            .findAccount(acc, this.fullHandle)
             .then(async (target: Account) => {
                 const relationship = await this.mastodonService.unblock(acc, target.id);
                 this.relationship = relationship;
-                this.relationshipChanged.next(relationship);
+                this.relationshipChanged.emit(relationship);
                 return target;
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -278,16 +299,20 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     }
 
     blockDomain(): boolean {
-        const response = confirm(`Are you really sure you want to block the entire ${this.domain} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`);
+        const response = confirm(
+            `Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`,
+        );
 
         if (response) {
             const acc = this.toolsService.getSelectedAccounts()[0];
 
-            this.mastodonService.blockDomain(acc, this.domain)
-                .then(_ => {
-                    this.relationship.domain_blocking = true;
+            this.mastodonService
+                .blockDomain(acc, this.domain()!)
+                .then((_) => {
+                    this.relationship = { ...this.relationship, domain_blocking: true };
+                    this.relationshipChanged.emit(this.relationship);
                 })
-                .catch(err => {
+                .catch((err) => {
                     this.notificationService.notifyHttpError(err, acc);
                 });
         }
@@ -297,11 +322,13 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     unblockDomain(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
-        this.mastodonService.blockDomain(acc, this.domain)
-            .then(_ => {
-                this.relationship.domain_blocking = false;
+        this.mastodonService
+            .blockDomain(acc, this.domain()!)
+            .then((_) => {
+                this.relationship = { ...this.relationship, domain_blocking: false };
+                this.relationshipChanged.emit(this.relationship);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, acc);
             });
 
@@ -313,12 +340,12 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
         this.getStatus(selectedAccount)
             .then((status: Status) => {
-                return this.mastodonService.muteConversation(selectedAccount, status.id)
+                return this.mastodonService.muteConversation(selectedAccount, status.id);
             })
             .then((status: Status) => {
-                this.displayedStatus.muted = status.muted;
+                this.displayedStatus.update((s) => ({ ...s, muted: status.muted }));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
 
@@ -330,12 +357,12 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
         this.getStatus(selectedAccount)
             .then((status: Status) => {
-                return this.mastodonService.unmuteConversation(selectedAccount, status.id)
+                return this.mastodonService.unmuteConversation(selectedAccount, status.id);
             })
             .then((status: Status) => {
-                this.displayedStatus.muted = status.muted;
+                this.displayedStatus.update((s) => ({ ...s, muted: status.muted }));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
 
@@ -347,12 +374,12 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
         this.getStatus(selectedAccount)
             .then((status: Status) => {
-                return this.mastodonService.pinOnProfile(selectedAccount, status.id)
+                return this.mastodonService.pinOnProfile(selectedAccount, status.id);
             })
             .then((status: Status) => {
-                this.displayedStatus.pinned = status.pinned;
+                this.displayedStatus.update((s) => ({ ...s, pinned: status.pinned }));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
 
@@ -364,12 +391,12 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
         this.getStatus(selectedAccount)
             .then((status: Status) => {
-                return this.mastodonService.unpinFromProfile(selectedAccount, status.id)
+                return this.mastodonService.unpinFromProfile(selectedAccount, status.id);
             })
             .then((status: Status) => {
-                this.displayedStatus.pinned = status.pinned;
+                this.displayedStatus.update((s) => ({ ...s, pinned: status.pinned }));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
 
@@ -385,14 +412,14 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
             })
             .then(() => {
                 if (redraft) {
-                    this.navigationService.redraft(this.statusWrapper)
+                    this.navigationService.redraft(this.statusWrapper());
                 }
 
-                let cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus);
+                const cwPolicy = this.toolsService.checkContentWarning(this.displayedStatus()!);
                 const deletedStatus = new StatusWrapper(cwPolicy.status, selectedAccount, cwPolicy.applyCw, cwPolicy.hide);
                 this.notificationService.deleteStatus(deletedStatus);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
 
@@ -403,28 +430,28 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
         const selectedAccount = this.toolsService.getSelectedAccounts()[0];
         this.getStatus(selectedAccount)
             .then(() => {
-                this.navigationService.edit(this.statusWrapper);
+                this.navigationService.edit(this.statusWrapper());
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
         return false;
     }
 
     private getStatus(account: AccountInfo): Promise<Status> {
-        let statusPromise: Promise<Status> = Promise.resolve(this.statusWrapper.status);
+        let statusPromise: Promise<Status> = Promise.resolve(this.statusWrapper().status);
 
-        if (account.id !== this.statusWrapper.provider.id) {
-            statusPromise =
-                this.toolsService.getInstanceInfo(account)
-                    .then(instance => {
-                        let version: 'v1' | 'v2' = 'v1';
-                        if (instance.major >= 3) version = 'v2';
-                        return this.mastodonService.search(account, this.statusWrapper.status.url, version, true);
-                    })
-                    .then((result: Results) => {
-                        return result.statuses[0];
-                    });
+        if (account.id !== this.statusWrapper().provider.id) {
+            statusPromise = this.toolsService
+                .getInstanceInfo(account)
+                .then((instance) => {
+                    let version: 'v1' | 'v2' = 'v1';
+                    if (instance.major >= 3) version = 'v2';
+                    return this.mastodonService.search(account, this.statusWrapper().status.url, version, true);
+                })
+                .then((result: Results) => {
+                    return result.statuses[0];
+                });
         }
 
         return statusPromise;

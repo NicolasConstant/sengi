@@ -1,12 +1,11 @@
-@import "variables";
-@import "commons";
-
+@import 'variables';
+@import 'commons';
 
 $list-width: 60px;
-$button-width: $list-width/2;
+$button-width: $list-width / 2;
 
 .my-account {
-    transition: all .2s;
+    transition: all 0.2s;
 
     &__body {
         overflow: auto;
@@ -15,7 +14,8 @@ $button-width: $list-width/2;
         padding-right: 10px;
         font-size: $small-font-size;
         padding-bottom: 20px;
-        //outline: 1px dotted greenyellow;
+
+        // outline: 1px dotted greenyellow;
     }
 
     &__label {
@@ -36,6 +36,7 @@ $button-width: $list-width/2;
 
     &__red {
         $red-button-color: var(--floating-column-manage-account-myaccount-red-background);
+
         background-color: $red-button-color !important;
         color: var(--floating-column-manage-account-myaccount-red);
 
@@ -54,18 +55,12 @@ $button-width: $list-width/2;
             float: right;
         }
 
-        &--remove {
-            position: relative;
-            top: 1px;
-            right: 1px;
-        }
-
         &--disabled {
             cursor: default;
             background-color: var(--color-primary-darker-4);
-
             width: calc(100% - #{$button-width} - 1px);
-            //outline: 1px solid greenyellow;
+
+            // outline: 1px solid greenyellow;
 
             &:hover {
                 background-color: var(--color-primary-darker-4);
@@ -80,21 +75,14 @@ $button-width: $list-width/2;
     }
 
     &__list {
-       
         width: calc(100% - #{$list-width} - 2px);
-
-        &--remove {
-            position: relative;
-            top: 0px;
-            right: 1px;
-        }
 
         &--disabled {
             cursor: default;
             background-color: var(--color-primary-darker-4);
-
             width: calc(100% - #{$button-width} * 3 - 3px);
-            //outline: 1px solid greenyellow;
+
+            // outline: 1px solid greenyellow;
 
             &:hover {
                 background-color: var(--color-primary-darker-4);
@@ -103,9 +91,10 @@ $button-width: $list-width/2;
 
         &--button {
             margin-left: 1px;
-            width: calc(#{$list-width}/2);
+            width: calc(#{$list-width}/ 2);
             float: right;
-            padding: 5px 10px;
+            padding: 5px 0;
+            text-align: center;
             background-color: var(--color-primary);
             color: $font-color-secondary;
 
@@ -113,13 +102,17 @@ $button-width: $list-width/2;
                 color: var(--floating-column-manage-account-myaccount-list-button-hover);
                 background-color: var(--color-primary-lighter-15);
             }
+
+            .my-account__link--icon {
+                float: none;
+            }
         }
 
         &--new-list-title {
             color: var(--floating-column-manage-account-myaccount-list-new);
             background-color: var(--color-primary-darker-4);
             border: 2px solid var(--color-primary);
-            width: calc(100% - #{$list-width}/2 - 1px);
+            width: calc(100% - #{$list-width}/ 2 - 1px);
             padding: 3px 5px;
 
             &:focus {
@@ -137,21 +130,16 @@ $button-width: $list-width/2;
 .advanced-settings {
     position: relative;
 
-    &__checkbox{
+    &__checkbox {
         position: relative;
-        top:3px;
+        top: 3px;
         left: 5px;
         margin-right: 7px;
     }
 
-    &__label {
-
-
-    }
-
     &__text {
         display: block;
-        margin: 0 6px 9px 6px;
+        margin: 0 6px 9px;
         color: var(--floating-column-manage-account-myaccount-advanced-text);
     }
 

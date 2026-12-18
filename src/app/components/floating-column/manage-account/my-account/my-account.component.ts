@@ -1,8 +1,10 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Component, OnInit, OnDestroy, Input, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Observable, Subscription, lastValueFrom } from 'rxjs';
 import { Store, Select } from '@ngxs/store';
-import { faCheckSquare } from "@fortawesome/free-regular-svg-icons";
-import { faPenAlt, faTrash, faPlus, faCheck, faTimes } from "@fortawesome/free-solid-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCheckSquare } from '@fortawesome/free-regular-svg-icons';
+import { faPenAlt, faTrash, faPlus, faCheck, faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { NotificationService } from '../../../../services/notification.service';
 import { StreamElement, StreamTypeEnum, AddStream, RemoveAllStreams, RemoveStream } from '../../../../states/streams.state';
@@ -13,13 +15,22 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { AccountSettings } from '../../../../states/settings.state';
 import { SettingsService } from '../../../../services/settings.service';
 
+import { ListEditorComponent } from './list-editor/list-editor.component';
+
 @Component({
-    standalone: false,
     selector: 'app-my-account',
     templateUrl: './my-account.component.html',
-    styleUrls: ['./my-account.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./my-account.component.scss'],
+    imports: [FaIconComponent, ListEditorComponent, FormsModule],
 })
 export class MyAccountComponent implements OnInit, OnDestroy {
+    private readonly settingsService = inject(SettingsService);
+    private readonly store = inject(Store);
+    private readonly navigationService = inject(NavigationService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly notificationService = inject(NotificationService);
+
     faPlus = faPlus;
     faTrash = faTrash;
     faPenAlt = faPenAlt;
@@ -27,16 +38,16 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     faCheck = faCheck;
     faTimes = faTimes;
 
-    avatarNotificationDisabled: boolean;
-    customStatusLengthEnabled: boolean;
-    customStatusLength: number;
+    readonly avatarNotificationDisabled = signal<boolean>(false);
+    readonly customStatusLengthEnabled = signal<boolean>(false);
+    readonly customStatusLength = signal<number | undefined>(undefined);
     private accountSettings: AccountSettings;
-    
-    availableStreams: StreamWrapper[] = [];
-    availableLists: StreamWrapper[] = [];
+
+    readonly availableStreams = signal<StreamWrapper[]>([]);
+    readonly availableLists = signal<StreamWrapper[]>([]);
 
     private _account: AccountWrapper;
-    @Input('account')
+    @Input()
     set account(acc: AccountWrapper) {
         this._account = acc;
         this.loadStreams(acc);
@@ -45,116 +56,109 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     get account(): AccountWrapper {
         return this._account;
     }
-    
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
-    private streamChangedSub: Subscription;
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly store: Store,
-        private readonly navigationService: NavigationService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly notificationService: NotificationService) { }
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+    private streamChangedSub: Subscription;
 
     ngOnInit() {
         this.streamChangedSub = this.streamElements$.subscribe((streams: StreamElement[]) => {
             this.loadStreams(this.account);
-        });           
+        });
     }
 
     ngOnDestroy(): void {
-        if(this.streamChangedSub) { 
+        if (this.streamChangedSub) {
             this.streamChangedSub.unsubscribe();
         }
     }
 
-    private loadAccountSettings(){
+    private loadAccountSettings() {
         this.accountSettings = this.settingsService.getAccountSettings(this.account.info);
 
-        this.customStatusLengthEnabled = this.accountSettings.customStatusCharLengthEnabled;          
-        this.customStatusLength = this.accountSettings.customStatusCharLength;
-        this.avatarNotificationDisabled = this.accountSettings.disableAvatarNotifications;
+        this.customStatusLengthEnabled.set(this.accountSettings.customStatusCharLengthEnabled);
+        this.customStatusLength.set(this.accountSettings.customStatusCharLength);
+        this.avatarNotificationDisabled.set(this.accountSettings.disableAvatarNotifications);
     }
 
     onCustomLengthEnabledChanged(): boolean {
-        this.accountSettings.customStatusCharLengthEnabled = this.customStatusLengthEnabled;
+        this.accountSettings.customStatusCharLengthEnabled = this.customStatusLengthEnabled();
         this.settingsService.saveAccountSettings(this.accountSettings);
         return false;
     }
 
-    customStatusLengthChanged(event): boolean{
-        this.accountSettings.customStatusCharLength = this.customStatusLength;
+    customStatusLengthChanged(event): boolean {
+        this.accountSettings.customStatusCharLength = this.customStatusLength();
         this.settingsService.saveAccountSettings(this.accountSettings);
         return false;
     }
 
-    private loadStreams(account: AccountWrapper){
+    private loadStreams(account: AccountWrapper) {
         const instance = account.info.instance;
-        this.availableStreams.length = 0;
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance)));
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)));
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)));
-        this.availableStreams.push(new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance)));
-
         const loadedStreams = <StreamElement[]>this.store.snapshot().streamsstatemodel.streams;
-        this.availableStreams.forEach(s => {
-            if(loadedStreams.find(x => x.id === s.id)){
-                s.isAdded = true;
-            } else {
-                s.isAdded = false;
-            }
-        });
+        this.availableStreams.set(
+            [
+                new StreamWrapper(
+                    new StreamElement(StreamTypeEnum.global, 'Federated Timeline', account.info.id, null, null, null, instance),
+                ),
+                new StreamWrapper(new StreamElement(StreamTypeEnum.local, 'Local Timeline', account.info.id, null, null, null, instance)),
+                new StreamWrapper(new StreamElement(StreamTypeEnum.personnal, 'Home', account.info.id, null, null, null, instance)),
+                new StreamWrapper(new StreamElement(StreamTypeEnum.activity, 'Notifications', account.info.id, null, null, null, instance)),
+            ].map((s) => ({ ...s, isAdded: !!loadedStreams.find((x) => x.id === s.id) })),
+        );
 
         // this.availableLists.length = 0;
-        this.mastodonService.getLists(account.info)
+        this.mastodonService
+            .getLists(account.info)
             .then((streams: StreamElement[]) => {
-                // this.availableLists.length = 0;
-                for (let stream of streams) {
-                    let wrappedStream =  this.availableLists.find(x => x.id === stream.id);
-                    if(!wrappedStream){
-                        wrappedStream = new StreamWrapper(stream);
-                        this.availableLists.push(wrappedStream);
-                    }
-                    
-                    if(loadedStreams.find(x => x.id == stream.id)){
-                        wrappedStream.isAdded = true;
+                const wrappedLists: StreamWrapper[] = [];
+                for (const stream of streams) {
+                    const existingWrapper = this.availableLists().find((x) => x.id === stream.id);
+                    if (existingWrapper) {
+                        wrappedLists.push({ ...existingWrapper, isAdded: !!loadedStreams.find((x) => x.id == stream.id) });
                     } else {
-                        wrappedStream.isAdded = false;
-                    }                    
-                }                
+                        const wrappedStream = new StreamWrapper(stream);
+                        wrappedStream.isAdded = !!loadedStreams.find((x) => x.id == stream.id);
+                        wrappedLists.push(wrappedStream);
+                    }
+                }
+                this.availableLists.set(wrappedLists);
             })
-            .then(_ => {
-                this.availableLists.sort((a,b) => {
-                    if (a.name < b.name) {
-                        return -1;
-                      }
-                      if (a.name > b.name) {
-                        return 1;
-                      }
-                      return 0;
-                });
+            .then((_) => {
+                this.availableLists.set(
+                    [...this.availableLists()].sort((a, b) => {
+                        if (a.name < b.name) {
+                            return -1;
+                        }
+                        if (a.name > b.name) {
+                            return 1;
+                        }
+                        return 0;
+                    }),
+                );
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             });
     }
 
     addStream(stream: StreamWrapper): boolean {
         if (stream && !stream.isAdded) {
-            this.store.dispatch([new AddStream(stream)]).toPromise()
-                .then(() => {
-                    stream.isAdded = true;
-                });            
+            lastValueFrom(this.store.dispatch([new AddStream(stream)])).then(() => {
+                stream.isAdded = true;
+                this.availableStreams.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: true } : x)));
+                this.availableLists.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: true } : x)));
+            });
         }
         return false;
     }
 
     removeStream(stream: StreamWrapper): boolean {
         if (stream && stream.isAdded) {
-            this.store.dispatch([new RemoveStream(stream.id)]).toPromise()
-                .then(() => {
-                    stream.isAdded = false;
-                });            
+            lastValueFrom(this.store.dispatch([new RemoveStream(stream.id)])).then(() => {
+                stream.isAdded = false;
+                this.availableStreams.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: false } : x)));
+                this.availableLists.update((arr) => arr.map((x) => (x.id === stream.id ? { ...x, isAdded: false } : x)));
+            });
         }
         return false;
     }
@@ -166,48 +170,50 @@ export class MyAccountComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    listTitle: string;
-    creationLoading: boolean;
+    readonly listTitle = signal<string | undefined>(undefined);
+    readonly creationLoading = signal<boolean>(false);
     createList(): boolean {
-        if(this.creationLoading || !this.listTitle || this.listTitle == '') return false;
-                
-        this.creationLoading = true;
-        this.mastodonService.createList(this.account.info, this.listTitle)
+        if (this.creationLoading() || !this.listTitle() || this.listTitle() == '') return false;
+
+        this.creationLoading.set(true);
+        this.mastodonService
+            .createList(this.account.info, this.listTitle()!)
             .then((stream: StreamElement) => {
-                this.listTitle = null;
-                let wrappedStream = new StreamWrapper(stream);
-                this.availableLists.push(wrappedStream);
+                this.listTitle.set(null);
+                const wrappedStream = new StreamWrapper(stream);
+                this.availableLists.update((arr) => [...arr, wrappedStream]);
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             })
             .then(() => {
-                this.creationLoading = false;
+                this.creationLoading.set(false);
             });
 
         return false;
     }
 
     editList(list: StreamWrapper): boolean {
-        list.editList = !list.editList;
+        this.availableLists.update((arr) => arr.map((x) => (x.id === list.id ? { ...x, editList: !x.editList } : x)));
         return false;
     }
 
     openCloseDeleteConfirmation(list: StreamWrapper, state: boolean): boolean {
-        list.confirmDeletion = state;
+        this.availableLists.update((arr) => arr.map((x) => (x.id === list.id ? { ...x, confirmDeletion: state } : x)));
         return false;
     }
 
     deleteList(list: StreamWrapper): boolean {
-        this.mastodonService.deleteList(this.account.info, list.listId)
+        this.mastodonService
+            .deleteList(this.account.info, list.listId)
             .then(() => {
-                const isAdded = this.availableLists.find(x => x.id === list.id).isAdded;
-                if(isAdded){
+                const isAdded = this.availableLists().find((x) => x.id === list.id)!.isAdded;
+                if (isAdded) {
                     this.store.dispatch([new RemoveStream(list.id)]);
                 }
-                this.availableLists = this.availableLists.filter(x => x.id !== list.id);
+                this.availableLists.set(this.availableLists().filter((x) => x.id !== list.id));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, this.account.info);
             });
 
@@ -215,8 +221,8 @@ export class MyAccountComponent implements OnInit, OnDestroy {
     }
 
     onDisableAvatarNotificationChanged() {
-        let settings = this.settingsService.getAccountSettings(this.account.info);
-        settings.disableAvatarNotifications = this.avatarNotificationDisabled;
+        const settings = this.settingsService.getAccountSettings(this.account.info);
+        settings.disableAvatarNotifications = this.avatarNotificationDisabled();
         this.settingsService.saveAccountSettings(settings);
     }
 }

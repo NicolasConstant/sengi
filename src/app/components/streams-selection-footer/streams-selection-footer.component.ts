@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Store } from '@ngxs/store';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
@@ -8,74 +8,82 @@ import { NavigationService } from '../../services/navigation.service';
 import { SettingsService } from '../../services/settings.service';
 
 @Component({
-    standalone: false,
     selector: 'app-streams-selection-footer',
     templateUrl: './streams-selection-footer.component.html',
-    styleUrls: ['./streams-selection-footer.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./streams-selection-footer.component.scss'],
 })
 export class StreamsSelectionFooterComponent implements OnInit {
-    streams: SelectableStream[] = [];
+    private readonly settingsService = inject(SettingsService);
+    private readonly hotkeysService = inject(HotkeysService);
+    private readonly navigationService = inject(NavigationService);
+    private readonly store = inject(Store);
+
+    readonly streams = signal<SelectableStream[]>([]);
     private streams$: Observable<StreamElement[]>;
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly hotkeysService: HotkeysService,
-        private readonly navigationService: NavigationService,
-        private readonly store: Store) {
-
-        this.streams$ = this.store.select(state => state.streamsstatemodel.streams);
+    constructor() {
+        this.streams$ = this.store.select((state) => state.streamsstatemodel.streams);
 
         const settings = this.settingsService.getSettings();
-        if(!settings.columnSwitchingWinAlt) {
-            this.hotkeysService.add(new Hotkey('ctrl+right', (event: KeyboardEvent): boolean => {
-                this.nextColumnSelected();
-                return false;
-            }));
-    
-            this.hotkeysService.add(new Hotkey('ctrl+left', (event: KeyboardEvent): boolean => {
-                this.previousColumnSelected();
-                return false;
-            }));
+        if (!settings.columnSwitchingWinAlt) {
+            this.hotkeysService.add(
+                new Hotkey('ctrl+right', (event: KeyboardEvent): boolean => {
+                    this.nextColumnSelected();
+                    return false;
+                }),
+            );
+
+            this.hotkeysService.add(
+                new Hotkey('ctrl+left', (event: KeyboardEvent): boolean => {
+                    this.previousColumnSelected();
+                    return false;
+                }),
+            );
         } else {
-            this.hotkeysService.add(new Hotkey('meta+alt+right', (event: KeyboardEvent): boolean => {
-                this.nextColumnSelected();
-                return false;
-            }));
-    
-            this.hotkeysService.add(new Hotkey('meta+alt+left', (event: KeyboardEvent): boolean => {
-                this.previousColumnSelected();
-                return false;
-            }));
-        }       
+            this.hotkeysService.add(
+                new Hotkey('meta+alt+right', (event: KeyboardEvent): boolean => {
+                    this.nextColumnSelected();
+                    return false;
+                }),
+            );
+
+            this.hotkeysService.add(
+                new Hotkey('meta+alt+left', (event: KeyboardEvent): boolean => {
+                    this.previousColumnSelected();
+                    return false;
+                }),
+            );
+        }
     }
 
     ngOnInit() {
         this.streams$.subscribe((streams: StreamElement[]) => {
-            this.streams = streams.map(x => new SelectableStream(x));
+            this.streams.set(streams.map((x) => new SelectableStream(x)));
         });
     }
 
     private nextColumnSelected() {
-        const nbStreams =  this.streams.length;
-        const selectedElement = this.streams.find(x => x.isSelected);
+        const nbStreams = this.streams().length;
+        const selectedElement = this.streams().find((x) => x.isSelected());
         let currentSelectionIndex = 0;
         if (selectedElement) {
-            currentSelectionIndex = this.streams.indexOf(selectedElement);
+            currentSelectionIndex = this.streams().indexOf(selectedElement);
         }
 
-        if(currentSelectionIndex < nbStreams - 1){
+        if (currentSelectionIndex < nbStreams - 1) {
             this.onColumnSelection(currentSelectionIndex + 1);
         }
     }
 
     private previousColumnSelected() {
-        const selectedElement = this.streams.find(x => x.isSelected);
+        const selectedElement = this.streams().find((x) => x.isSelected());
         let currentSelectionIndex = 0;
         if (selectedElement) {
-            currentSelectionIndex = this.streams.indexOf(selectedElement);
+            currentSelectionIndex = this.streams().indexOf(selectedElement);
         }
 
-        if(currentSelectionIndex > 0){
+        if (currentSelectionIndex > 0) {
             this.onColumnSelection(currentSelectionIndex - 1);
         } else {
             this.onColumnSelection(0);
@@ -83,10 +91,10 @@ export class StreamsSelectionFooterComponent implements OnInit {
     }
 
     onColumnSelection(index: number): boolean {
-        this.streams.forEach(x => x.isSelected = false);
+        this.streams().forEach((x) => x.isSelected.set(false));
 
-        const selectedStream = this.streams[index];
-        selectedStream.isSelected = true;
+        const selectedStream = this.streams()[index];
+        selectedStream.isSelected.set(true);
 
         this.navigationService.columnSelected(index);
         return false;
@@ -96,13 +104,13 @@ export class StreamsSelectionFooterComponent implements OnInit {
         let prefix = '';
         switch (stream.type) {
             case StreamTypeEnum.local:
-                prefix = "local";
+                prefix = 'local';
                 break;
             case StreamTypeEnum.personnal:
-                prefix = "home";
+                prefix = 'home';
                 break;
             case StreamTypeEnum.global:
-                prefix = "federated";
+                prefix = 'federated';
                 break;
             case StreamTypeEnum.tag:
                 prefix = `#${stream.tag}`;
@@ -116,8 +124,7 @@ export class StreamsSelectionFooterComponent implements OnInit {
 }
 
 class SelectableStream {
-    constructor(public readonly stream: StreamElement) {
-    }
+    constructor(public readonly stream: StreamElement) {}
 
-    isSelected: boolean;
+    readonly isSelected = signal<boolean>(false);
 }

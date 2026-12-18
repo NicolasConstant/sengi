@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform, NgZone } from '@angular/core';
+import { Pipe, PipeTransform, NgZone, inject } from '@angular/core';
 import { Observable, Observer } from 'rxjs';
 
 interface processOutput {
@@ -6,13 +6,9 @@ interface processOutput {
     timeToUpdate: number; // Time until update in milliseconds
 }
 
-@Pipe({
-    standalone: false,
-    name: 'timeLeft'
-})
+@Pipe({ name: 'timeLeft' })
 export class TimeLeftPipe implements PipeTransform {
-
-    constructor(private ngZone: NgZone) { }
+    private ngZone = inject(NgZone);
 
     private process = (timestamp: number): processOutput => {
         let text: string;
@@ -61,16 +57,15 @@ export class TimeLeftPipe implements PipeTransform {
 
         return {
             text,
-            timeToUpdate
+            timeToUpdate,
         };
-    }
+    };
 
     public transform = (value: string | Date): Observable<string> => {
         let d: Date;
         if (value instanceof Date) {
             d = value;
-        }
-        else {
+        } else {
             d = new Date(value);
         }
         // time value in milliseconds
@@ -78,7 +73,7 @@ export class TimeLeftPipe implements PipeTransform {
 
         let timeoutID: any;
 
-        return Observable.create((observer: Observer<string>) => {
+        return new Observable<string>((observer: Observer<string>) => {
             let latestText = '';
 
             // Repeatedly set new timeouts for new update checks.
@@ -103,5 +98,5 @@ export class TimeLeftPipe implements PipeTransform {
             };
             return teardownFunction;
         });
-    }
+    };
 }

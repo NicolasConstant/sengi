@@ -11,7 +11,5 @@ const testBed = getTestBed();
 testBed.resetTestEnvironment();
 testBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
     errorOnUnknownElements: false,
-    errorOnUnknownProperties: false
+    errorOnUnknownProperties: false,
 });
-
-

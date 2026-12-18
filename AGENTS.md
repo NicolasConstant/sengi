@@ -1,6 +1,6 @@
 # AGENTS.md - Sengi Development Guide
 
-Sengi is a multi-account Mastodon/Pleroma desktop client built with Angular 7, TypeScript 3.2, and NGXS state management.
+Sengi is a multi-account Mastodon/Pleroma desktop client built with Angular 22, TypeScript 6.0, and NGXS state management.
 
 ## Colors and Themes
 
@@ -29,11 +29,10 @@ ng test --filter='ToolsService'                  # Filter by suite/test name
 
 ### Notes on the toolchain
 
-- **Angular 21** with the esbuild-based `@angular/build:application` builder; output lands in `dist/browser/`.
+- **Angular 22** with the esbuild-based `@angular/build:application` builder; output lands in `dist/browser/`.
 - **Tests run with Vitest** (jsdom environment) — Jasmine/Karma/protractor/tslint are gone.
 - Tests run zoneless: `fakeAsync`/`tick`/`waitForAsync` are not available; use native async.
 - Jasmine-specific globals are renamed in specs: `xdescribe` → `describe.skip`, `spyOn` → `vi.spyOn`.
-
 
 ## Code Style
 
@@ -59,6 +58,7 @@ ng test --filter='ToolsService'                  # Filter by suite/test name
 ### Imports
 
 Order imports in this sequence:
+
 1. Angular core modules
 2. Third-party libraries (rxjs, @ngxs, @fortawesome)
 3. Internal modules (absolute paths from `src/app`)
@@ -81,17 +81,17 @@ import { MastodonService } from './mastodon.service';
 
 ```typescript
 @Component({
-  selector: 'app-component-name',
-  templateUrl: './component-name.component.html',
-  styleUrls: ['./component-name.component.scss']
+    selector: 'app-component-name',
+    templateUrl: './component-name.component.html',
+    styleUrls: ['./component-name.component.scss'],
 })
 export class ComponentNameComponent implements OnInit, OnDestroy {
-  @Select(state => state.statemodel.property) property$: Observable<Type>;
+    @Select((state) => state.statemodel.property) property$: Observable<Type>;
 
-  constructor(private readonly service: SomeService) { }
+    constructor(private readonly service: SomeService) {}
 
-  ngOnInit(): void { }
-  ngOnDestroy(): void { }
+    ngOnInit(): void {}
+    ngOnDestroy(): void {}
 }
 ```
 
@@ -105,12 +105,16 @@ export class ComponentNameComponent implements OnInit, OnDestroy {
 ```typescript
 @Injectable({ providedIn: 'root' })
 export class MyService {
-  constructor(private readonly httpClient: HttpClient) { }
+    constructor(private readonly httpClient: HttpClient) {}
 
-  fetchData(): Promise<Data> {
-    return this.httpClient.get<Data>(url).toPromise()
-      .catch(err => { /* handle */ });
-  }
+    fetchData(): Promise<Data> {
+        return this.httpClient
+            .get<Data>(url)
+            .toPromise()
+            .catch((err) => {
+                /* handle */
+            });
+    }
 }
 ```
 
@@ -123,19 +127,19 @@ export class MyService {
 
 ```typescript
 export class MyAction {
-  static readonly type = '[State] Action description';
-  constructor(public payload: Type) { }
+    static readonly type = '[State] Action description';
+    constructor(public payload: Type) {}
 }
 
 @State<StateModel>({
-  name: 'statename',
-  defaults: { /* defaults */ }
+    name: 'statename',
+    defaults: {/* defaults */},
 })
 export class MyState {
-  @Action(MyAction)
-  myAction(ctx: StateContext<StateModel>, action: MyAction) {
-    ctx.patchState({ /* updates */ });
-  }
+    @Action(MyAction)
+    myAction(ctx: StateContext<StateModel>, action: MyAction) {
+        ctx.patchState({/* updates */});
+    }
 }
 ```
 
@@ -150,37 +154,46 @@ export class MyState {
 
 - Test files: `*.spec.ts` alongside source files
 - Use `TestBed.configureTestingModule()` for unit tests
-- Skip incomplete tests with `xdescribe()` instead of deleting
+- Skip incomplete tests with `describe.skip()` instead of deleting
 - Structure: describe -> beforeEach -> it blocks
 
 ## Project Structure
 
 ```
 src/app/
-  components/          # UI components
-    stream/           # Stream-related components
-    floating-column/  # Floating panel components
-    create-status/    # Status creation components
-    common/           # Shared components
-  services/           # Business logic and API calls
-    models/           # Service interfaces
-  states/             # NGXS state management
-  models/             # Application models
-  pipes/              # Custom pipes
-  tools/              # Utility functions
-  themes/             # Theme implementations
-sass/                 # Global SCSS styles
+  components/               # UI components
+    common/                 # Shared components
+    create-status/          # Status creation components
+    floating-column/        # Floating panel components
+    left-side-bar/          # Left sidebar components
+    media-viewer/           # Media display components
+    notification-hub/       # Notification display components
+    stream/                 # Stream-related components
+    streams-selection-footer/ # Streams selection footer components
+    tutorial/               # Tutorial components
+    tutorial-enhanced/      # Enhanced tutorial components
+    waiting-animation/      # Loading/waiting animations
+  pages/                    # Routed page components
+    streams-main-display/   # Main streams display page
+  services/                 # Business logic and API calls
+    models/                 # Service interfaces
+  states/                   # NGXS state management
+  models/                   # Application models
+  pipes/                    # Custom pipes
+  tools/                    # Utility functions
+  themes/                   # Theme implementations
+sass/                       # Global SCSS styles
 ```
 
 ## Key Technologies
 
-- **Angular 7** - Framework
-- **TypeScript 3.2** - Language
+- **Angular 22** - Framework
+- **TypeScript 6.0** - Language
 - **NGXS** - State management
-- **RxJS 6** - Reactive programming
+- **RxJS 7** - Reactive programming
 - **Bootstrap 4** - CSS framework
-- **FontAwesome 5** - Icons
-- **Karma + Jasmine** - Testing
+- **FontAwesome 7** - Icons
+- **Vitest** - Testing
 
 ## License
 

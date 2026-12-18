@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "mixins";
+@import 'variables';
+@import 'commons';
+@import 'mixins';
 
 .notification {
     position: relative;
@@ -8,6 +8,7 @@
 
 .stream {
     position: relative;
+
     &__notification {
         position: relative;
 
@@ -17,6 +18,7 @@
             left: 43px;
             text-align: center;
             width: 20px;
+
             // outline: 1px dotted greenyellow;
         }
 
@@ -25,10 +27,9 @@
             padding-top: 5px;
         }
 
-
         &:not(:last-child) {
             border: solid var(--floating-column-manage-account-notification-border);
-            border-width: 0 0 1px 0;
+            border-width: 0 0 1px;
         }
     }
 
@@ -38,6 +39,7 @@
 
     &__status {
         display: block;
+
         // opacity: 0.65;
     }
 }
@@ -47,6 +49,7 @@
 }
 
 $acccount-info-left: 70px;
+
 .follow-account {
     padding: 5px;
     height: 60px;
@@ -63,13 +66,12 @@ $acccount-info-left: 70px;
         height: 45px;
         border-radius: 2px;
     }
-    
+
     &__display-name {
         position: absolute;
         top: 7px;
-        left:  $acccount-info-left;
+        left: $acccount-info-left;
         color: var(--floating-column-manage-account-notification-follow-account-display-name);
-
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -86,11 +88,9 @@ $acccount-info-left: 70px;
         left: $acccount-info-left;
         font-size: 13px;
         color: $status-links-color;
-
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-
         width: calc(100% - #{$acccount-info-left});
     }
 }
@@ -103,10 +103,9 @@ $acccount-info-left: 70px;
         display: inline-block;
         width: calc(50%);
         padding: 2px;
-
         text-align: center;
         color: var(--floating-column-manage-account-notification-follow-request-link);
-        transition: all .2s;
+        transition: all 0.2s;
 
         // outline: 1px dotted greenyellow;
 

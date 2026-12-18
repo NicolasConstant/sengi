@@ -1,5 +1,5 @@
-@import "variables";
-@import "commons";
+@import 'variables';
+@import 'commons';
 
 .status-wrapper {
     position: relative;
@@ -10,6 +10,7 @@
     margin: 5px 0 0 10px;
     font-size: 12px;
     color: $status-secondary-color;
+
     &__profile-link {
         color: $status-secondary-color; // margin: 7px 0 0 70px;
         // display: block;
@@ -18,6 +19,7 @@
             color: var(--status-secondary-color-lighten-20);
         }
     }
+
     &__avatar {
         position: absolute;
         top: 50px;
@@ -44,14 +46,17 @@
     min-height: 70px;
     overflow: hidden;
     position: relative;
+
     &__avatar {
         position: absolute;
         top: 10px;
         left: 10px; // margin: 10px 0 0 10px;
+
         /* margin: 0; */
         width: 50px;
         height: 50px; // float: left;
         border-radius: 2px;
+
         &--boosted {
             position: absolute;
             top: 10px;
@@ -61,42 +66,52 @@
             border-radius: 2px;
         }
     }
+
     &__labels {
         position: absolute;
         top: 65px;
         left: 10px;
         width: 50px;
         cursor: default;
+
         &--label {
             text-transform: uppercase;
             text-align: center;
             font-size: 7px;
             margin-bottom: 3px; // color: #000;
-            border-radius: 2px; //border: 1px solid greenyellow;
+            border-radius: 2px; // border: 1px solid greenyellow;
             padding-top: 1px;
         }
+
         &--bot {
             background-color: var(--label-bot);
         }
+
         &--xpost {
             background-color: var(--label-xpost);
         }
+
         &--thread {
             background-color: var(--label-thread);
         }
+
         &--discuss {
             background-color: var(--label-discuss);
         }
+
         &--old {
             background-color: var(--label-old);
         }
+
         &--remote {
             background-color: var(--label-remote);
         }
+
         &--edited {
             background-color: var(--label-edited);
         }
     }
+
     &__name {
         display: inline-block;
         width: calc(100% - 40px);
@@ -106,99 +121,105 @@
             display: inline-block;
             color: $status-primary-color;
         }
+
         &--username {
             display: inline-block;
             margin-left: 5px; // position: relative;
             // top: 1px;
         }
     }
+
     &__profile-link {
         color: $status-secondary-color;
         margin: 7px 0 0 $avatar-column-space;
         display: block;
         text-decoration: none;
         overflow: hidden;
+
         &:hover {
             color: var(--status-secondary-color-lighten-20);
         }
     }
+
     &__content {
-        word-wrap: break-word;
+        overflow-wrap: break-word;
         margin: 0 10px 0 $avatar-column-space;
         display: block;
     }
+
     &__card {
-        word-wrap: break-word;
+        overflow-wrap: break-word;
         margin: 10px 10px 0 $avatar-column-space;
         display: block;
     }
+
     &__poll {
-        word-wrap: break-word;
+        overflow-wrap: break-word;
         margin: 10px 10px 0 $avatar-column-space;
         display: block;
     }
+
     &__content-warning {
         min-height: 80px;
         display: block;
         margin: 0 10px 0 $avatar-column-space;
-        padding: 3px 5px 14px 5px;
+        padding: 3px 5px 14px;
         overflow-wrap: break-word;
-        
         text-decoration: none;
         text-align: center;
         text-align: left;
         position: relative;
-        
         border: 3px solid var(--status-content-warning-border);
         color: var(--status-content-warning-color);
 
         &__closed {
-            //margin: 0 5px 0 $avatar-column-space;
+            // margin: 0 5px 0 $avatar-column-space;
             margin: 0 5px 0 calc(#{$avatar-column-space} - 1px);
-            padding: 3px 5px 3px 5px;
+            padding: 3px 5px;
             margin-bottom: 5px;
             overflow-wrap: break-word;
-            
             font-size: 12px;
-
             border-radius: 4px;
-
             color: var(--status-content-warning-closed-color);
             background-color: var(--status-content-warning-closed-background);
         }
 
         &--title {
-            color:  $content-warning-font-color;
+            color: $content-warning-font-color;
             font-size: 11px;
             display: block;
             width: calc(100%);
             text-align: center;
             text-align: right;
             position: absolute;
-            bottom: 0px;
+            bottom: 0;
             right: 4px;
         }
     }
+
     &__created-at {
         position: absolute;
         top: 7px;
         right: 5px;
+
         &--link {
             color: $status-secondary-color;
             text-decoration: none;
+
             &:hover {
                 color: var(--status-secondary-color-lighten-20);
             }
         }
     }
 
-    &__navigation{
+    &__navigation {
         display: block;
         position: absolute;
-        top:65px;
+        top: 65px;
         bottom: 40px;
         width: 65px;
         min-height: 40px;
+
         // outline: 1px solid greenyellow;
     }
 }
@@ -209,7 +230,7 @@
 }
 
 .notification {
-     position: relative;
+    position: relative;
 
     &--icon {
         position: absolute;
@@ -217,6 +238,7 @@
         left: 43px;
         text-align: center;
         width: 20px;
+
         // outline: 1px dotted greenyellow;
     }
 
@@ -262,13 +284,14 @@
 }
 
 .pinned {
-    &__icon{
+    &__icon {
         position: absolute;
         top: 2px;
         color: $status-secondary-color;
         font-size: 12px;
     }
-    &__label{
+
+    &__label {
         color: $status-secondary-color;
     }
 }

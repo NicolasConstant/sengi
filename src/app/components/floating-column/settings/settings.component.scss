@@ -1,12 +1,12 @@
-@import "variables";
-@import "commons";
-@import "panel";
-@import "mixins";
-@import "buttons";
+@import 'variables';
+@import 'commons';
+@import 'panel';
+@import 'mixins';
+@import 'buttons';
 
 .panel {
-    padding-left: 0px;
-    padding-right: 0px;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 .content {
@@ -28,7 +28,7 @@
 }
 
 .sub-section {
-    padding: 0 5px 15px 5px;
+    padding: 0 5px 15px;
     position: relative;
 
     &__content {
@@ -47,7 +47,7 @@
 
     &__text {
         display: block;
-        margin: 0 6px 9px 6px;
+        margin: 0 6px 9px;
         color: var(--floating-column-settings-subsection-text);
     }
 
@@ -64,10 +64,6 @@
             font-weight: bold;
             text-decoration: underline;
         }
-    }   
-
-    &__text-input {
-
     }
 
     &__cw-settings {
@@ -82,20 +78,19 @@
 
     &__entry {
         display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
+        flex-flow: row nowrap;
         justify-content: space-between;
 
-        &:not(:last-child){
+        &:not(:last-child) {
             margin-bottom: 1px;
         }
 
         &__name {
             display: block;
             align-items: stretch;
-            padding-left: 5px;            
+            padding-left: 5px;
         }
-        
+
         &__action {
             align-items: stretch;
             min-width: 70px;
@@ -106,7 +101,7 @@
 
     &__search {
         display: block;
-        margin: 5px 0 5px 0;
+        margin: 5px 0;
     }
 }
 
@@ -131,23 +126,21 @@
         width: calc(100% - 75px);
         padding: 3px 0;
         margin-left: 5px;
-
         background-color: var(--floating-column-settings-sound-select-background);
         color: var(--floating-column-settings-sound-select-color);
         border: 1px solid var(--floating-column-settings-sound-select-border);
     }
 
     &__play {
-        transition: all .2s;
+        transition: all 0.2s;
         display: inline-block;
         width: calc(60px);
         padding: 3px 0;
         text-align: center;
         text-decoration: none;
-
         background-color: var(--floating-column-settings-sound-play-background);
         color: var(--floating-column-settings-sound-play-color);
-        -webkit-appearance: none;
+        appearance: none;
 
         &:hover {
             background-color: var(--floating-column-settings-sound-play-background-hover);
@@ -159,11 +152,8 @@
     display: block;
     padding: 3px 40px;
     width: 170px;
-    
     float: right;
-    
     text-align: center;
-
     color: var(--floating-column-settings-toggle-lock);
     background-color: var(--floating-column-settings-toggle-lock-background);
 

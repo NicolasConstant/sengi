@@ -1,30 +1,32 @@
-import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
-import { faCalendarAlt } from "@fortawesome/free-regular-svg-icons";
+import { Component, OnInit, Input, ElementRef, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { faCalendarAlt } from '@fortawesome/free-regular-svg-icons';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
-    standalone: false,
     selector: 'app-status-scheduler',
     templateUrl: './status-scheduler.component.html',
-    styleUrls: ['./status-scheduler.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./status-scheduler.component.scss'],
+    imports: [FormsModule, FaIconComponent],
 })
 export class StatusSchedulerComponent implements OnInit {
     faCalendarAlt = faCalendarAlt;
     min = new Date();
 
     @Input() scheduledDate: string;
-    @ViewChild('schedulerInput') schedulerInput: ElementRef<HTMLInputElement>;
+    readonly schedulerInput = viewChild<ElementRef<HTMLInputElement>>('schedulerInput');
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     get minDate(): string {
         return this.formatDate(this.min);
     }
 
     openScheduler(): boolean {
-        const input = this.schedulerInput.nativeElement;
+        const input = this.schedulerInput().nativeElement;
         if (typeof (input as any).showPicker === 'function') {
             try {
                 (input as any).showPicker();
@@ -40,7 +42,7 @@ export class StatusSchedulerComponent implements OnInit {
     getScheduledDate(): string {
         try {
             return new Date(this.scheduledDate).toISOString();
-        } catch(err){
+        } catch (err) {
             return null;
         }
     }

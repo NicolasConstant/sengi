@@ -1,7 +1,8 @@
-@import "variables";
+@import 'variables';
 
 .list-account {
-    transition: all .2s;
+    transition: all 0.2s;
+
     $actin-width: 50px;
 
     &__action {
@@ -9,20 +10,21 @@
         width: $actin-width;
         position: relative;
 
-        &--button {       
-            position: absolute;     
+        &--button {
+            position: absolute;
             top: 4px;
             right: 12px;
             color: var(--list-account-text);
             font-size: 14px;
             padding: 10px;
+
             // outline: 1px solid greenyellow;
-            
-            &:hover{
+
+            &:hover {
                 color: var(--list-account-text-hover);
             }
 
-            // $add-color: rgb(167, 220, 255);            
+            // $add-color: rgb(167, 220, 255);
             // $remove-color: rgb(255, 154, 196);
             // &--add {
             //     color: $add-color;
@@ -33,7 +35,8 @@
 
             &--remove {
                 color: $font-link-primary;
-                &:hover{
+
+                &:hover {
                     color: var(--font-link-primary-lighter-40);
                 }
             }
@@ -41,10 +44,9 @@
     }
 
     &__account {
-        width: calc(100% - #{ $actin-width });
+        width: calc(100% - #{$actin-width});
         position: relative;
         height: 50px;
-        
 
         &--avatar {
             position: absolute;
@@ -55,12 +57,12 @@
         }
 
         $max-name-width: 190px;
+
         &--display-name {
             position: absolute;
             top: 8px;
             left: 60px;
             color: var(--list-account-text-secondary);
-
             max-width: $max-name-width;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -72,7 +74,6 @@
             top: 26px;
             left: 60px;
             color: $status-secondary-color;
-            
             max-width: $max-name-width;
             text-overflow: ellipsis;
             white-space: nowrap;
