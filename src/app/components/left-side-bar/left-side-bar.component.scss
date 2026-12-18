@@ -54,6 +54,11 @@ $height-button: 40px;
         bottom: 37px;
         color: var(--left-icon-scheduled-color);
 
+        fa-icon {
+            position: relative;
+            top: -2px;
+        }
+
         &:hover {
             color: var(--left-icon-scheduled-color);
         }
