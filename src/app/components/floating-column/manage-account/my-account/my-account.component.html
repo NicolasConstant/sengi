@@ -4,7 +4,7 @@
         <div class="my-account__link--margin-bottom">
             @if (stream.isAdded) {
                 <a href class="my-account__list--button" title="remove timeline" (click)="removeStream(stream)">
-                    <fa-icon class="my-account__link--icon my-account__link--remove" [icon]="faTimes"></fa-icon>
+                    <fa-icon class="my-account__link--icon" [icon]="faTimes"></fa-icon>
                 </a>
             }
             <a
@@ -41,7 +41,7 @@
             }
             @if (list.isAdded) {
                 <a href class="my-account__list--button" title="remove list" (click)="removeStream(list)">
-                    <fa-icon class="my-account__link--icon my-account__list--remove" [icon]="faTimes"></fa-icon>
+                    <fa-icon class="my-account__link--icon" [icon]="faTimes"></fa-icon>
                 </a>
             }
             <a

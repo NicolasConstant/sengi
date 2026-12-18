@@ -55,12 +55,6 @@ $button-width: $list-width / 2;
             float: right;
         }
 
-        &--remove {
-            position: relative;
-            top: 1px;
-            right: 1px;
-        }
-
         &--disabled {
             cursor: default;
             background-color: var(--color-primary-darker-4);
@@ -83,12 +77,6 @@ $button-width: $list-width / 2;
     &__list {
         width: calc(100% - #{$list-width} - 2px);
 
-        &--remove {
-            position: relative;
-            top: 0;
-            right: 1px;
-        }
-
         &--disabled {
             cursor: default;
             background-color: var(--color-primary-darker-4);
@@ -105,13 +93,18 @@ $button-width: $list-width / 2;
             margin-left: 1px;
             width: calc(#{$list-width}/ 2);
             float: right;
-            padding: 5px 10px;
+            padding: 5px 0;
+            text-align: center;
             background-color: var(--color-primary);
             color: $font-color-secondary;
 
             &:hover {
                 color: var(--floating-column-manage-account-myaccount-list-button-hover);
                 background-color: var(--color-primary-lighter-15);
+            }
+
+            .my-account__link--icon {
+                float: none;
             }
         }
 
