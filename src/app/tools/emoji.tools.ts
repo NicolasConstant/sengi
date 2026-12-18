@@ -40,8 +40,8 @@ export class EmojiConverter {
             text = text.replace('class="joypixels"', `class="joypixels ${className}"`);
         }
 
-        while (text.includes('https://cdn.jsdelivr.net/joypixels/assets/10.0/png/unicode/')) {
-            text = text.replace('https://cdn.jsdelivr.net/joypixels/assets/10.0/png/unicode/', 'assets/emoji/');
+        while (text.includes('https://cdn.jsdelivr.net/joypixels/assets/11.0/png/unicode/')) {
+            text = text.replace('https://cdn.jsdelivr.net/joypixels/assets/11.0/png/unicode/', 'assets/emoji/');
             // text = text.replace('.png', '.svg');
         }
 

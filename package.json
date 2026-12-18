@@ -44,7 +44,7 @@
         "@ngxs/store": "~22.0.0",
         "angular2-hotkeys": "^16.0.1",
         "bootstrap": "^4.6.2",
-        "emoji-toolkit": "~10.0.0",
+        "emoji-toolkit": "~11.0.0",
         "howler": "^2.2.4",
         "rxjs": "~7.8.0",
         "smooth-scroll-into-view-if-needed": "^1.1.23",
