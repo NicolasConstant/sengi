@@ -1,17 +1,15 @@
 @import 'variables';
 
 .action-bar {
-    // outline: 1px solid greenyellow; // height: 20px;
     margin: 5px 0 5px $avatar-column-space;
     padding: 0;
     font-size: 18px;
     height: 30px;
     position: relative;
-
-    // transform: rotate(0.03deg);
+    display: flex;
+    align-items: center;
 
     &__link {
-        // outline: 1px solid greenyellow;
         color: $status-secondary-color;
         padding: 0 4px;
 
@@ -27,58 +25,42 @@
             font-size: 20px;
         }
 
-        &--boost {
-            position: relative;
-            bottom: -1px;
-
-            // font-size: 22px;
-        }
-
         &--fav {
             font-size: 17px;
         }
 
         &--bookmark {
-            display: inline-block;
-            position: relative;
             padding: 0 8px;
-
-            // bottom: -1px;
             font-size: 16px;
         }
 
         &--cw {
-            position: relative;
-            bottom: -2px;
             font-size: 22px;
         }
 
         &--more {
             position: absolute;
             right: 11px;
-
-            // left: 155px;
-            bottom: -2px;
+            top: 50%;
+            transform: translateY(-50%);
         }
     }
 
     &__lock {
         color: $status-secondary-color;
-        width: 22px;
+        padding: 0 4px;
 
         &:not(:last-child) {
-            margin-right: 15px;
+            margin-right: 8px;
         }
     }
 
     &__envelope {
-        position: relative;
-        top: 1px;
         color: $status-secondary-color;
-        width: 22px;
+        padding: 0 4px;
 
         &:not(:last-child) {
-            margin-right: 15px;
+            margin-right: 8px;
         }
     }
 }
@@ -104,48 +86,6 @@
 
     &:hover {
         color: var(--bookmarked-color-darker-10);
-    }
-}
-
-@keyframes loadingAnimation {
-    0% {
-        opacity: 0;
-    }
-
-    50% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0;
-    }
-}
-
-@keyframes loadingAnimation {
-    0% {
-        opacity: 0;
-    }
-
-    50% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0;
-    }
-}
-
-@keyframes loadingAnimation {
-    0% {
-        opacity: 0;
-    }
-
-    50% {
-        opacity: 1;
-    }
-
-    100% {
-        opacity: 0;
     }
 }
 
