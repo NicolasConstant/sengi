@@ -32,6 +32,10 @@
         // }
     }
 
+    & span.passive {
+        padding: 0;
+    }
+
     & a {
         color: $context-menu-font-color;
         display: block;
