@@ -25,7 +25,7 @@
                     placeholder="mastodon.social"
                 />
 
-                <button type="submit" class="form-button" title="add account" [class.comrade__button]="isComrade">
+                <button type="submit" class="form-button" title="add account" [class.comrade__button]="isComrade()">
                     @if (!isLoading() && !this.isInstanceMultiAccountLoading()) {
                         <span>Submit</span>
                     }
@@ -39,7 +39,7 @@
             </div>
         </form>
 
-        @if (isComrade) {
+        @if (isComrade()) {
             <div class="comrade__video">
                 <iframe
                     width="300"
