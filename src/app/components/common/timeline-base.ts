@@ -1,4 +1,4 @@
-import { OnInit, Input, OnDestroy, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Directive, OnInit, Input, OnDestroy, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -10,8 +10,10 @@ import { ToolsService, OpenThreadEvent } from '../../services/tools.service';
 import { StatusWrapper } from '../../models/common.model';
 import { Status } from '../../services/models/mastodon.interfaces';
 import { TimeLineModeEnum } from '../../states/settings.state';
+import { scrollToTopAnimated } from '../../tools/scroll.tools';
 import { BrowseBase } from './browse-base';
 
+@Directive()
 export abstract class TimelineBase extends BrowseBase {
     isLoading = true;
     protected maxReached = false;
@@ -113,10 +115,7 @@ export abstract class TimelineBase extends BrowseBase {
 
         const stream = this.statustream.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
         return false;
     }

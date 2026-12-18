@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WaitingAnimationComponent } from './waiting-animation.component';
 
-xdescribe('WaitingAnimationComponent', () => {
+describe.skip('WaitingAnimationComponent', () => {
   let component: WaitingAnimationComponent;
   let fixture: ComponentFixture<WaitingAnimationComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ WaitingAnimationComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WaitingAnimationComponent);

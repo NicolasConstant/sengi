@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 
 import { MastodonService } from './mastodon.service';
 
-xdescribe('MastodonService', () => {
+describe.skip('MastodonService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [MastodonService]

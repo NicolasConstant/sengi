@@ -14,30 +14,26 @@ You MUST update the `/src/sass/_variables.scss` file accordingly, when updating 
 ```bash
 # Development
 npm start                 # Start dev server (ng serve)
-npm run start-mem        # Start with increased memory (4GB)
 
 # Build
-npm run build            # Production build (ng build --prod)
-npm run dist             # Alias for build
+npm run build            # Production build (ng build, production is the default configuration)
 
-# Testing
-npm test                 # Run tests in watch mode (Karma + Jasmine)
+# Testing (Vitest via `ng test`)
+npm test                 # Run tests in watch mode
 npm run test-nowatch     # Run tests once without watch
-npm run e2e             # Run end-to-end tests (Protractor)
 
-# Linting
-npm run lint            # Run TSLint on all TypeScript files
+# Filter tests (unit-test builder options)
+ng test --include='**/mastodon.service.spec.ts'   # Run specific test files
+ng test --filter='ToolsService'                  # Filter by suite/test name
 ```
 
-### Running Single Tests
+### Notes on the toolchain
 
-```bash
-# Filter tests by pattern
-npm test -- --include='**/mastodon.service.spec.ts'
+- **Angular 21** with the esbuild-based `@angular/build:application` builder; output lands in `dist/browser/`.
+- **Tests run with Vitest** (jsdom environment) — Jasmine/Karma/protractor/tslint are gone.
+- Tests run zoneless: `fakeAsync`/`tick`/`waitForAsync` are not available; use native async.
+- Jasmine-specific globals are renamed in specs: `xdescribe` → `describe.skip`, `spyOn` → `vi.spyOn`.
 
-# Run specific test file
-npm test -- --include='**/services/tools.service.spec.ts'
-```
 
 ## Code Style
 

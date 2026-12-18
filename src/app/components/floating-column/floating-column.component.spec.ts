@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FloatingColumnComponent } from './floating-column.component';
 
-xdescribe('FloatingColumnComponent', () => {
+describe.skip('FloatingColumnComponent', () => {
   let component: FloatingColumnComponent;
   let fixture: ComponentFixture<FloatingColumnComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ FloatingColumnComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FloatingColumnComponent);

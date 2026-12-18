@@ -6,6 +6,7 @@ import { AccountListWrapper } from '../list-editor.component';
 import { isUndefined } from 'util';
 
 @Component({
+    standalone: false,
     selector: 'app-list-account',
     templateUrl: './list-account.component.html',
     styleUrls: ['./list-account.component.scss']

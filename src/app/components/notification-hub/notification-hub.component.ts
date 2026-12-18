@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { NotificationService, NotificationData } from '../../services/notification.service';
 
 @Component({
+    standalone: false,
     selector: 'app-notification-hub',
     templateUrl: './notification-hub.component.html',
     styleUrls: ['./notification-hub.component.scss']

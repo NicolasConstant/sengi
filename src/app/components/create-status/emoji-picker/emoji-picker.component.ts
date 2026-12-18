@@ -5,6 +5,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { Emoji } from '../../../services/models/mastodon.interfaces';
 
 @Component({
+    standalone: false,
     selector: 'app-emoji-picker',
     templateUrl: './emoji-picker.component.html',
     styleUrls: ['./emoji-picker.component.scss']

@@ -7,6 +7,7 @@ import { ToolsService } from '../../../services/tools.service';
 import { NotificationService } from '../../../services/notification.service';
 
 @Component({
+    standalone: false,
     selector: 'app-account-icon',
     templateUrl: './account-icon.component.html',
     styleUrls: ['./account-icon.component.scss']

@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EmojiPickerComponent } from './emoji-picker.component';
 
-xdescribe('EmojiPickerComponent', () => {
+describe.skip('EmojiPickerComponent', () => {
   let component: EmojiPickerComponent;
   let fixture: ComponentFixture<EmojiPickerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ EmojiPickerComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EmojiPickerComponent);

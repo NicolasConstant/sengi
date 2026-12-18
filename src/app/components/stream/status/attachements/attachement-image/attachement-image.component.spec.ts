@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AttachementImageComponent } from './attachement-image.component';
 
-xdescribe('AttachementImageComponent', () => {
+describe.skip('AttachementImageComponent', () => {
   let component: AttachementImageComponent;
   let fixture: ComponentFixture<AttachementImageComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ AttachementImageComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AttachementImageComponent);

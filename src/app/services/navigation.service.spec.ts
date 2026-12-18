@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 
 import { NavigationService } from './navigation.service';
 
-xdescribe('NavigationService', () => {
+describe.skip('NavigationService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [NavigationService]

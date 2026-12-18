@@ -5,6 +5,7 @@ import { faChevronLeft, faChevronRight, faTimes } from "@fortawesome/free-solid-
 import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream } from '../../../states/streams.state';
 
 @Component({
+    standalone: false,
     selector: 'app-stream-edition',
     templateUrl: './stream-edition.component.html',
     styleUrls: ['./stream-edition.component.scss']

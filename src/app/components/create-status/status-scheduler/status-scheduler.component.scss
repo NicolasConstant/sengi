@@ -10,9 +10,12 @@
         border: 1px solid $scheduler-background;
         outline: 0;
         background-color: $scheduler-background;
+        &::-webkit-calendar-picker-indicator {
+            display: none;
+        }
         &:focus{
             border: 1px solid $scheduler-background;
-            outline: 0;            
+            outline: 0;
         }
     }
 

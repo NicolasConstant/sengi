@@ -1,6 +1,6 @@
 import { TimeLeftPipe } from './time-left.pipe';
 
-xdescribe('TimeLeftPipe', () => {
+describe.skip('TimeLeftPipe', () => {
   it('create an instance', () => {
     const pipe = new TimeLeftPipe(null);
     expect(pipe).toBeTruthy();

@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StreamsMainDisplayComponent } from './streams-main-display.component';
 
-xdescribe('StreamsMainDisplayComponent', () => {
+describe.skip('StreamsMainDisplayComponent', () => {
   let component: StreamsMainDisplayComponent;
   let fixture: ComponentFixture<StreamsMainDisplayComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ StreamsMainDisplayComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(StreamsMainDisplayComponent);

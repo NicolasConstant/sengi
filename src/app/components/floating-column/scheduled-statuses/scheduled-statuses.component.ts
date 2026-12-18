@@ -6,6 +6,7 @@ import { ScheduledStatus } from '../../../services/models/mastodon.interfaces';
 import { AccountInfo } from '../../../states/accounts.state';
 
 @Component({
+    standalone: false,
     selector: 'app-scheduled-statuses',
     templateUrl: './scheduled-statuses.component.html',
     styleUrls: ['./scheduled-statuses.component.scss']

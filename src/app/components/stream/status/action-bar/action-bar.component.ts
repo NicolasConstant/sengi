@@ -14,6 +14,7 @@ import { StatusWrapper } from '../../../../models/common.model';
 import { StatusesStateService, StatusState } from '../../../../services/statuses-state.service';
 
 @Component({
+    standalone: false,
     selector: 'app-action-bar',
     templateUrl: './action-bar.component.html',
     styleUrls: ['./action-bar.component.scss']

@@ -13,6 +13,7 @@ import { DatabindedTextComponent } from "./databinded-text/databinded-text.compo
 import { SettingsService } from "../../../services/settings.service";
 
 @Component({
+    standalone: false,
     selector: "app-status",
     templateUrl: "./status.component.html",
     styleUrls: ["./status.component.scss"]

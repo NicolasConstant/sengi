@@ -10,6 +10,7 @@ import { NotificationService } from '../../../../services/notification.service';
 import { TimelineBase } from '../../../../components/common/timeline-base';
 
 @Component({
+    standalone: false,
     selector: 'app-bookmarks',
     templateUrl: '../../../stream/stream-statuses/stream-statuses.component.html',
     styleUrls: ['../../../stream/stream-statuses/stream-statuses.component.scss', './bookmarks.component.scss']

@@ -10,8 +10,10 @@ import { NotificationService } from '../../../../services/notification.service';
 import { AccountInfo } from '../../../../states/accounts.state';
 import { ToolsService } from '../../../../services/tools.service';
 import { BrowseBase } from '../../../../components/common/browse-base';
+import { scrollToTopAnimated } from '../../../../tools/scroll.tools';
 
 @Component({
+    standalone: false,
     selector: 'app-notifications',
     templateUrl: './notifications.component.html',
     styleUrls: ['./notifications.component.scss']
@@ -135,10 +137,7 @@ export class NotificationsComponent extends BrowseBase {
     applyGoToTop(): boolean {
         const stream = this.statustream.nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
         return false;
     }

@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TutorialEnhancedComponent } from './tutorial-enhanced.component';
 
-xdescribe('TutorialEnhancedComponent', () => {
+describe.skip('TutorialEnhancedComponent', () => {
   let component: TutorialEnhancedComponent;
   let fixture: ComponentFixture<TutorialEnhancedComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ TutorialEnhancedComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TutorialEnhancedComponent);

@@ -11,8 +11,10 @@ import { AccountInfo } from '../../../states/accounts.state';
 import { NotificationService } from '../../../services/notification.service';
 import { StreamingService, StatusUpdate, EventEnum } from '../../../services/streaming.service';
 import { BrowseBase } from '../../common/browse-base';
+import { scrollToTopAnimated } from '../../../tools/scroll.tools';
 
 @Component({
+    standalone: false,
     selector: 'app-stream-notifications',
     templateUrl: './stream-notifications.component.html',
     styleUrls: ['./stream-notifications.component.scss']
@@ -86,10 +88,7 @@ export class StreamNotificationsComponent extends BrowseBase {
         }
 
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
 
         return false;

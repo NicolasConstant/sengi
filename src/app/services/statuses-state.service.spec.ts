@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
 import { StatusesStateService } from './statuses-state.service';
-import { setRootDomAdapter } from '@angular/platform-browser/src/dom/dom_adapter';
 
 describe('StatusesStateService', () => {
     beforeEach(() => TestBed.configureTestingModule({}));
 
     it('should be created', () => {
-        const service: StatusesStateService = TestBed.get(StatusesStateService);
+        const service: StatusesStateService = TestBed.inject(StatusesStateService);
         expect(service).toBeTruthy();
     });
 
@@ -15,7 +14,7 @@ describe('StatusesStateService', () => {
         const statusId = 'statusId';
         const accountId = 'accountId';
         
-        const service: StatusesStateService = TestBed.get(StatusesStateService);
+        const service: StatusesStateService = TestBed.inject(StatusesStateService);
         service.statusFavoriteStatusChanged(statusId, accountId, true);
         let result = service.getStateForStatus(statusId).find(x => x.accountId === accountId);
 
@@ -26,7 +25,7 @@ describe('StatusesStateService', () => {
         const statusId = 'statusId';
         const accountId = 'accountId';
         
-        const service: StatusesStateService = TestBed.get(StatusesStateService);
+        const service: StatusesStateService = TestBed.inject(StatusesStateService);
         service.statusReblogStatusChanged(statusId, accountId, true);
         let result = service.getStateForStatus(statusId).find(x => x.accountId === accountId);
 
@@ -37,7 +36,7 @@ describe('StatusesStateService', () => {
         const statusId = 'statusId';
         const accountId = 'accountId';
         
-        const service: StatusesStateService = TestBed.get(StatusesStateService);
+        const service: StatusesStateService = TestBed.inject(StatusesStateService);
         service.statusFavoriteStatusChanged(statusId, accountId, true);
         service.statusFavoriteStatusChanged(statusId, accountId, false);
         let result = service.getStateForStatus(statusId).find(x => x.accountId === accountId);
@@ -49,7 +48,7 @@ describe('StatusesStateService', () => {
         const statusId = 'statusId';
         const accountId = 'accountId';
         
-        const service: StatusesStateService = TestBed.get(StatusesStateService);
+        const service: StatusesStateService = TestBed.inject(StatusesStateService);
         service.statusReblogStatusChanged(statusId, accountId, true);
         service.statusReblogStatusChanged(statusId, accountId, false);
         let result = service.getStateForStatus(statusId).find(x => x.accountId === accountId);

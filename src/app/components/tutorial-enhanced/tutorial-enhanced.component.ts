@@ -1,12 +1,13 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 
 @Component({
+    standalone: false,
     selector: 'app-tutorial-enhanced',
     templateUrl: './tutorial-enhanced.component.html',
     styleUrls: ['./tutorial-enhanced.component.scss']
 })
 export class TutorialEnhancedComponent implements OnInit {
-    @Output() closeEvent = new EventEmitter();
+    @Output() closeEvent = new EventEmitter<void>();
 
     previousAvailable = false;
     nextAvailable = true;

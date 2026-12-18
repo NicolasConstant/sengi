@@ -96,9 +96,9 @@
     </context-menu>
 
     <context-menu #langContextMenu>
-        <ng-template contextMenuItem (execute)="setLanguage(l)" *ngFor="let l of configuredLanguages">
-            {{ l.name }}
-        </ng-template>        
+        <ng-template contextMenuItem passive="true">
+            <a class="context-menu-item-link" *ngFor="let l of configuredLanguages" (click)="setLanguage(l); langContextMenu.closeAll()">{{ l.name }}</a>
+        </ng-template>
     </context-menu>
     
     <app-media></app-media>

@@ -5,6 +5,7 @@ import { MastodonWrapperService } from '../../../services/mastodon-wrapper.servi
 import { NotificationService } from '../../../services/notification.service';
 
 @Component({
+    standalone: false,
     selector: 'app-thankyou-tutorial',
     templateUrl: './thankyou-tutorial.component.html',
     styleUrls: ['../tutorial-enhanced.component.scss', './thankyou-tutorial.component.scss']

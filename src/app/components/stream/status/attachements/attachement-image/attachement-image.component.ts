@@ -7,6 +7,7 @@ import { StatusWrapper } from '../../../../../models/common.model';
 import { OpenThreadEvent } from '../../../../../services/tools.service';
 
 @Component({
+    standalone: false,
     selector: 'app-attachement-image',
     templateUrl: './attachement-image.component.html',
     styleUrls: ['./attachement-image.component.scss']
@@ -18,7 +19,7 @@ export class AttachementImageComponent implements OnInit {
 
     @Input() attachment: Attachment;
     @Input() status: StatusWrapper;
-    @Output() openEvent = new EventEmitter();
+    @Output() openEvent = new EventEmitter<void>();
     @Output() browseThreadEvent = new EventEmitter<OpenThreadEvent>();
 
     constructor(

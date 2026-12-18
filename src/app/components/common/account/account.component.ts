@@ -3,6 +3,7 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { Account } from '../../../services/models/mastodon.interfaces';
 
 @Component({
+    standalone: false,
     selector: 'app-account',
     templateUrl: './account.component.html',
     styleUrls: ['./account.component.scss']

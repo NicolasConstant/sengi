@@ -1,9 +1,7 @@
 import { BrowserModule } from "@angular/platform-browser";
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { HttpModule } from "@angular/http";
 import { HttpClientModule } from '@angular/common/http';
-import { NgModule, APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { DragDropModule } from '@angular/cdk/drag-drop';
 // import { NgxElectronModule } from 'ngx-electron';
@@ -11,12 +9,13 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { NgxsModule } from '@ngxs/store';
 import { NgxsStoragePluginModule } from '@ngxs/storage-plugin';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { provideServiceWorker } from '@angular/service-worker';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { ContextMenuModule } from 'ngx-contextmenu';
-import { PickerModule } from '@ctrl/ngx-emoji-mart';
-import { OwlDateTimeModule, OwlNativeDateTimeModule } from 'ng-pick-datetime';
+import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { HotkeyModule } from 'angular2-hotkeys';
+
+import { ContextMenuModule } from './components/common/context-menu/context-menu.module';
 
 import { AppComponent } from "./app.component";
 import { LeftSideBarComponent } from "./components/left-side-bar/left-side-bar.component";
@@ -79,7 +78,6 @@ import { ScheduledStatusesComponent } from './components/floating-column/schedul
 import { ScheduledStatusComponent } from './components/floating-column/scheduled-statuses/scheduled-status/scheduled-status.component';
 import { StreamNotificationsComponent } from './components/stream/stream-notifications/stream-notifications.component';
 import { NotificationComponent } from './components/floating-column/manage-account/notifications/notification/notification.component';
-import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
 import { BookmarksComponent } from './components/floating-column/manage-account/bookmarks/bookmarks.component';
 import { AttachementImageComponent } from './components/stream/status/attachements/attachement-image/attachement-image.component';
@@ -166,20 +164,13 @@ const routes: Routes = [
         StatusTranslateComponent,
         QuoteComponent
     ],
-    entryComponents: [
-        EmojiPickerComponent
-    ],
     imports: [
         FontAwesomeModule,
         BrowserModule,
-        BrowserAnimationsModule,
-        HttpModule,
         HttpClientModule,
         FormsModule,
         ReactiveFormsModule,
-        PickerModule,
-        OwlDateTimeModule,
-        OwlNativeDateTimeModule,
+        PickerComponent,
         OverlayModule,
         DragDropModule,
         ThemeModule,
@@ -193,12 +184,20 @@ const routes: Routes = [
             SettingsState
         ]),
         //], { developmentMode: !environment.production }),
-        NgxsStoragePluginModule.forRoot(),
+        NgxsStoragePluginModule.forRoot({ keys: '*' }),
         ContextMenuModule.forRoot(),
-        HotkeyModule.forRoot(),
-        ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production })
+        HotkeyModule.forRoot()
     ],
-    providers: [AuthService, NavigationService, NotificationService, MastodonWrapperService, MastodonService, StreamingService],
+    providers: [
+        provideZoneChangeDetection({ eventCoalescing: true }),
+        provideServiceWorker('ngsw-worker.js', { enabled: environment.production }),
+        AuthService,
+        NavigationService,
+        NotificationService,
+        MastodonWrapperService,
+        MastodonService,
+        StreamingService
+    ],
     bootstrap: [AppComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

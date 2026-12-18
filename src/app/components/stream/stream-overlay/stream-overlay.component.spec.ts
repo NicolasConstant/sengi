@@ -1,17 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CommonModule } from '@angular/common';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
 import { StreamOverlayComponent } from './stream-overlay.component';
 
-xdescribe('StreamOverlayComponent', () => {
+describe.skip('StreamOverlayComponent', () => {
   let component: StreamOverlayComponent;
   let fixture: ComponentFixture<StreamOverlayComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ StreamOverlayComponent ]
+      declarations: [ StreamOverlayComponent ],
+      imports: [ CommonModule, FontAwesomeModule ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(StreamOverlayComponent);

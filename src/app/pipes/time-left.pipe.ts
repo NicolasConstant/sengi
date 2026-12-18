@@ -7,6 +7,7 @@ interface processOutput {
 }
 
 @Pipe({
+    standalone: false,
     name: 'timeLeft'
 })
 export class TimeLeftPipe implements PipeTransform {

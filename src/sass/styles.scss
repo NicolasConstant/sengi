@@ -1,10 +1,9 @@
 @import './variables';
 @import './mixins';
 
-@import "~bootstrap/scss/bootstrap.scss";
-@import "~ng-pick-datetime/assets/style/picker.min.css";
+@import "bootstrap";
 
-@import 'assets/scss/modules/_fonts.scss';
+@import '../assets/scss/modules/_fonts.scss';
 
 *,
 *::after,

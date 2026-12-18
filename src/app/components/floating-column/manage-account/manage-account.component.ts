@@ -20,6 +20,7 @@ import { SettingsService } from '../../../services/settings.service';
 
 
 @Component({
+    standalone: false,
     selector: 'app-manage-account',
     templateUrl: './manage-account.component.html',
     styleUrls: ['./manage-account.component.scss']

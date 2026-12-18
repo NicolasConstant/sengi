@@ -11,6 +11,7 @@ import { ToolsService } from '../../../../services/tools.service';
 import { StatusWrapper } from '../../../../models/common.model';
 
 @Component({
+    standalone: false,
     selector: 'app-poll',
     templateUrl: './poll.component.html',
     styleUrls: ['./poll.component.scss']

@@ -6,6 +6,7 @@ import { PollParameters } from '../../../services/mastodon.service';
 import { Poll } from '../../../services/models/mastodon.interfaces';
 
 @Component({
+    standalone: false,
     selector: 'app-poll-editor',
     templateUrl: './poll-editor.component.html',
     styleUrls: ['./poll-editor.component.scss']

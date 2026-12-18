@@ -10,6 +10,7 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { StatusWrapper } from '../../../../models/common.model';
 
 @Component({
+    standalone: false,
   selector: 'app-quote',
   templateUrl: './quote.component.html',
   styleUrls: ['./quote.component.scss']

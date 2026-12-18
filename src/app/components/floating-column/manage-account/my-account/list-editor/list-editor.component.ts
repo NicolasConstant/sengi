@@ -9,6 +9,7 @@ import { Account, Relationship, Instance } from "../../../../../services/models/
 import { SettingsService } from '../../../../../services/settings.service';
 
 @Component({
+    standalone: false,
     selector: 'app-list-editor',
     templateUrl: './list-editor.component.html',
     styleUrls: ['./list-editor.component.scss']

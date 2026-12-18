@@ -3,17 +3,14 @@
   "compilerOptions": {
     "outDir": "../out-tsc/spec",
     "baseUrl": "./",
-    "module": "commonjs",
     "types": [
-      "jasmine",
+      "vitest/globals",
       "node"
     ]
   },
-  "files": [
-    "test.ts",
-    "polyfills.ts"
-  ],
   "include": [
+    "test-setup.ts",
+    "app/app.module.ts",
     "**/*.spec.ts",
     "**/*.d.ts"
   ]

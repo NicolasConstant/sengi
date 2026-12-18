@@ -9,6 +9,7 @@ import { AccountInfo } from '../../../states/accounts.state';
 import { MastodonWrapperService } from '../../../services/mastodon-wrapper.service';
 
 @Component({
+    standalone: false,
     selector: 'app-hashtag',
     templateUrl: './hashtag.component.html',
     styleUrls: ['./hashtag.component.scss']

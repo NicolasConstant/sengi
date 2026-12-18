@@ -11,6 +11,7 @@ import { NotificationService } from '../../../../services/notification.service';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
+    standalone: false,
     selector: 'app-status-translate',
     templateUrl: './status-translate.component.html',
     styleUrls: ['./status-translate.component.scss']

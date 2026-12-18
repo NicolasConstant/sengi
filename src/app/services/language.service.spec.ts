@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { LanguageService } from './language.service';
 
-xdescribe('LanguageService', () => {
+describe.skip('LanguageService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
   it('should be created', () => {
-    const service: LanguageService = TestBed.get(LanguageService);
+    const service: LanguageService = TestBed.inject(LanguageService);
     expect(service).toBeTruthy();
   });
 });

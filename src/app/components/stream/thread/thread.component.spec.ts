@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ThreadComponent } from './thread.component';
 
-xdescribe('ThreadComponent', () => {
+describe.skip('ThreadComponent', () => {
   let component: ThreadComponent;
   let fixture: ComponentFixture<ThreadComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [ ThreadComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ThreadComponent);
