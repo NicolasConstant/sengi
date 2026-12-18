@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngxs/store';
 
 import {
@@ -23,7 +24,7 @@ import { AccountInfo, UpdateAccount } from '../states/accounts.state';
 import { StreamTypeEnum, StreamElement } from '../states/streams.state';
 import { FavoriteResult, VisibilityEnum, PollParameters, MastodonService, BookmarkResult, FollowingResult } from './mastodon.service';
 import { AuthService } from './auth.service';
-import { AppInfo, RegisteredAppsStateModel } from '../states/registered-apps.state';
+import { AppInfo, RegisteredAppsStateModel, RemoveRegisteredApp } from '../states/registered-apps.state';
 import { SettingsService } from './settings.service';
 
 @Injectable({
@@ -70,6 +71,8 @@ export class MastodonWrapperService {
 
         if (storedAccountInfo.token.refresh_token && isExpired) {
             const app = this.getAllSavedApps().find((x) => x.instance === storedAccountInfo.instance);
+            if (!app) return Promise.resolve(storedAccountInfo);
+
             const p = this.authService
                 .refreshToken(storedAccountInfo.instance, app.app.client_id, app.app.client_secret, storedAccountInfo.token.refresh_token)
                 .then((tokenData: TokenData) => {
@@ -84,6 +87,9 @@ export class MastodonWrapperService {
                     return storedAccountInfo;
                 })
                 .catch((err) => {
+                    if (err instanceof HttpErrorResponse && err.status === 401) {
+                        this.store.dispatch([new RemoveRegisteredApp(storedAccountInfo.instance)]);
+                    }
                     return Promise.resolve(storedAccountInfo);
                 });
 

@@ -7,6 +7,11 @@ export class AddRegisteredApp {
     constructor(public app: AppInfo) {}
 }
 
+export class RemoveRegisteredApp {
+    static readonly type = '[RegisteredApps] Remove app';
+    constructor(public instance: string) {}
+}
+
 export interface RegisteredAppsStateModel {
     apps: AppInfo[];
 }
@@ -29,6 +34,14 @@ export class RegisteredAppsState {
         // ctx.setState({
         //     registeredApps: [...state.registeredApps, action.app]
         // });
+    }
+
+    @Action(RemoveRegisteredApp)
+    RemoveRegisteredApp(ctx: StateContext<RegisteredAppsStateModel>, action: RemoveRegisteredApp) {
+        const state = ctx.getState();
+        ctx.patchState({
+            apps: state.apps.filter((app) => app.instance !== action.instance),
+        });
     }
 }
 

@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { Store } from '@ngxs/store';
 
-import { RegisteredAppsStateModel, AppInfo, AddRegisteredApp } from '../../../states/registered-apps.state';
+import { RegisteredAppsStateModel, AppInfo, AddRegisteredApp, RemoveRegisteredApp } from '../../../states/registered-apps.state';
 import { AuthService, CurrentAuthProcess } from '../../../services/auth.service';
 import { AppData } from '../../../services/models/mastodon.interfaces';
 import { NotificationService } from '../../../services/notification.service';
@@ -131,32 +131,46 @@ export class AddNewAccountComponent implements OnInit {
         const instanceApps = alreadyRegisteredApps.filter((x) => x.instance === instance);
 
         if (instanceApps.length !== 0) {
-            return Promise.resolve(instanceApps[0].app);
-        } else {
-            const redirect_uri = this.getLocalHostname();
-
-            // let userAgent = navigator.userAgent.toLowerCase();
-            // console.log(`userAgent ${userAgent}`);
-
-            // if (userAgent.includes(' electron/')) {
-            //     redirect_uri += '/register';
-            // }
-
+            const savedApp = instanceApps[0].app;
             return this.authService
-                .createNewApplication(instance, 'Sengi', redirect_uri, 'read write follow', 'https://nicolasconstant.github.io/sengi/')
-                .then((appData: AppData) => {
-                    return this.saveNewApp(instance, appData).then(() => {
-                        return new Promise<AppData>((resolve) => setTimeout(resolve, 1000, appData));
-                    });
-                })
+                .checkAppCredentials(instance, savedApp.client_id, savedApp.client_secret)
+                .then(() => savedApp)
                 .catch((err: HttpErrorResponse) => {
-                    if (err.status === 0) {
-                        throw Error('CORS');
-                    } else {
-                        throw err;
+                    if (err instanceof HttpErrorResponse && err.status === 401) {
+                        this.store.dispatch([new RemoveRegisteredApp(instance)]);
+                        return this.createApplication(instance);
                     }
+                    return savedApp;
                 });
+        } else {
+            return this.createApplication(instance);
         }
+    }
+
+    private createApplication(instance: string): Promise<AppData> {
+        const redirect_uri = this.getLocalHostname();
+
+        // let userAgent = navigator.userAgent.toLowerCase();
+        // console.log(`userAgent ${userAgent}`);
+
+        // if (userAgent.includes(' electron/')) {
+        //     redirect_uri += '/register';
+        // }
+
+        return this.authService
+            .createNewApplication(instance, 'Sengi', redirect_uri, 'read write follow', 'https://nicolasconstant.github.io/sengi/')
+            .then((appData: AppData) => {
+                return this.saveNewApp(instance, appData).then(() => {
+                    return new Promise<AppData>((resolve) => setTimeout(resolve, 1000, appData));
+                });
+            })
+            .catch((err: HttpErrorResponse) => {
+                if (err.status === 0) {
+                    throw Error('CORS');
+                } else {
+                    throw err;
+                }
+            });
     }
 
     private getAllSavedApps(): AppInfo[] {

@@ -17,7 +17,7 @@ import { AuthService, CurrentAuthProcess } from './services/auth.service';
 import { MastodonWrapperService } from './services/mastodon-wrapper.service';
 import { TokenData, Account } from './services/models/mastodon.interfaces';
 import { NotificationService } from './services/notification.service';
-import { AppInfo, RegisteredAppsStateModel } from './states/registered-apps.state';
+import { AppInfo, RegisteredAppsStateModel, RemoveRegisteredApp } from './states/registered-apps.state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -95,6 +95,12 @@ export class AppComponent implements OnInit, OnDestroy {
             }
 
             const appInfo = this.getAllSavedApps().filter((x) => x.instance === appDataWrapper.instance)[0];
+            if (!appInfo) {
+                this.notificationService.notify('', 400, 'Something when wrong in the authentication process. Please retry.', true);
+                this.router.navigate(['/']);
+                return;
+            }
+
             let usedTokenData: TokenData;
             this.authService
                 .getToken(appDataWrapper.instance, appInfo.app.client_id, appInfo.app.client_secret, code, appInfo.app.redirect_uri)
@@ -136,7 +142,17 @@ export class AppComponent implements OnInit, OnDestroy {
                     });
                 })
                 .catch((err: HttpErrorResponse) => {
-                    this.notificationService.notifyHttpError(err, null);
+                    if (err instanceof HttpErrorResponse && err.status === 401 && !usedTokenData) {
+                        this.store.dispatch([new RemoveRegisteredApp(appDataWrapper.instance)]);
+                        this.notificationService.notify(
+                            null,
+                            null,
+                            'The app registration on this instance is no longer valid, please retry adding your account.',
+                            true,
+                        );
+                    } else {
+                        this.notificationService.notifyHttpError(err, null);
+                    }
                     this.router.navigate(['/']);
                 });
         });
