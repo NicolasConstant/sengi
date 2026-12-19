@@ -171,6 +171,17 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             extractedAccountName = extractedAccountAndNext[0].split(' class="u-url mention">@')[1];
 
             if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
+        } else if (
+            section.includes('class="u-url mention" rel="nofollow noopener" target="_blank">@') &&
+            !section.includes('class="u-url mention" rel="nofollow noopener" target="_blank">@<')
+        ) {
+            //Mastodon remote mention with full handle as anchor text
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split(
+                'class="u-url mention" rel="nofollow noopener" target="_blank">@',
+            )[1];
+
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
         } else if (!section.includes('@<span>')) {
             //GNU social
             extractedAccountAndNext = section.split('</a>');

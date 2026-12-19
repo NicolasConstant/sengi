@@ -92,6 +92,21 @@ describe('DatabindedTextComponent', () => {
         );
     });
 
+    it('should parse remote mention with full handle as anchor text - Mastodon', () => {
+        const url = 'https://example.social/@testaccount';
+        const sample = `<p><a href="${url}" class="u-url mention" rel="nofollow noopener" target="_blank">@testaccount@example.social</a> The garden's "early" roses usually bloom before the tomatoes are ready, but this year everything arrived at once.  We picked three baskets before noon (two for the neighbors, one for the kitchen).  My grandmother always said <i>patience</i> matters more than the calendar.  I'm still not sure where to plant next season's "late" varieties, but there's time to decide.</p>`;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain(`The garden's "early" roses`);
+        expect(component.processedText()).toContain('<i>patience</i>');
+        expect(component.processedText()).toContain('time to decide.</p>');
+        expect(component.processedText()).not.toContain('@@testaccount');
+        expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
+    });
+
     it('should parse link', () => {
         const url = 'mydomain.co/test';
         const sample = `<p>bla1 <a href="https://${url}" rel="nofollow noopener" target="_blank"><span class="invisible">https://</span><span class="">${url}</span><span class="invisible"></span></a> bla2</p>`;
