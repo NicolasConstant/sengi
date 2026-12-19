@@ -277,4 +277,17 @@ describe('DatabindedTextComponent', () => {
             'https://domain.fr/public.php?op=rss&id=-2&key=60c63a21c2928546b4485017876fe850c6ebcebd#tag:domain.fr,2020-05-26:/49902061',
         );
     });
+
+    it('should expand a collapsed status without navigating nor propagating the click', () => {
+        component.isCollapsed.set(true);
+        const event = new MouseEvent('click');
+        const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
+        const stopPropagationSpy = vi.spyOn(event, 'stopPropagation');
+
+        component.expand(event);
+
+        expect(component.isCollapsed()).toBe(false);
+        expect(preventDefaultSpy).toHaveBeenCalled();
+        expect(stopPropagationSpy).toHaveBeenCalled();
+    });
 });

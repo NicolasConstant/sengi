@@ -113,7 +113,9 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         }
     }
 
-    expand(): boolean {
+    expand(event: MouseEvent): boolean {
+        event.preventDefault();
+        event.stopPropagation();
         this.isCollapsed.set(false);
         return false;
     }
