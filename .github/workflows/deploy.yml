@@ -25,7 +25,7 @@ jobs:
             - run: npm run test-nowatch
 
             - name: Pre-publication clean-up
-              run: rm -rf ./dist/assets/emoji
+              run: rm -rf ./dist/browser/assets/emoji
 
             - name: Web Deploy
               uses: wlixcc/SFTP-Deploy-Action@v1.2.6
@@ -33,7 +33,7 @@ jobs:
                   server: ${{ secrets.ftpserver }}
                   username: ${{ secrets.ftpusername }}
                   password: ${{ secrets.ftppassword }}
-                  local_path: './dist/*'
+                  local_path: './dist/browser/*'
                   remote_path: './'
                   port: 22
                   sftp_only: true
