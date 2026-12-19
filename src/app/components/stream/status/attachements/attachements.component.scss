@@ -201,12 +201,33 @@
             bottom: 5px;
         }
 
-        &--mute {
+        &--volume {
             position: absolute;
             left: 40px;
             bottom: 5px;
+        }
 
-            // margin-left: 40px;
+        &--volume-level {
+            position: absolute;
+            bottom: 40px;
+            left: 4px;
+            width: 40px;
+            height: 80px;
+            margin: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.2s;
+            writing-mode: vertical-lr;
+            direction: rtl;
+            accent-color: var(--attachment-icon-alt);
+            cursor: pointer;
+        }
+
+        &--volume:hover &--volume-level {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
         }
 
         background-image: linear-gradient(var(--attachment-gradient-start), var(--attachment-gradient-end));

@@ -84,14 +84,26 @@
             <a href class="galery__control--button galery__control--expand" (click)="onExpand()">
                 <fa-icon [icon]="faExpand"></fa-icon>
             </a>
-            <a href class="galery__control--button galery__control--mute" (click)="onMute()">
-                @if (!isMuted) {
-                    <fa-icon [icon]="faVolumeUp"></fa-icon>
-                }
-                @if (isMuted) {
-                    <fa-icon [icon]="faVolumeMute"></fa-icon>
-                }
-            </a>
+            <div class="galery__control--volume">
+                <a href class="galery__control--button" (click)="onMute()">
+                    @if (!isMuted) {
+                        <fa-icon [icon]="faVolumeUp"></fa-icon>
+                    }
+                    @if (isMuted) {
+                        <fa-icon [icon]="faVolumeMute"></fa-icon>
+                    }
+                </a>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    [value]="volume()"
+                    (input)="onVolumeChange($event)"
+                    aria-label="Volume"
+                    class="galery__control--volume-level"
+                />
+            </div>
         </div>
     </div>
 }
