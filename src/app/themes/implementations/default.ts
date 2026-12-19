@@ -306,6 +306,7 @@ export const defaultTheme: Theme = {
         '--app-drag-and-drop-border': '#000000',
         '--app-auto-update-color': '#000418',
         '--app-auto-update-shadow': '#000000',
+        '--app-auto-update-text-background': '#ffffff',
         '--reload-button-color': '#ffffff',
         '--reload-button-color-bg': '#3e455f',
         '--reload-button-bg-hover': '#1d202c',

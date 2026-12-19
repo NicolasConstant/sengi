@@ -136,7 +136,7 @@ app-streams-selection-footer {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            background: #fff;
+            background: var(--app-auto-update-text-background);
         }
 
         &--reload {

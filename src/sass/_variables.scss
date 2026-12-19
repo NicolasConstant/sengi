@@ -254,6 +254,7 @@
     --app-drag-and-drop-border: #000;
     --app-auto-update-color: #000418;
     --app-auto-update-shadow: #000;
+    --app-auto-update-text-background: #fff;
     --reload-button-color: #fff;
     --reload-button-color-bg: #3e455f;
     --reload-button-bg-hover: #1d202c;
@@ -435,6 +436,7 @@ $app-overlay-bg: var(--app-drag-and-drop-bg);
 $app-drag-border: var(--app-drag-and-drop-border);
 $app-notification-text: var(--app-auto-update-color);
 $app-notification-shadow: var(--app-auto-update-shadow);
+$app-notification-text-background: var(--app-auto-update-text-background);
 $reload-button-color: var(--reload-button-color);
 $reload-button-color-bg: var(--reload-button-color-bg);
 $reload-button-bg-hover: var(--reload-button-bg-hover);

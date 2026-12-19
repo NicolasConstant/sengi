@@ -314,6 +314,7 @@ export const lightTheme: Theme = {
         '--app-drag-and-drop-border': '#bfcad5',
         '--app-auto-update-color': '#080b1b',
         '--app-auto-update-shadow': 'rgba(0, 0, 0, 0.1)',
+        '--app-auto-update-text-background': '#ffffff',
         '--reload-button-color': '#ffffff',
         '--reload-button-color-bg': '#3b82f6',
         '--reload-button-bg-hover': '#649cf7',
