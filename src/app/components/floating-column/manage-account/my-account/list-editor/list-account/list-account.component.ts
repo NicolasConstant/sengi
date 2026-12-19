@@ -1,37 +1,40 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { faTimes, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { Component, OnInit, ChangeDetectionStrategy, input, output } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faTimes, faPlus } from '@fortawesome/free-solid-svg-icons';
 
-import { Account } from "../../../../../../services/models/mastodon.interfaces";
 import { AccountListWrapper } from '../list-editor.component';
-import { isUndefined } from 'util';
+import { AccountEmojiPipe } from '../../../../../../pipes/account-emoji.pipe';
 
 @Component({
     selector: 'app-list-account',
     templateUrl: './list-account.component.html',
-    styleUrls: ['./list-account.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./list-account.component.scss'],
+    imports: [FaIconComponent, AccountEmojiPipe],
 })
 export class ListAccountComponent implements OnInit {
     faTimes = faTimes;
     faPlus = faPlus;
 
-    @Input() accountWrapper: AccountListWrapper;
-    @Output() addEvent = new EventEmitter<AccountListWrapper>();
-    @Output() removeEvent = new EventEmitter<AccountListWrapper>();
+    readonly accountWrapper = input<AccountListWrapper>();
+    readonly addEvent = output<AccountListWrapper>();
+    readonly removeEvent = output<AccountListWrapper>();
 
-    constructor() { }
+    constructor() {}
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 
     add(): boolean {
-        if(this.accountWrapper && this.accountWrapper.isLoading) return;
-        this.addEvent.emit(this.accountWrapper);
+        const accountWrapper = this.accountWrapper();
+        if (accountWrapper && accountWrapper.isLoading) return;
+        this.addEvent.emit(accountWrapper);
         return false;
     }
 
     remove(): boolean {
-        if(this.accountWrapper && this.accountWrapper.isLoading) return;
-        this.removeEvent.emit(this.accountWrapper);
+        const accountWrapper = this.accountWrapper();
+        if (accountWrapper && accountWrapper.isLoading) return;
+        this.removeEvent.emit(accountWrapper);
         return false;
     }
 }

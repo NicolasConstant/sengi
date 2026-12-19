@@ -1,25 +1,36 @@
-import { Injectable, ApplicationRef } from '@angular/core';
-import { SwUpdate } from '@angular/service-worker';
-import { interval, concat, BehaviorSubject } from 'rxjs';
+import { Injectable, ApplicationRef, inject } from '@angular/core';
+import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
+import { interval, concat, BehaviorSubject, filter, tap } from 'rxjs';
 
 import { NotificationService } from './notification.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class ServiceWorkerService {
+    private updates = inject(SwUpdate);
+    private notificationService = inject(NotificationService);
+
     private isListening = false;
 
-    constructor(
-        appRef: ApplicationRef,
-        private updates: SwUpdate,
-        private notificationService: NotificationService) {
+    constructor() {
+        const appRef = inject(ApplicationRef);
+        const updates = this.updates;
 
         //https://angular.io/guide/service-worker-communications
 
-        updates.available.subscribe(event => {
-            console.log('current version is', event.current);
-            console.log('available version is', event.available);
+        const updateAvailable$ = this.updates.versionUpdates.pipe(
+            tap((event): void => {
+                if (event.type === 'VERSION_DETECTED') {
+                    console.log('new version detected', event);
+                }
+            }),
+            filter((event): event is VersionReadyEvent => event.type === 'VERSION_READY'),
+        );
+
+        updateAvailable$.subscribe((event) => {
+            console.log('current version is', event.currentVersion);
+            console.log('available version is', event.latestVersion);
 
             this.notificationService.notifyRestartNotification('A new version is available!');
         });
@@ -28,7 +39,7 @@ export class ServiceWorkerService {
         // const updateCheckTimer$ = interval(10 * 1000);
         // const appIsStable$ = appRef.isStable; //.pipe(first(isStable => isStable === true));
         // const everySixHoursOnceAppIsStable$ = concat(appIsStable$, updateCheckTimer$);
-        // everySixHoursOnceAppIsStable$.subscribe(() => { 
+        // everySixHoursOnceAppIsStable$.subscribe(() => {
         //     updates.checkForUpdate();
         // });
 
@@ -48,7 +59,7 @@ export class ServiceWorkerService {
         document.location.reload();
     }
 
-    checkForUpdates(): Promise<void> {
+    checkForUpdates(): Promise<boolean> {
         return this.updates.checkForUpdate();
     }
 }

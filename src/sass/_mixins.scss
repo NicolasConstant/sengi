@@ -1,9 +1,9 @@
 @mixin clearfix {
     &::after {
-        content: "";
+        content: '';
         display: table;
-        clear: both;        
-    }    
+        clear: both;
+    }
 }
 
 @mixin clearButton {
@@ -11,7 +11,8 @@
     color: inherit;
     border: none;
     padding: 0;
-    font: inherit; 
+    font: inherit;
     cursor: pointer;
-    // outline: inherit;    
+
+    // outline: inherit;
 }

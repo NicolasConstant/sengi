@@ -1,25 +1,24 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ThankyouTutorialComponent } from './thankyou-tutorial.component';
 
-xdescribe('ThankyouTutorialComponent', () => {
-  let component: ThankyouTutorialComponent;
-  let fixture: ComponentFixture<ThankyouTutorialComponent>;
+describe.skip('ThankyouTutorialComponent', () => {
+    let component: ThankyouTutorialComponent;
+    let fixture: ComponentFixture<ThankyouTutorialComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ThankyouTutorialComponent ]
-    })
-    .compileComponents();
-  }));
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [ThankyouTutorialComponent],
+        }).compileComponents();
+    });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ThankyouTutorialComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(ThankyouTutorialComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

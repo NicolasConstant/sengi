@@ -1,13 +1,9 @@
-@import"variables";
+@import 'variables';
 
 #display-zone {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 30px;
-    left: 50px;
-    overflow-y: hidden;
-    overflow-x: auto;
+    inset: 0 0 30px 50px;
+    overflow: auto hidden;
     white-space: nowrap;
 }
 
@@ -28,66 +24,64 @@
 
 #media-viewer {
     position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    bottom: 0;
+    inset: 0;
     z-index: 9999999;
 }
 
 .app {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
 }
 
-.drag-and-drop {    
-    transition: all .2s;
+.drag-and-drop {
+    transition: all 0.2s;
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     z-index: 99999999;
     background: var(--app-drag-and-drop-bg);
+
     // opacity: 0.2;
     &__on-drag {
         opacity: 1;
+
         // background: rgba(black, .7);
     }
+
     &__card {
         background: $font-link-primary;
         background: $column-color;
         max-width: 300px;
 
         $card-height: 200px;
-        height: $card-height;        
+
+        height: $card-height;
         position: relative;
-        top: calc(50% - #{$card-height}/2);
+        top: calc(50% - #{$card-height}/ 2);
         margin: auto;
         padding: 10px;
-
         border-radius: 5px;
+
         // transform: perspective(1px) translateY(-50%);
 
         // margin-top: calc(50%);
         // transform: translateY(50px);
     }
+
     &__border {
         border: 3px var(--app-drag-and-drop-border) dashed;
+
         // margin: 50px 50px 0 50px;
         height: calc(100%);
     }
+
     &__label {
         font-size: 17px;
+
         // font-weight: 400;
         text-align: center;
         height: 100px;
         margin: auto;
         padding-top: 70px;
-
     }
 }
 
@@ -100,21 +94,21 @@ app-streams-selection-footer {
 }
 
 .auto-update {
-    transition: all .2s;
+    transition: all 0.2s;
     transition-timing-function: ease-in;
-
     position: absolute;
     height: 50px;
     left: 0;
     right: 0;
     bottom: 0;
-    //bottom: -80px;
+
+    // bottom: -80px;
     opacity: 0;
     z-index: 999999999;
-   
+
     &__activated {
         // opacity: 1;
-        transition: all .25s;
+        transition: all 0.25s;
         transition-timing-function: ease-out;
         opacity: 1;
         height: 70px;
@@ -122,15 +116,16 @@ app-streams-selection-footer {
 
     &__display {
         position: relative;
+
         // height: 30px;
-        width: 300px;        
+        width: 300px;
+
         // margin: 0 auto 30px auto;
         margin: auto;
         border-radius: 2px;
         color: var(--app-auto-update-color);
-        background: #ffffff;
-
-        box-shadow: 0px 0px 10px var(--app-auto-update-shadow);
+        background: #fff;
+        box-shadow: 0 0 10px var(--app-auto-update-shadow);
 
         &--text {
             display: inline-block;
@@ -138,10 +133,9 @@ app-streams-selection-footer {
         }
 
         &--reload {
-            transition: all .2s;
+            transition: all 0.2s;
             position: absolute;
             right: 30px;
-
             padding: 5px 10px;
             text-decoration: none;
             color: var(--reload-button-color);
@@ -153,16 +147,14 @@ app-streams-selection-footer {
         }
 
         &--close {
-            transition: all .2s;
+            transition: all 0.2s;
             position: absolute;
             right: 0;
-
             display: inline-block;
             padding: 5px 10px;
             text-decoration: none;
             border-top-right-radius: 2px;
             border-bottom-right-radius: 2px;
-
             color: var(--reload-button-color);
             background-color: var(--reload-button-color-bg);
 
@@ -175,14 +167,11 @@ app-streams-selection-footer {
 
 .enhanced-tutorial {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background-color: var(--app-media-overlay);
     z-index: 9999999;
     opacity: 0;
-    transition: all .4s;
+    transition: all 0.4s;
 
     &__visible {
         opacity: 1;

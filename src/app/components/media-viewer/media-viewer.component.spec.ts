@@ -1,25 +1,24 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MediaViewerComponent } from './media-viewer.component';
 
-xdescribe('MediaViewerComponent', () => {
-  let component: MediaViewerComponent;
-  let fixture: ComponentFixture<MediaViewerComponent>;
+describe.skip('MediaViewerComponent', () => {
+    let component: MediaViewerComponent;
+    let fixture: ComponentFixture<MediaViewerComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ MediaViewerComponent ]
-    })
-    .compileComponents();
-  }));
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [MediaViewerComponent],
+        }).compileComponents();
+    });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(MediaViewerComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(MediaViewerComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

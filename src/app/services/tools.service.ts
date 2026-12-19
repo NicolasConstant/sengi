@@ -1,69 +1,83 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngxs/store';
 
 import { AccountInfo } from '../states/accounts.state';
 import { MastodonWrapperService } from './mastodon-wrapper.service';
-import { Account, Results, Status, Emoji, Instancev2, Instancev1 } from "./models/mastodon.interfaces";
+import { Account, Results, Status, Emoji, Instancev2, Instancev1 } from './models/mastodon.interfaces';
 import { StatusWrapper } from '../models/common.model';
-import { AccountSettings, SaveAccountSettings, GlobalSettings, SaveSettings, ContentWarningPolicy, SaveContentWarningPolicy, ContentWarningPolicyEnum, TimeLineModeEnum, TimeLineHeaderEnum } from '../states/settings.state';
+import {
+    AccountSettings,
+    SaveAccountSettings,
+    GlobalSettings,
+    SaveSettings,
+    ContentWarningPolicy,
+    SaveContentWarningPolicy,
+    ContentWarningPolicyEnum,
+    TimeLineModeEnum,
+    TimeLineHeaderEnum,
+} from '../states/settings.state';
 import { SettingsService } from './settings.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class ToolsService {
-    private accountAvatar: { [id: string]: string; } = {};
+    private readonly settingsService = inject(SettingsService);
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly store = inject(Store);
+
+    private accountAvatar: { [id: string]: string } = {};
     private instanceInfos: { [id: string]: InstanceInfo } = {};
 
-    constructor(
-        private readonly settingsService: SettingsService,
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly store: Store) { }
-
     checkContentWarning(status: Status): StatusWithCwPolicyResult {
-        if(!status) {
+        if (!status) {
             return new StatusWithCwPolicyResult(status, false, false);
         }
 
         let applyCw = false;
         let hideStatus = false;
-        
-        let cwPolicy = this.settingsService.getSettings().contentWarningPolicy;
+
+        const cwPolicy = this.settingsService.getSettings().contentWarningPolicy;
 
         let splittedContent = [];
-        if ((cwPolicy.policy === ContentWarningPolicyEnum.HideAll && cwPolicy.addCwOnContent.length > 0)
-            || (cwPolicy.policy === ContentWarningPolicyEnum.AddOnAllContent && cwPolicy.removeCwOnContent.length > 0)
-            || (cwPolicy.hideCompletlyContent && cwPolicy.hideCompletlyContent.length > 0)) {
-            let parser = new DOMParser();
-            let dom = parser.parseFromString((status.content + ' ' + status.spoiler_text).replace("<br/>", " ").replace("<br>", " ").replace(/\n/g, ' '), 'text/html')
-            let contentToParse = dom.body.textContent;
+        if (
+            (cwPolicy.policy === ContentWarningPolicyEnum.HideAll && cwPolicy.addCwOnContent.length > 0) ||
+            (cwPolicy.policy === ContentWarningPolicyEnum.AddOnAllContent && cwPolicy.removeCwOnContent.length > 0) ||
+            (cwPolicy.hideCompletlyContent && cwPolicy.hideCompletlyContent.length > 0)
+        ) {
+            const parser = new DOMParser();
+            const dom = parser.parseFromString(
+                (status.content + ' ' + status.spoiler_text).replace('<br/>', ' ').replace('<br>', ' ').replace(/\n/g, ' '),
+                'text/html',
+            );
+            const contentToParse = dom.body.textContent;
             splittedContent = contentToParse.toLowerCase().split(' ');
         }
 
         if (cwPolicy.policy === ContentWarningPolicyEnum.None && (status.sensitive || status.spoiler_text)) {
-            applyCw = true;            
+            applyCw = true;
         } else if (cwPolicy.policy === ContentWarningPolicyEnum.HideAll) {
-            let detected = cwPolicy.addCwOnContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
+            const detected = cwPolicy.addCwOnContent.filter((x) => splittedContent.find((y) => y == x || y == `#${x}`));
             if (!detected || detected.length === 0) {
-                applyCw = false;                
+                applyCw = false;
             } else {
                 if (!status.spoiler_text) {
                     status.spoiler_text = detected.join(' ');
                 }
-                applyCw = true;                
+                applyCw = true;
             }
         } else if (cwPolicy.policy === ContentWarningPolicyEnum.AddOnAllContent) {
-            let detected = cwPolicy.removeCwOnContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
+            const detected = cwPolicy.removeCwOnContent.filter((x) => splittedContent.find((y) => y == x || y == `#${x}`));
 
             if (detected && detected.length > 0) {
-                applyCw = false;                
-            } else {               
-                applyCw = true;                
+                applyCw = false;
+            } else {
+                applyCw = true;
             }
         }
 
         if (cwPolicy.hideCompletlyContent && cwPolicy.hideCompletlyContent.length > 0) {
-            let detected = cwPolicy.hideCompletlyContent.filter(x => splittedContent.find(y => y == x || y == `#${x}`));
+            const detected = cwPolicy.hideCompletlyContent.filter((x) => splittedContent.find((y) => y == x || y == `#${x}`));
             if (detected && detected.length > 0) {
                 hideStatus = true;
             }
@@ -76,86 +90,82 @@ export class ToolsService {
         if (this.instanceInfos[acc.instance]) {
             return Promise.resolve(this.instanceInfos[acc.instance]);
         } else {
-            return this.mastodonService.getInstance(acc.instance)
-                .then(instance => {                   
-                    const splittedVersion = instance.version.split('.');
-                    let major = +splittedVersion[0];
-                    let minor = +splittedVersion[1];
+            return this.mastodonService.getInstance(acc.instance).then((instance) => {
+                const splittedVersion = instance.version.split('.');
+                let major = +splittedVersion[0];
+                let minor = +splittedVersion[1];
 
-                    let altMajor = 0;
-                    let altMinor = 0;
+                let altMajor = 0;
+                let altMinor = 0;
 
-                    let type = InstanceType.Mastodon;
+                let type = InstanceType.Mastodon;
 
-                    const version = instance.version.toLowerCase();
+                const version = instance.version.toLowerCase();
 
-                    if (version.includes('pleroma')) {
-                        type = InstanceType.Pleroma;
+                if (version.includes('pleroma')) {
+                    type = InstanceType.Pleroma;
 
-                        const pleromaVersion = version.split('pleroma ')[1].split('.');
-                        altMajor = +pleromaVersion[0];
-                        altMinor = +pleromaVersion[1];
+                    const pleromaVersion = version.split('pleroma ')[1].split('.');
+                    altMajor = +pleromaVersion[0];
+                    altMinor = +pleromaVersion[1];
+                } else if (version.includes('+glitch')) {
+                    type = InstanceType.GlitchSoc;
+                } else if (version.includes('+florence')) {
+                    type = InstanceType.Florence;
+                } else if (version.includes('pixelfed')) {
+                    type = InstanceType.Pixelfed;
+                } else if (version.includes('takahe')) {
+                    type = InstanceType.Takahe;
+                    major = 1; //FIXME: when a clearer set of feature are available
+                    minor = 0; //FIXME: when a clearer set of feature are available
 
-                    } else if (version.includes('+glitch')) {
-                        type = InstanceType.GlitchSoc;
-                    } else if (version.includes('+florence')) {
-                        type = InstanceType.Florence;
-                    } else if (version.includes('pixelfed')) {
-                        type = InstanceType.Pixelfed;
-                    } else if (version.includes('takahe')) {
-                        type = InstanceType.Takahe;
-                        major = 1; //FIXME: when a clearer set of feature are available
-                        minor = 0; //FIXME: when a clearer set of feature are available
+                    const takaheVersion = version.split('takahe/')[1].split('.');
+                    altMajor = +takaheVersion[0];
+                    altMinor = +takaheVersion[1];
+                } else if (version.includes('akkoma')) {
+                    type = InstanceType.Akkoma;
 
-                        const takaheVersion = version.split('takahe/')[1].split('.');
-                        altMajor = +takaheVersion[0];
-                        altMinor = +takaheVersion[1];
+                    const akkomaVersion = version.split('akkoma ')[1].split('.');
+                    altMajor = +akkomaVersion[0];
+                    altMinor = +akkomaVersion[1];
+                }
 
-                    } else if (version.includes('akkoma')) {
-                        type = InstanceType.Akkoma;
+                let streamingApi = '';
 
-                        const akkomaVersion = version.split('akkoma ')[1].split('.');
-                        altMajor = +akkomaVersion[0];
-                        altMinor = +akkomaVersion[1];
-                    }
+                if (major >= 4) {
+                    const instanceV2 = <Instancev2>instance;
 
-                    let streamingApi = "";
+                    if (instanceV2 && instanceV2.configuration && instanceV2.configuration.urls)
+                        streamingApi = instanceV2.configuration.urls.streaming;
+                } else {
+                    const instanceV1 = <Instancev1>instance;
+                    if (instanceV1 && instanceV1.urls) streamingApi = instanceV1.urls.streaming_api;
+                }
 
-                    if (major >= 4) {
-                        const instanceV2 = <Instancev2>instance;
+                const instanceInfo = new InstanceInfo(type, major, minor, streamingApi, altMajor, altMinor);
+                this.instanceInfos[acc.instance] = instanceInfo;
 
-                        if (instanceV2
-                            && instanceV2.configuration
-                            && instanceV2.configuration.urls)
-                            streamingApi = instanceV2.configuration.urls.streaming;
-                    } else {
-                        const instanceV1 = <Instancev1>instance;
-                        if (instanceV1 && instanceV1.urls)
-                            streamingApi = instanceV1.urls.streaming_api;
-                    }
-
-                    let instanceInfo = new InstanceInfo(type, major, minor, streamingApi, altMajor, altMinor);
-                    this.instanceInfos[acc.instance] = instanceInfo;
-
-                    return instanceInfo;
-                });
+                return instanceInfo;
+            });
         }
     }
 
     isBookmarksAreAvailable(account: AccountInfo): Promise<boolean> {
         return this.getInstanceInfo(account)
             .then((instance: InstanceInfo) => {
-                if (instance.major == 3 && instance.minor >= 1 
-                    || instance.major > 3
-                    || instance.type === InstanceType.Pleroma && instance.altMajor >= 2 && instance.altMinor >= 5
-                    || instance.type === InstanceType.Akkoma && instance.altMajor >= 3 && instance.altMinor >= 9
-                    || instance.type === InstanceType.Takahe && instance.altMajor >= 0 && instance.altMinor >= 9) {
+                if (
+                    (instance.major == 3 && instance.minor >= 1) ||
+                    instance.major > 3 ||
+                    (instance.type === InstanceType.Pleroma && instance.altMajor >= 2 && instance.altMinor >= 5) ||
+                    (instance.type === InstanceType.Akkoma && instance.altMajor >= 3 && instance.altMinor >= 9) ||
+                    (instance.type === InstanceType.Takahe && instance.altMajor >= 0 && instance.altMinor >= 9)
+                ) {
                     return true;
                 } else {
                     return false;
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 console.error(err);
                 return false;
             });
@@ -165,48 +175,49 @@ export class ToolsService {
         if (this.accountAvatar[acc.id]) {
             return Promise.resolve(this.accountAvatar[acc.id]);
         } else {
-            return this.mastodonService.retrieveAccountDetails(acc)
+            return this.mastodonService
+                .retrieveAccountDetails(acc)
                 .then((result: Account) => {
                     this.accountAvatar[acc.id] = result.avatar;
                     return result.avatar;
                 })
                 .catch((err) => {
-                    return "";
+                    return '';
                 });
         }
     }
 
     getSelectedAccounts(): AccountInfo[] {
-        let regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        return regAccounts.filter(x => x.isSelected);
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        return regAccounts.filter((x) => x.isSelected);
     }
 
     getAllAccounts(): AccountInfo[] {
-        let regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts;
     }
 
     getAccountById(accountId: string): AccountInfo {
-        let regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
-        return regAccounts.find(x => x.id === accountId);
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        return regAccounts.find((x) => x.id === accountId);
     }
 
     findAccount(account: AccountInfo, accountName: string): Promise<Account> {
-        let findAccountFunc = (result: Results) => {
+        const findAccountFunc = (result: Results) => {
             if (accountName[0] === '@') accountName = accountName.substr(1);
 
             const foundAccount = result.accounts.find(
-                x => (x.acct.toLowerCase() === accountName.toLowerCase()
-                    ||
-                    (x.acct.toLowerCase().split('@')[0] === accountName.toLowerCase().split('@')[0])
-                    && x.url.replace('https://', '').split('/')[0] === accountName.toLowerCase().split('@')[1])
+                (x) =>
+                    x.acct.toLowerCase() === accountName.toLowerCase() ||
+                    (x.acct.toLowerCase().split('@')[0] === accountName.toLowerCase().split('@')[0] &&
+                        x.url.replace('https://', '').split('/')[0] === accountName.toLowerCase().split('@')[1]),
             );
             return foundAccount;
         };
 
         let searchVersion: 'v1' | 'v2' = 'v1';
         return this.getInstanceInfo(account)
-            .then(instance => {
+            .then((instance) => {
                 //let version: 'v1' | 'v2' = 'v1';
                 if (instance.major >= 3) searchVersion = 'v2';
                 return this.mastodonService.search(account, accountName, searchVersion, true);
@@ -217,41 +228,38 @@ export class ToolsService {
             .then((foundAccount: Account) => {
                 if (foundAccount != null) return Promise.resolve(foundAccount);
 
-                let fullName = `https://${accountName.split('@')[1]}/@${accountName.split('@')[0]}`;
-                return this.mastodonService.search(account, fullName, searchVersion, true)
-                    .then((results: Results) => {
-                        return findAccountFunc(results);
-                    });
+                const fullName = `https://${accountName.split('@')[1]}/@${accountName.split('@')[0]}`;
+                return this.mastodonService.search(account, fullName, searchVersion, true).then((results: Results) => {
+                    return findAccountFunc(results);
+                });
             });
     }
 
     getStatusUsableByAccount(account: AccountInfo, originalStatus: StatusWrapper): Promise<Status> {
         let isProvider = false;
-        if(!originalStatus.isRemote){
+        if (!originalStatus.isRemote) {
             isProvider = originalStatus.provider.id === account.id;
-        }        
+        }
 
         let statusPromise: Promise<Status> = Promise.resolve(originalStatus.status);
 
         if (!isProvider) {
-            statusPromise = statusPromise
-                .then((foreignStatus: Status) => {
-                    const statusUri = foreignStatus.uri;
-                    const statusUrl = foreignStatus.url;                    
-                    return this.getInstanceInfo(account)
-                        .then(instance => {
-                            let version: 'v1' | 'v2' = 'v1';
-                            if (instance.major >= 3) version = 'v2';
-                            return this.mastodonService.search(account, statusUri, version, true)
-                                .then((results: Results) => {
-                                    if(results && results.statuses.length > 0) return results;
-                                    return this.mastodonService.search(account, statusUrl, version, true);
-                                });
-                        })
-                        .then((results: Results) => {
-                            return results.statuses[0];
+            statusPromise = statusPromise.then((foreignStatus: Status) => {
+                const statusUri = foreignStatus.uri;
+                const statusUrl = foreignStatus.url;
+                return this.getInstanceInfo(account)
+                    .then((instance) => {
+                        let version: 'v1' | 'v2' = 'v1';
+                        if (instance.major >= 3) version = 'v2';
+                        return this.mastodonService.search(account, statusUri, version, true).then((results: Results) => {
+                            if (results && results.statuses.length > 0) return results;
+                            return this.mastodonService.search(account, statusUrl, version, true);
                         });
-                });
+                    })
+                    .then((results: Results) => {
+                        return results.statuses[0];
+                    });
+            });
         }
 
         return statusPromise;
@@ -270,11 +278,10 @@ export class ToolsService {
         if (this.emojiCache[account.id]) {
             return Promise.resolve(this.emojiCache[account.id]);
         } else {
-            return this.mastodonService.getCustomEmojis(account)
-                .then(emojis => {
-                    this.emojiCache[account.id] = emojis.filter(x => x.visible_in_picker);
-                    return this.emojiCache[account.id];
-                });
+            return this.mastodonService.getCustomEmojis(account).then((emojis) => {
+                this.emojiCache[account.id] = emojis.filter((x) => x.visible_in_picker);
+                return this.emojiCache[account.id];
+            });
         }
     }
 }
@@ -282,9 +289,8 @@ export class ToolsService {
 export class OpenThreadEvent {
     constructor(
         public status: Status,
-        public sourceAccount: AccountInfo
-    ) {
-    }
+        public sourceAccount: AccountInfo,
+    ) {}
 }
 
 export class InstanceInfo {
@@ -294,8 +300,8 @@ export class InstanceInfo {
         public readonly minor: number,
         public readonly streamingApi: string,
         public readonly altMajor: number,
-        public readonly altMinor: number) {
-    }
+        public readonly altMinor: number,
+    ) {}
 }
 
 export enum InstanceType {
@@ -309,6 +315,9 @@ export enum InstanceType {
 }
 
 export class StatusWithCwPolicyResult {
-    constructor(public status: Status, public applyCw: boolean, public hide: boolean) {
-    }
+    constructor(
+        public status: Status,
+        public applyCw: boolean,
+        public hide: boolean,
+    ) {}
 }

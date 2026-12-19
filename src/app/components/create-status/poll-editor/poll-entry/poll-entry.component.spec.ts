@@ -1,25 +1,24 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PollEntryComponent } from './poll-entry.component';
 
-xdescribe('PollEntryComponent', () => {
-  let component: PollEntryComponent;
-  let fixture: ComponentFixture<PollEntryComponent>;
+describe.skip('PollEntryComponent', () => {
+    let component: PollEntryComponent;
+    let fixture: ComponentFixture<PollEntryComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ PollEntryComponent ]
-    })
-    .compileComponents();
-  }));
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [PollEntryComponent],
+        }).compileComponents();
+    });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(PollEntryComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(PollEntryComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

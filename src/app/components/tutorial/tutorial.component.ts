@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Select } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
 
@@ -8,36 +8,36 @@ import { StreamElement } from '../../states/streams.state';
 @Component({
     selector: 'app-tutorial',
     templateUrl: './tutorial.component.html',
-    styleUrls: ['./tutorial.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./tutorial.component.scss'],
 })
-export class TutorialComponent implements OnInit, OnDestroy {   
-    public showAddAccount: boolean;
-    public showOpenAccount: boolean;
+export class TutorialComponent implements OnInit, OnDestroy {
+    public readonly showAddAccount = signal<boolean>(false);
+    public readonly showOpenAccount = signal<boolean>(false);
 
     private hasAccounts: boolean;
     private hasColumns: boolean;
 
-    @Select(state => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
-    @Select(state => state.registeredaccounts.accounts) accounts$: Observable<AccountInfo[]>;
+    @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
+    @Select((state) => state.registeredaccounts.accounts) accounts$: Observable<AccountInfo[]>;
 
     private accountsSub: Subscription;
     private steamsSub: Subscription;
 
-    constructor() {
-    }
+    constructor() {}
 
     ngOnInit() {
         this.accountsSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             if (accounts) {
                 if (accounts.length === 0) {
-                    this.showAddAccount = true;
-                    this.showOpenAccount = false;
+                    this.showAddAccount.set(true);
+                    this.showOpenAccount.set(false);
                 } else {
                     this.hasAccounts = true;
-                    this.showAddAccount = false;
+                    this.showAddAccount.set(false);
 
                     if (!this.hasColumns) {
-                        this.showOpenAccount = true;
+                        this.showOpenAccount.set(true);
                     }
                 }
             }
@@ -46,10 +46,10 @@ export class TutorialComponent implements OnInit, OnDestroy {
         this.steamsSub = this.streamElements$.subscribe((streams: StreamElement[]) => {
             if (streams) {
                 if (streams.length === 0 && this.hasAccounts) {
-                    this.showOpenAccount = true;
-                } else if(streams.length > 0 && this.hasAccounts){
+                    this.showOpenAccount.set(true);
+                } else if (streams.length > 0 && this.hasAccounts) {
                     this.hasColumns = true;
-                    this.showOpenAccount = false;
+                    this.showOpenAccount.set(false);
                 }
             }
         });

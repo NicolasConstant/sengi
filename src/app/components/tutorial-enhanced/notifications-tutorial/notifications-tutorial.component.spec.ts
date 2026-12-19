@@ -1,25 +1,24 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NotificationsTutorialComponent } from './notifications-tutorial.component';
 
-xdescribe('NotificationsTutorialComponent', () => {
-  let component: NotificationsTutorialComponent;
-  let fixture: ComponentFixture<NotificationsTutorialComponent>;
+describe.skip('NotificationsTutorialComponent', () => {
+    let component: NotificationsTutorialComponent;
+    let fixture: ComponentFixture<NotificationsTutorialComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ NotificationsTutorialComponent ]
-    })
-    .compileComponents();
-  }));
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [NotificationsTutorialComponent],
+        }).compileComponents();
+    });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(NotificationsTutorialComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(NotificationsTutorialComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

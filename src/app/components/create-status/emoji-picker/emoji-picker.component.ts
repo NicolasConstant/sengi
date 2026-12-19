@@ -1,4 +1,5 @@
-import { Component, OnInit, HostListener, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ElementRef, ChangeDetectionStrategy, inject, signal, output } from '@angular/core';
+import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 
 import { ToolsService } from '../../../services/tools.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -7,23 +8,24 @@ import { Emoji } from '../../../services/models/mastodon.interfaces';
 @Component({
     selector: 'app-emoji-picker',
     templateUrl: './emoji-picker.component.html',
-    styleUrls: ['./emoji-picker.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./emoji-picker.component.scss'],
+    host: { '(document:click)': 'clickout($event)' },
+    imports: [PickerComponent],
 })
 export class EmojiPickerComponent implements OnInit {
+    private notificationService = inject(NotificationService);
+    private toolsService = inject(ToolsService);
+    private eRef = inject(ElementRef);
+
     private init = false;
 
-    @Output('closed') public closedEvent = new EventEmitter();
-    @Output('emojiSelected') public emojiSelectedEvent = new EventEmitter<string>();
+    public readonly closedEvent = output({ alias: 'closed' });
+    public readonly emojiSelectedEvent = output<string>({ alias: 'emojiSelected' });
 
-    customEmojis: PickerCustomEmoji[] = [];
-    loaded: boolean;
+    readonly customEmojis = signal<PickerCustomEmoji[]>([]);
+    readonly loaded = signal<boolean>(false);
 
-    constructor(
-        private notificationService: NotificationService,
-        private toolsService: ToolsService,
-        private eRef: ElementRef) { }
-
-    @HostListener('document:click', ['$event'])
     clickout(event) {
         if (!this.init) return;
 
@@ -33,16 +35,17 @@ export class EmojiPickerComponent implements OnInit {
     }
 
     ngOnInit() {
-        let currentAccount = this.toolsService.getSelectedAccounts()[0];
-        this.toolsService.getCustomEmojis(currentAccount)
-            .then(emojis => {                
-                this.customEmojis = emojis.map(x => this.convertEmoji(x));
+        const currentAccount = this.toolsService.getSelectedAccounts()[0];
+        this.toolsService
+            .getCustomEmojis(currentAccount)
+            .then((emojis) => {
+                this.customEmojis.set(emojis.map((x) => this.convertEmoji(x)));
             })
-            .catch(err => {
+            .catch((err) => {
                 this.notificationService.notifyHttpError(err, currentAccount);
             })
             .then(() => {
-                this.loaded = true;
+                this.loaded.set(true);
             });
 
         setTimeout(() => {
@@ -56,9 +59,9 @@ export class EmojiPickerComponent implements OnInit {
 
     emojiSelected(select: any): boolean {
         if (select.emoji.custom) {
-            this.emojiSelectedEvent.next(select.emoji.colons);
+            this.emojiSelectedEvent.emit(select.emoji.colons);
         } else {
-            this.emojiSelectedEvent.next(select.emoji.native);
+            this.emojiSelectedEvent.emit(select.emoji.native);
         }
         return false;
     }
@@ -70,6 +73,6 @@ class PickerCustomEmoji {
         public shortNames: string[],
         public text: string,
         public keywords: string[],
-        public imageUrl: string) {
-    }
+        public imageUrl: string,
+    ) {}
 }

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
@@ -14,16 +14,25 @@ import { StatusWrapper } from '../../../models/common.model';
 import { TimeLineModeEnum } from '../../../states/settings.state';
 import { TimelineBase } from '../../common/timeline-base';
 import { SettingsService } from '../../../services/settings.service';
+import { StatusComponent } from '../status/status.component';
+import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
     selector: 'app-stream-statuses',
     templateUrl: './stream-statuses.component.html',
-    styleUrls: ['./stream-statuses.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./stream-statuses.component.scss'],
+    imports: [StatusComponent, WaitingAnimationComponent],
 })
-export class StreamStatusesComponent extends TimelineBase {   
-    protected _streamElement: StreamElement;
+export class StreamStatusesComponent extends TimelineBase implements OnInit, OnDestroy {
+    protected readonly settingsService = inject(SettingsService);
+    protected readonly store = inject(Store);
+    protected readonly toolsService: ToolsService;
+    protected readonly notificationService: NotificationService;
+    protected readonly streamingService = inject(StreamingService);
+    protected readonly mastodonService: MastodonWrapperService;
 
-    context: 'home' | 'notifications' | 'public' | 'thread' | 'account';
+    protected _streamElement: StreamElement;
 
     @Input()
     set streamElement(streamElement: StreamElement) {
@@ -47,66 +56,78 @@ export class StreamStatusesComponent extends TimelineBase {
     private deleteStatusSubscription: Subscription;
     private streams$: Observable<StreamElement[]>;
 
-    constructor(
-        protected readonly settingsService: SettingsService,
-        protected readonly store: Store,
-        protected readonly toolsService: ToolsService,
-        protected readonly notificationService: NotificationService,
-        protected readonly streamingService: StreamingService,
-        protected readonly mastodonService: MastodonWrapperService) {
+    constructor() {
+        const toolsService = inject(ToolsService); //TODO: revamp the injection
+        const notificationService = inject(NotificationService);
+        const mastodonService = inject(MastodonWrapperService);
 
         super(toolsService, notificationService, mastodonService);
-        this.streams$ = this.store.select(state => state.streamsstatemodel.streams);
+        this.toolsService = toolsService;
+        this.notificationService = notificationService;
+        this.mastodonService = mastodonService;
+
+        this.streams$ = this.store.select((state) => state.streamsstatemodel.streams);
     }
 
     ngOnInit() {
-        let settings = this.settingsService.getSettings();
-        this.timelineLoadingMode = settings.timelineMode;
+        const settings = this.settingsService.getSettings();
+        this.timelineLoadingMode.set(settings.timelineMode);
 
-        this.goToTopSubscription = this.goToTop.subscribe(() => {
+        this.goToTopSubscription = this.goToTop().subscribe(() => {
             this.applyGoToTop();
         });
 
         this.streamsSubscription = this.streams$.subscribe((streams: StreamElement[]) => {
-            let updatedStream = streams.find(x => x.id === this.streamElement.id);
+            const updatedStream = streams.find((x) => x.id === this.streamElement.id);
             if (!updatedStream) return;
 
-            if (this.hideBoosts !== updatedStream.hideBoosts
-                || this.hideBots !== updatedStream.hideBots
-                || this.hideReplies !== updatedStream.hideReplies) {
+            if (
+                this.hideBoosts !== updatedStream.hideBoosts ||
+                this.hideBots !== updatedStream.hideBots ||
+                this.hideReplies !== updatedStream.hideReplies
+            ) {
                 this.streamElement = updatedStream;
             }
         });
 
         this.hideAccountSubscription = this.notificationService.hideAccountUrlStream.subscribe((accountUrl: string) => {
             if (accountUrl) {
-                this.statuses = this.statuses.filter(x => {
-                    if (x.status.reblog) {
-                        return x.status.reblog.account.url != accountUrl;
-                    } else {
-                        return x.status.account.url != accountUrl;
-                    }
-                });
+                this.statuses.update((list) =>
+                    list.filter((x) => {
+                        if (x.status.reblog) {
+                            return x.status.reblog.account.url != accountUrl;
+                        } else {
+                            return x.status.account.url != accountUrl;
+                        }
+                    }),
+                );
 
-                this.bufferStream = this.bufferStream.filter(x => {
-                    if (x.reblog) {
-                        return x.reblog.account.url != accountUrl;
-                    } else {
-                        return x.account.url != accountUrl;
-                    }
-                });
+                this.bufferStream.update((list) =>
+                    list.filter((x) => {
+                        if (x.reblog) {
+                            return x.reblog.account.url != accountUrl;
+                        } else {
+                            return x.account.url != accountUrl;
+                        }
+                    }),
+                );
             }
         });
 
         this.deleteStatusSubscription = this.notificationService.deletedStatusStream.subscribe((status: StatusWrapper) => {
             if (status) {
-                this.statuses = this.statuses.filter(x => {
-                    return !(x.status.url.replace('https://', '').split('/')[0] === status.provider.instance && x.status.id === status.status.id);
-                });
+                this.statuses.update((list) =>
+                    list.filter((x) => {
+                        return !(
+                            x.status.url.replace('https://', '').split('/')[0] === status.provider.instance &&
+                            x.status.id === status.status.id
+                        );
+                    }),
+                );
             }
         });
 
-        this.numNewItems = 0;
+        this.numNewItems.set(0);
     }
 
     ngOnDestroy() {
@@ -117,19 +138,19 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     private setContext(streamElement: StreamElement) {
-        switch(streamElement.type){
+        switch (streamElement.type) {
             case StreamTypeEnum.global:
             case StreamTypeEnum.local:
             case StreamTypeEnum.tag:
-                this.context = 'public';
+                this.context.set('public');
                 break;
             case StreamTypeEnum.personnal:
-            case StreamTypeEnum.list:            
-                this.context = 'home';
+            case StreamTypeEnum.list:
+                this.context.set('home');
                 break;
             case StreamTypeEnum.activity:
             case StreamTypeEnum.directmessages:
-                this.context = 'notifications';
+                this.context.set('notifications');
                 break;
         }
     }
@@ -141,11 +162,11 @@ export class StreamStatusesComponent extends TimelineBase {
     protected load(streamElement: StreamElement) {
         this.resetStream();
 
-        if (this.userLocked) {
+        if (this.userLocked()) {
             const splitedUserName = streamElement.accountId.split('@');
             const user = splitedUserName[0];
             const instance = splitedUserName[1];
-            this.account = this.getRegisteredAccounts().find(x => x.username == user && x.instance == instance);
+            this.account = this.getRegisteredAccounts().find((x) => x.username == user && x.instance == instance);
         } else {
             this.account = this.toolsService.getSelectedAccounts()[0];
         }
@@ -155,9 +176,9 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     private resetStream() {
-        this.statuses.length = 0;
-        this.bufferStream.length = 0;
-        this.numNewItems = 0;
+        this.statuses.set([]);
+        this.bufferStream.set([]);
+        this.numNewItems.set(0);
         if (this.websocketStreaming) this.websocketStreaming.dispose();
     }
 
@@ -166,25 +187,40 @@ export class StreamStatusesComponent extends TimelineBase {
         this.websocketStreaming.statusUpdateSubjet.subscribe((update: StatusUpdate) => {
             if (update) {
                 if (update.type === EventEnum.update) {
-                    if (!this.statuses.find(x => x.status.id == update.status.id)) {
-                        if ((this.streamPositionnedAtTop || this.timelineLoadingMode === TimeLineModeEnum.Continuous)
-                            && this.timelineLoadingMode !== TimeLineModeEnum.SlowMode) {
-
+                    if (!this.statuses().find((x) => x.status.id == update.status.id)) {
+                        if (
+                            (this.streamPositionnedAtTop || this.timelineLoadingMode() === TimeLineModeEnum.Continuous) &&
+                            this.timelineLoadingMode() !== TimeLineModeEnum.SlowMode
+                        ) {
                             if (this.isFiltered(update.status)) {
                                 return;
                             }
 
-                            let cwPolicy = this.toolsService.checkContentWarning(update.status);
+                            const cwPolicy = this.toolsService.checkContentWarning(update.status);
                             const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                            this.statuses.unshift(wrapper);
+                            this.statuses.update((arr) => [wrapper, ...arr]);
                         } else {
-                            this.bufferStream.push(update.status);
-                            this.numNewItems++;
+                            this.bufferStream.update((arr) => [...arr, update.status]);
+                            this.numNewItems.update((n) => n + 1);
                         }
                     }
                 } else if (update.type === EventEnum.delete) {
-                    this.statuses = this.statuses.filter(x => !(x.status.id === update.messageId && this.account.id === update.account.id));
-                    this.bufferStream = this.bufferStream.filter(x => !(x.id === update.messageId && x.url.replace('https://', '').split('/')[0] === update.account.instance));
+                    try {
+                        this.statuses.update((list) =>
+                            list.filter((x) => !(x.status.id === update.messageId && this.account.id === update.account.id)),
+                        );
+                        this.bufferStream.update((list) =>
+                            list.filter(
+                                (x) =>
+                                    !(x.id === update.messageId && x.url.replace('https://', '').split('/')[0] === update.account.instance),
+                            ),
+                        );
+                    } catch (err) {
+                        console.group('Delete Error');
+                        console.error(err);
+                        console.error(this.bufferStream());
+                        console.groupEnd();
+                    }
                 }
             }
 
@@ -192,10 +228,13 @@ export class StreamStatusesComponent extends TimelineBase {
         });
     }
 
-    protected statusProcessOnGoToTop(){
-        if (this.statuses.length > 2 * this.streamingService.nbStatusPerIteration) {
-            this.statuses.length = 2 * this.streamingService.nbStatusPerIteration;
-        }
+    protected statusProcessOnGoToTop() {
+        this.statuses.update((arr) => {
+            if (arr.length > 2 * this.streamingService.nbStatusPerIteration) {
+                return arr.slice(0, 2 * this.streamingService.nbStatusPerIteration);
+            }
+            return arr;
+        });
     }
 
     textSelected(): void {
@@ -205,38 +244,48 @@ export class StreamStatusesComponent extends TimelineBase {
     protected scrolledToTop() {
         this.streamPositionnedAtTop = true;
 
-        if (this.timelineLoadingMode !== TimeLineModeEnum.SlowMode) {
+        if (this.timelineLoadingMode() !== TimeLineModeEnum.SlowMode) {
             this.loadBuffer();
         }
     }
 
     loadBuffer(): boolean {
         if (this.bufferWasCleared) {
-            this.statuses.length = 0;
+            this.statuses.set([]);
             this.bufferWasCleared = false;
         }
 
-        for (const status of this.bufferStream) {
+        for (const status of this.bufferStream()) {
             if (this.isFiltered(status)) {
                 continue;
             }
 
-            let cwPolicy = this.toolsService.checkContentWarning(status);
+            const cwPolicy = this.toolsService.checkContentWarning(status);
             const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-            this.statuses.unshift(wrapper);
+            this.statuses.update((arr) => [wrapper, ...arr]);
         }
 
-        this.bufferStream.length = 0;
-        this.numNewItems = 0;
+        this.bufferStream.set([]);
+        this.numNewItems.set(0);
         return false;
     }
 
     protected getNextStatuses(): Promise<Status[]> {
-        const lastStatus = this.statuses[this.statuses.length - 1];
+        const statuses = this.statuses();
+        const lastStatus = statuses[statuses.length - 1];
 
-        return this.mastodonService.getTimeline(this.account, this._streamElement.type, lastStatus.status.id, null, this.streamingService.nbStatusPerIteration, this._streamElement.tag, this._streamElement.listId)
-            .then((status: Status[]) =>{
-                return status.filter(x => !this.isFiltered(x));
+        return this.mastodonService
+            .getTimeline(
+                this.account,
+                this._streamElement.type,
+                lastStatus.status.id,
+                null,
+                this.streamingService.nbStatusPerIteration,
+                this._streamElement.tag,
+                this._streamElement.listId,
+            )
+            .then((status: Status[]) => {
+                return status.filter((x) => !this.isFiltered(x));
             });
     }
 
@@ -260,31 +309,40 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     private getRegisteredAccounts(): AccountInfo[] {
-        var regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
+        const regAccounts = <AccountInfo[]>this.store.snapshot().registeredaccounts.accounts;
         return regAccounts;
     }
 
     // @ViewChildren('status') private statusEls: QueryList<ElementRef>;
     focus(): boolean {
         setTimeout(() => {
-            var element = this.statustream.nativeElement as HTMLElement;
+            const element = this.statustream().nativeElement as HTMLElement;
             element.focus({ preventScroll: true });
         }, 0);
         return false;
     }
 
     private retrieveToots(): void {
-        this.mastodonService.getTimeline(this.account, this._streamElement.type, null, null, this.streamingService.nbStatusPerIteration, this._streamElement.tag, this._streamElement.listId)
+        this.mastodonService
+            .getTimeline(
+                this.account,
+                this._streamElement.type,
+                null,
+                null,
+                this.streamingService.nbStatusPerIteration,
+                this._streamElement.tag,
+                this._streamElement.listId,
+            )
             .then((results: Status[]) => {
-                this.isLoading = false;
+                this.isLoading.set(false);
                 for (const s of results) {
                     if (this.isFiltered(s)) {
                         continue;
                     }
 
-                    let cwPolicy = this.toolsService.checkContentWarning(s);
+                    const cwPolicy = this.toolsService.checkContentWarning(s);
                     const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                    this.statuses.push(wrapper);
+                    this.statuses.update((arr) => [...arr, wrapper]);
                 }
             })
             .catch((err: HttpErrorResponse) => {
@@ -293,16 +351,15 @@ export class StreamStatusesComponent extends TimelineBase {
     }
 
     private checkAndCleanUpStream(): void {
-        if (this.streamPositionnedAtTop && this.statuses.length > 3 * this.streamingService.nbStatusPerIteration) {
-            this.statuses.length = 2 * this.streamingService.nbStatusPerIteration;
+        if (this.streamPositionnedAtTop && this.statuses().length > 3 * this.streamingService.nbStatusPerIteration) {
+            this.statuses.update((arr) => arr.slice(0, 2 * this.streamingService.nbStatusPerIteration));
             this.maxReached = false;
             this.lastCallReachedMax = false;
         }
 
-        if (this.bufferStream.length > 3 * this.streamingService.nbStatusPerIteration) {
+        if (this.bufferStream().length > 3 * this.streamingService.nbStatusPerIteration) {
             this.bufferWasCleared = true;
-            this.bufferStream.length = 2 * this.streamingService.nbStatusPerIteration;
+            this.bufferStream.update((arr) => arr.slice(0, 2 * this.streamingService.nbStatusPerIteration));
         }
     }
 }
-

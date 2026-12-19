@@ -1,48 +1,55 @@
-import { Injectable } from "@angular/core";
-import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 import { ApiRoutes } from './models/api.settings';
-import { AppData, TokenData } from "./models/mastodon.interfaces";
-
+import { AppData, TokenData } from './models/mastodon.interfaces';
 
 @Injectable()
-export class AuthService {  
+export class AuthService {
+    private readonly httpClient = inject(HttpClient);
+
     private apiRoutes = new ApiRoutes();
 
-    constructor(
-        private readonly httpClient: HttpClient) {
-    }
-
-    getInstanceLoginUrl(instance: string, client_id: string, redirect_uri: string): string{
+    getInstanceLoginUrl(instance: string, client_id: string, redirect_uri: string): string {
         return `https://${instance}/oauth/authorize?scope=${encodeURIComponent('read write follow')}&response_type=code&redirect_uri=${encodeURIComponent(redirect_uri)}&client_id=${client_id}&force_login=true`;
     }
 
     getToken(instance: string, client_id: string, client_secret: string, code: string, redirect_uri: string): Promise<TokenData> {
-        const encodedRedirectUri = encodeURIComponent(redirect_uri);
-        const url = `https://${instance}/oauth/token?client_id=${client_id}&client_secret=${client_secret}&grant_type=authorization_code&code=${code}&redirect_uri=${encodedRedirectUri}`;
+        const url = 'https://' + instance + this.apiRoutes.getToken;
 
-        const bodyLoad = {
-            'client_id': client_id,
-            'client_secret': client_secret,
-            'grant_type': 'authorization_code',
-            'redirect_uri': redirect_uri,
-            'code': code
-        };
+        const body = new HttpParams()
+            .set('client_id', client_id)
+            .set('client_secret', client_secret)
+            .set('grant_type', 'authorization_code')
+            .set('redirect_uri', redirect_uri)
+            .set('code', code);
 
-        return this.httpClient.post<TokenData>(url, bodyLoad).toPromise();
+        return lastValueFrom(this.httpClient.post<TokenData>(url, body));
     }
 
-    refreshToken(instance: string, client_id: string, client_secret: string, refresh_token: string): Promise<TokenData>  {
-        const url = `https://${instance}/oauth/token?client_id=${client_id}&client_secret=${client_secret}&grant_type=refresh_token&refresh_token=${refresh_token}&scope=${encodeURIComponent('read write follow')}`;
+    refreshToken(instance: string, client_id: string, client_secret: string, refresh_token: string): Promise<TokenData> {
+        const url = 'https://' + instance + this.apiRoutes.getToken;
 
-        const bodyLoad = {
-            'client_id': client_id,
-            'client_secret': client_secret,
-            'grant_type': 'refresh_token',
-            'refresh_token': refresh_token,
-            'scope': 'read write follow'
-        };
+        const body = new HttpParams()
+            .set('client_id', client_id)
+            .set('client_secret', client_secret)
+            .set('grant_type', 'refresh_token')
+            .set('refresh_token', refresh_token)
+            .set('scope', 'read write follow');
 
-        return this.httpClient.post<TokenData>(url, bodyLoad).toPromise();
+        return lastValueFrom(this.httpClient.post<TokenData>(url, body));
+    }
+
+    checkAppCredentials(instance: string, client_id: string, client_secret: string): Promise<TokenData> {
+        const url = 'https://' + instance + this.apiRoutes.getToken;
+
+        const body = new HttpParams()
+            .set('client_id', client_id)
+            .set('client_secret', client_secret)
+            .set('grant_type', 'client_credentials')
+            .set('scope', 'read');
+
+        return lastValueFrom(this.httpClient.post<TokenData>(url, body));
     }
 
     createNewApplication(instance: string, appName: string, redirectUrl: string, scopes: string, website: string): Promise<AppData> {
@@ -54,10 +61,10 @@ export class AuthService {
         formData.append('scopes', scopes);
         formData.append('website', website);
 
-        return this.httpClient.post<AppData>(url, formData).toPromise();
+        return lastValueFrom(this.httpClient.post<AppData>(url, formData));
     }
 }
 
 export class CurrentAuthProcess {
-    constructor(public instance: string) { }
+    constructor(public instance: string) {}
 }

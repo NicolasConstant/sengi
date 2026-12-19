@@ -1,7 +1,9 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, signal } from '@angular/core';
+import { NgClass, AsyncPipe } from '@angular/common';
 import { Store } from '@ngxs/store';
 import { Observable, Subscription } from 'rxjs';
-import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faLock } from '@fortawesome/free-solid-svg-icons';
 
 import { Poll, PollOption, Status } from '../../../../services/models/mastodon.interfaces';
 import { AccountInfo } from '../../../../states/accounts.state';
@@ -9,82 +11,86 @@ import { MastodonWrapperService } from '../../../../services/mastodon-wrapper.se
 import { NotificationService } from '../../../../services/notification.service';
 import { ToolsService } from '../../../../services/tools.service';
 import { StatusWrapper } from '../../../../models/common.model';
+import { TimeLeftPipe } from '../../../../pipes/time-left.pipe';
 
 @Component({
     selector: 'app-poll',
     templateUrl: './poll.component.html',
-    styleUrls: ['./poll.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./poll.component.scss'],
+    imports: [NgClass, FaIconComponent, AsyncPipe, TimeLeftPipe],
 })
 export class PollComponent implements OnInit {
+    private readonly store = inject(Store);
+    private notificationService = inject(NotificationService);
+    private toolsService = inject(ToolsService);
+    private mastodonService = inject(MastodonWrapperService);
+
     faLock = faLock;
 
-    pollName: string;
-    choiceType: string;
-    pollLocked: boolean;
+    readonly pollName = signal<string | undefined>(undefined);
+    readonly choiceType = signal<string | undefined>(undefined);
+    readonly pollLocked = signal<boolean>(false);
 
-    errorOccuredWhenRetrievingPoll: boolean;
+    readonly errorOccuredWhenRetrievingPoll = signal<boolean>(false);
 
     private pollSelection: number[] = [];
-    options: PollOptionWrapper[] = [];
+    readonly options = signal<PollOptionWrapper[]>([]);
 
-    private pollPerAccountId: { [id: string]: Promise<Poll>; } = {};
+    private pollPerAccountId: { [id: string]: Promise<Poll> } = {};
 
-    private _poll: Poll;
-    @Input('poll')
+    private readonly _poll = signal<Poll | undefined>(undefined);
+    @Input()
     set poll(value: Poll) {
         if (!value) return;
 
-        this._poll = value;
+        this._poll.set(value);
 
-        this.pollName = this.poll.id;
+        this.pollName.set(this.poll.id);
 
         if (this.poll.multiple) {
-            this.choiceType = 'checkbox';
+            this.choiceType.set('checkbox');
         } else {
-            this.choiceType = 'radio';
+            this.choiceType.set('radio');
         }
 
-        this.options.length = 0;
+        this.options.set([]);
 
-        let maxVotes = Math.max(...this.poll.options.map(x => x.votes_count));       
+        const maxVotes = Math.max(...this.poll.options.map((x) => x.votes_count));
 
-        if(!this.poll.multiple){ //Fix for absurd values in pleroma            
+        if (!this.poll.multiple) {
+            //Fix for absurd values in pleroma
             this.poll.voters_count = this.poll.votes_count;
-        } else if(this.poll.voters_count * this.poll.options.length < this.poll.votes_count){
+        } else if (this.poll.voters_count * this.poll.options.length < this.poll.votes_count) {
             this.poll.voters_count = this.poll.votes_count;
         }
 
         let i = 0;
-        for (let opt of this.poll.options) {
-            let optWrapper = new PollOptionWrapper(i, opt, this.poll.votes_count, this.poll.voters_count, opt.votes_count === maxVotes);
-            this.options.push(optWrapper);
+        for (const opt of this.poll.options) {
+            const optWrapper = new PollOptionWrapper(i, opt, this.poll.votes_count, this.poll.voters_count, opt.votes_count === maxVotes);
+            this.options.update((arr) => [...arr, optWrapper]);
             i++;
         }
     }
     get poll(): Poll {
-        return this._poll;
+        return this._poll();
     }
 
     // @Input() provider: AccountInfo;
-    @Input() statusWrapper: StatusWrapper;
+    readonly statusWrapper = input<StatusWrapper>();
 
     private accounts$: Observable<AccountInfo[]>;
     private accountSub: Subscription;
 
     private selectedAccount: AccountInfo;
 
-    constructor(
-        private readonly store: Store,
-        private notificationService: NotificationService,
-        private toolsService: ToolsService,
-        private mastodonService: MastodonWrapperService) {
-
-        this.accounts$ = this.store.select(state => state.registeredaccounts.accounts);
+    constructor() {
+        this.accounts$ = this.store.select((state) => state.registeredaccounts.accounts);
     }
 
     ngOnInit() {
-        this.pollPerAccountId[this.statusWrapper.provider.id] = Promise.resolve(this.poll);
-        this.selectedAccount = this.statusWrapper.provider;
+        this.pollPerAccountId[this.statusWrapper().provider.id] = Promise.resolve(this.poll);
+        this.selectedAccount = this.statusWrapper().provider;
 
         this.accountSub = this.accounts$.subscribe((accounts: AccountInfo[]) => {
             this.checkStatus(accounts);
@@ -92,44 +98,59 @@ export class PollComponent implements OnInit {
     }
 
     private checkStatus(accounts: AccountInfo[]): void {
-        this.pollLocked = false;
-        this.errorOccuredWhenRetrievingPoll = false;
-        var newSelectedAccount = accounts.find(x => x.isSelected);
+        this.pollLocked.set(false);
+        this.errorOccuredWhenRetrievingPoll.set(false);
+        const newSelectedAccount = accounts.find((x) => x.isSelected);
 
         const accountChanged = this.selectedAccount.id !== newSelectedAccount.id;
-        if (accountChanged && !this.pollPerAccountId[newSelectedAccount.id] && (this.statusWrapper.status.visibility === 'public' || this.statusWrapper.status.visibility === 'unlisted')) {
+        const statusWrapperValue = this.statusWrapper();
+        if (
+            accountChanged &&
+            !this.pollPerAccountId[newSelectedAccount.id] &&
+            (statusWrapperValue.status.visibility === 'public' || statusWrapperValue.status.visibility === 'unlisted')
+        ) {
             this.setStatsAtZero();
 
-            let statusWrapper = new StatusWrapper(this.statusWrapper.status, this.statusWrapper.provider, this.statusWrapper.applyCw, this.statusWrapper.hide);
-            this.pollPerAccountId[newSelectedAccount.id] = this.toolsService.getStatusUsableByAccount(newSelectedAccount, statusWrapper)
+            const statusWrapper = new StatusWrapper(
+                statusWrapperValue.status,
+                statusWrapperValue.provider,
+                statusWrapperValue.applyCw,
+                statusWrapperValue.hide,
+            );
+            this.pollPerAccountId[newSelectedAccount.id] = this.toolsService
+                .getStatusUsableByAccount(newSelectedAccount, statusWrapper)
                 .then((status: Status) => {
-                    if (!status || !(status.poll)) return null;
+                    if (!status || !status.poll) return null;
                     return this.mastodonService.getPoll(newSelectedAccount, status.poll.id);
                 })
                 .then((poll: Poll) => {
                     this.poll = poll;
                     return poll;
                 })
-                .catch(err => {
+                .catch((err) => {
                     //this.notificationService.notifyHttpError(err, newSelectedAccount);
-                    this.errorOccuredWhenRetrievingPoll = true;
+                    this.errorOccuredWhenRetrievingPoll.set(true);
                     this.pollPerAccountId[newSelectedAccount.id] = null;
                     return null;
                 });
-        } else if (this.statusWrapper.status.visibility !== 'public' && this.statusWrapper.status.visibility !== 'unlisted' && this.statusWrapper.provider.id !== newSelectedAccount.id) {
-            this.pollLocked = true;
+        } else if (
+            statusWrapperValue.status.visibility !== 'public' &&
+            statusWrapperValue.status.visibility !== 'unlisted' &&
+            statusWrapperValue.provider.id !== newSelectedAccount.id
+        ) {
+            this.pollLocked.set(true);
         } else {
             this.pollPerAccountId[newSelectedAccount.id]
                 .then((poll: Poll) => {
                     this.poll = poll;
                 })
-                .catch(err => this.notificationService.notifyHttpError(err, newSelectedAccount));
+                .catch((err) => this.notificationService.notifyHttpError(err, newSelectedAccount));
         }
         this.selectedAccount = newSelectedAccount;
     }
 
     vote(): boolean {
-        if (this.errorOccuredWhenRetrievingPoll) return false;
+        if (this.errorOccuredWhenRetrievingPoll()) return false;
 
         const selectedAccount = this.selectedAccount;
         const pollPromise = this.pollPerAccountId[selectedAccount.id];
@@ -142,19 +163,16 @@ export class PollComponent implements OnInit {
                 this.poll = poll;
                 this.pollPerAccountId[selectedAccount.id] = Promise.resolve(poll);
             })
-            .catch(err => this.notificationService.notifyHttpError(err, selectedAccount));
+            .catch((err) => this.notificationService.notifyHttpError(err, selectedAccount));
         return false;
     }
 
     private setStatsAtZero() {
-        this.options.forEach(p => {
-            p.votes_count = 0;
-            p.percentage = '0';
-        });
+        this.options.update((options) => options.map((p) => ({ ...p, votes_count: 0, percentage: '0' })));
     }
 
     refresh(): boolean {
-        if (this.errorOccuredWhenRetrievingPoll) return false;
+        if (this.errorOccuredWhenRetrievingPoll()) return false;
 
         this.setStatsAtZero();
 
@@ -169,16 +187,16 @@ export class PollComponent implements OnInit {
                 this.poll = poll;
                 this.pollPerAccountId[selectedAccount.id] = Promise.resolve(poll);
             })
-            .catch(err => this.notificationService.notifyHttpError(err, selectedAccount));
+            .catch((err) => this.notificationService.notifyHttpError(err, selectedAccount));
 
         return false;
     }
 
     onSelectionChange(entry: PollOptionWrapper) {
-        let index = entry.id;
+        const index = entry.id;
         if (this.poll.multiple) {
             if (this.pollSelection.includes(index)) {
-                this.pollSelection = this.pollSelection.filter(x => x !== index);
+                this.pollSelection = this.pollSelection.filter((x) => x !== index);
             } else {
                 this.pollSelection.push(index);
             }
@@ -187,13 +205,12 @@ export class PollComponent implements OnInit {
             this.pollSelection.push(index);
         }
     }
-
 }
 
 class PollOptionWrapper implements PollOption {
     constructor(index: number, option: PollOption, totalVotes: number, totalVoters: number, isMax: boolean) {
         let votesDivider = totalVotes;
-        if(totalVoters && totalVoters > 0){
+        if (totalVoters && totalVoters > 0) {
             votesDivider = totalVoters;
         }
 
@@ -203,7 +220,7 @@ class PollOptionWrapper implements PollOption {
         if (totalVotes === 0) {
             this.percentage = '0';
         } else {
-            this.percentage = ((this.votes_count / votesDivider) * 100).toFixed(0);            
+            this.percentage = ((this.votes_count / votesDivider) * 100).toFixed(0);
         }
         this.isMax = isMax;
     }

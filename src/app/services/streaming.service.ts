@@ -1,25 +1,21 @@
-import { Injectable } from "@angular/core";
-import { BehaviorSubject } from "rxjs";
+import { Injectable, inject } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 
-import { Status, Notification } from "./models/mastodon.interfaces";
-import { ApiRoutes } from "./models/api.settings";
-import { StreamTypeEnum, StreamElement } from "../states/streams.state";
-import { MastodonWrapperService } from "./mastodon-wrapper.service";
-import { AccountInfo } from "../states/accounts.state";
-import { InstanceInfo, ToolsService } from "./tools.service";
+import { Status, Notification } from './models/mastodon.interfaces';
+import { ApiRoutes } from './models/api.settings';
+import { StreamTypeEnum, StreamElement } from '../states/streams.state';
+import { MastodonWrapperService } from './mastodon-wrapper.service';
+import { AccountInfo } from '../states/accounts.state';
+import { InstanceInfo, ToolsService } from './tools.service';
 
 @Injectable()
 export class StreamingService {
+    private readonly mastodonService = inject(MastodonWrapperService);
+    private readonly toolsService = inject(ToolsService);
 
     public readonly nbStatusPerIteration: number = 20;
 
-    constructor(
-        private readonly mastodonService: MastodonWrapperService,
-        private readonly toolsService: ToolsService) { }
-
     getStreaming(accountInfo: AccountInfo, stream: StreamElement, since_id: string = null): StreamingWrapper {
-        //new EventSourceStreaminWrapper(accountInfo, stream);
-
         return new StreamingWrapper(this.mastodonService, this.toolsService, accountInfo, stream, this.nbStatusPerIteration);
     }
 }
@@ -39,8 +35,8 @@ export class StreamingWrapper {
         private readonly account: AccountInfo,
         private readonly stream: StreamElement,
         private readonly nbStatusPerIteration: number,
-        since_id: string = null) {
-
+        since_id: string = null,
+    ) {
         this.since_id = since_id;
         this.start(account, stream);
     }
@@ -51,31 +47,32 @@ export class StreamingWrapper {
     }
 
     private start(account: AccountInfo, stream: StreamElement) {
-        this.mastodonService.refreshAccountIfNeeded(account)
-            .catch(err => {
+        this.mastodonService
+            .refreshAccountIfNeeded(account)
+            .catch((err) => {
                 return account;
             })
             .then((refreshedAccount: AccountInfo) => {
-                let getInstanceProms = this.toolsService.getInstanceInfo(refreshedAccount);
-                return getInstanceProms.then(inst => {                    
+                const getInstanceProms = this.toolsService.getInstanceInfo(refreshedAccount);
+                return getInstanceProms.then((inst) => {
                     return new StreamingAccountInfo(inst, refreshedAccount);
                 });
             })
             .then((account: StreamingAccountInfo) => {
                 const route = this.getRoute(account.instanceInfo, account.refreshedAccount, stream);
                 this.eventSource = new WebSocket(route);
-                this.eventSource.onmessage = x => {
+                this.eventSource.onmessage = (x) => {
                     if (x.data !== '') {
                         this.statusParsing(<WebSocketEvent>JSON.parse(x.data));
                     }
-                }
-                this.eventSource.onerror = x => this.webSocketGotError(x);
-                this.eventSource.onopen = x => { };
-                this.eventSource.onclose = x => this.webSocketClosed(account.refreshedAccount, stream, x);
+                };
+                this.eventSource.onerror = (x) => this.webSocketGotError(x);
+                this.eventSource.onopen = (x) => {};
+                this.eventSource.onclose = (x) => this.webSocketClosed(account.refreshedAccount, stream, x);
             });
     }
 
-    private webSocketGotError(x: Event) {        
+    private webSocketGotError(x: Event) {
         this.errorClosing = true;
     }
 
@@ -91,19 +88,21 @@ export class StreamingWrapper {
                 this.errorClosing = false;
             }, 60 * 1000);
         } else if (!this.disposed) {
-            setTimeout(() => { this.start(account, stream) }, 60 * 1000);
+            setTimeout(() => {
+                this.start(account, stream);
+            }, 60 * 1000);
         }
     }
 
     private pullNewNotifications() {
-        this.mastodonService.getNotifications(this.account, [], null, this.since_id_notifications, 10)
+        this.mastodonService
+            .getNotifications(this.account, [], null, this.since_id_notifications, 10)
             .then((notifications: Notification[]) => {
                 //notifications = notifications.sort((a, b) => a.id.localeCompare(b.id));
-                let soundMuted = !this.since_id_notifications;
+                const soundMuted = !this.since_id_notifications;
 
                 notifications = notifications.reverse();
                 for (const n of notifications) {
-
                     const update = new StatusUpdate();
                     update.notification = n;
                     update.type = EventEnum.notification;
@@ -113,18 +112,29 @@ export class StreamingWrapper {
                     this.statusUpdateSubjet.next(update);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 console.error(err);
             })
             .then(() => {
                 if (!this.disposed) {
-                    setTimeout(() => { this.pullNewNotifications() }, 60 * 1000);
+                    setTimeout(() => {
+                        this.pullNewNotifications();
+                    }, 60 * 1000);
                 }
             });
     }
 
     private pullNewStatuses() {
-        this.mastodonService.getTimeline(this.account, this.stream.type, null, this.since_id, this.nbStatusPerIteration, this.stream.tag, this.stream.listId)
+        this.mastodonService
+            .getTimeline(
+                this.account,
+                this.stream.type,
+                null,
+                this.since_id,
+                this.nbStatusPerIteration,
+                this.stream.tag,
+                this.stream.listId,
+            )
             .then((status: Status[]) => {
                 // status = status.sort((n1, n2) => {  return (<number>n1.id) < (<number>n2.id); });
                 status = status.sort((a, b) => a.id.localeCompare(b.id));
@@ -136,13 +146,15 @@ export class StreamingWrapper {
                     this.statusUpdateSubjet.next(update);
                 }
             })
-            .catch(err => {
+            .catch((err) => {
                 console.error(err);
             })
             .then(() => {
                 // setTimeout(() => { this.start(domain) }, 20 * 1000);
                 if (!this.disposed) {
-                    setTimeout(() => { this.pullNewStatuses() }, 60 * 1000);
+                    setTimeout(() => {
+                        this.pullNewStatuses();
+                    }, 60 * 1000);
                 }
             });
     }
@@ -168,19 +180,20 @@ export class StreamingWrapper {
                 newUpdate.type = EventEnum.unknow;
         }
 
-        
         this.statusUpdateSubjet.next(newUpdate);
     }
 
     private getRoute(instanceInfo: InstanceInfo, account: AccountInfo, stream: StreamElement): string {
         let streamingEndpoint = `wss://${account.instance}`;
-        
-        if(instanceInfo.major >= 4){
+
+        if (instanceInfo.major >= 4) {
             streamingEndpoint = instanceInfo.streamingApi;
         }
 
         const streamingRouteType = this.getStreamingRouteType(stream.type);
-        let route = `${streamingEndpoint}${this.apiRoutes.getStreaming}`.replace('{0}', account.token.access_token).replace('{1}', streamingRouteType);
+        let route = `${streamingEndpoint}${this.apiRoutes.getStreaming}`
+            .replace('{0}', account.token.access_token)
+            .replace('{1}', streamingRouteType);
 
         if (stream.tag) route = `${route}&tag=${stream.tag}`;
         if (stream.list) route = `${route}&list=${stream.listId}`;
@@ -208,93 +221,16 @@ export class StreamingWrapper {
     }
 }
 
-export class EventSourceStreaminWrapper {
-    eventSource: EventSource;
-    private apiRoutes = new ApiRoutes();
-
-    constructor(
-        private readonly account: AccountInfo,
-        private readonly stream: StreamElement
-    ) {
-        this.start();
-    }
-
-    private start() {
-        const route = this.getRoute();
-        this.eventSource = new EventSource(route);
-        this.eventSource.addEventListener('update', u => {
-            console.warn('update');
-            console.warn(u);
-        });
-        this.eventSource.addEventListener('delete', d => {
-            console.warn('delete');
-            console.warn(d);
-        });
-        this.eventSource.onmessage = x => {
-            console.log(x);
-            if (x.data !== '') {
-                this.onMessage(JSON.parse(x.data));
-            }
-        };
-        this.eventSource.onerror = x => {
-            this.onError(x);
-        };
-
-        console.warn('this.eventSource.CONNECTING');
-        console.warn(this.eventSource.CONNECTING);
-        console.warn('this.eventSource.OPEN');
-        console.warn(this.eventSource.OPEN);
-
-    }
-
-    private onMessage(data) {
-        console.warn('onMessage');
-        console.warn(data);
-    }
-
-    private onError(data) {
-        console.warn('onError');
-        console.warn(data);
-    }
-
-    private getRoute(): string {
-        const streamingRouteType = this.getStreamingRouteType(this.stream.type);
-        let route = `https://${this.account.instance}/api/v1/streaming/${streamingRouteType}?access_token=${this.account.token.access_token}`;
-        return route;
-    }
-
-    private getStreamingRouteType(type: StreamTypeEnum): string {
-        switch (type) {
-            case StreamTypeEnum.global:
-                return 'public';
-            case StreamTypeEnum.local:
-                return 'public/local';
-            case StreamTypeEnum.personnal:
-                return 'user';
-            case StreamTypeEnum.directmessages:
-                return 'direct';
-            case StreamTypeEnum.tag:
-                return 'hashtag?tag={0}';
-            case StreamTypeEnum.list:
-                return 'list?list={0}';
-            case StreamTypeEnum.directmessages:
-                return 'direct';
-            default:
-                throw Error('Not supported');
-        }
-    }
-}
-
 class WebSocketEvent {
     event: string;
     payload: any;
 }
 
-class StreamingAccountInfo {    
+class StreamingAccountInfo {
     constructor(
         public instanceInfo: InstanceInfo,
-        public refreshedAccount: AccountInfo) {        
-    }    
+        public refreshedAccount: AccountInfo,
+    ) {}
 }
 
 export class StatusUpdate {
@@ -310,5 +246,5 @@ export enum EventEnum {
     unknow = 0,
     update = 1,
     delete = 2,
-    notification = 3
+    notification = 3,
 }

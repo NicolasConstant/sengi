@@ -1,4 +1,4 @@
-import { OnInit, Input, OnDestroy, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { Directive, ElementRef, input, viewChild, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -10,25 +10,29 @@ import { ToolsService, OpenThreadEvent } from '../../services/tools.service';
 import { StatusWrapper } from '../../models/common.model';
 import { Status } from '../../services/models/mastodon.interfaces';
 import { TimeLineModeEnum } from '../../states/settings.state';
+import { scrollToTopAnimated } from '../../tools/scroll.tools';
 import { BrowseBase } from './browse-base';
 
+@Directive()
 export abstract class TimelineBase extends BrowseBase {
-    isLoading = true;
+    readonly isLoading = signal(true);
     protected maxReached = false;
     protected lastCallReachedMax = false;
     isThread = false;
     displayError: string;
-    hasContentWarnings = false;
+    readonly hasContentWarnings = signal<boolean>(false);
 
-    timelineLoadingMode: TimeLineModeEnum = TimeLineModeEnum.OnTop;
+    readonly timelineLoadingMode = signal<TimeLineModeEnum | undefined>(TimeLineModeEnum.OnTop);
 
     protected account: AccountInfo;
     protected websocketStreaming: StreamingWrapper;
 
-    statuses: StatusWrapper[] = [];
-    bufferStream: Status[] = [];
+    readonly context = signal<'home' | 'notifications' | 'public' | 'thread' | 'account' | undefined>(undefined);
+
+    readonly statuses = signal<StatusWrapper[]>([]);
+    readonly bufferStream = signal<Status[]>([]);
     protected bufferWasCleared: boolean;
-    numNewItems: number;
+    readonly numNewItems = signal<number | undefined>(undefined);
     streamPositionnedAtTop: boolean = true;
     protected isProcessingInfiniteScroll: boolean;
 
@@ -36,16 +40,17 @@ export abstract class TimelineBase extends BrowseBase {
     protected hideReplies: boolean;
     protected hideBots: boolean;
 
-    @Input() goToTop: Observable<void>;
+    readonly goToTop = input<Observable<void>>(undefined);
 
-    @Input() userLocked = true;
+    readonly userLocked = input(true);
 
-    @ViewChild('statusstream') public statustream: ElementRef;
+    public readonly statustream = viewChild<ElementRef>('statusstream');
 
     constructor(
         protected readonly toolsService: ToolsService,
         protected readonly notificationService: NotificationService,
-        protected readonly mastodonService: MastodonWrapperService) {
+        protected readonly mastodonService: MastodonWrapperService,
+    ) {
         super();
     }
 
@@ -56,7 +61,7 @@ export abstract class TimelineBase extends BrowseBase {
     protected abstract getNextStatuses(): Promise<Status[]>;
 
     onScroll() {
-        var element = this.statustream.nativeElement as HTMLElement;
+        const element = this.statustream().nativeElement as HTMLElement;
         const atBottom = element.scrollHeight <= element.clientHeight + element.scrollTop + 1000;
         const atTop = element.scrollTop === 0;
 
@@ -70,9 +75,9 @@ export abstract class TimelineBase extends BrowseBase {
 
     private scrolledErrorOccured = false;
     protected scrolledToBottom() {
-        if (this.isLoading || this.maxReached || this.scrolledErrorOccured) return;
+        if (this.isLoading() || this.maxReached || this.scrolledErrorOccured) return;
 
-        this.isLoading = true;
+        this.isLoading.set(true);
         this.isProcessingInfiniteScroll = true;
 
         this.getNextStatuses()
@@ -84,13 +89,13 @@ export abstract class TimelineBase extends BrowseBase {
 
                 if (status) {
                     for (const s of status) {
-                        let cwPolicy = this.toolsService.checkContentWarning(s);
+                        const cwPolicy = this.toolsService.checkContentWarning(s);
                         const wrapper = new StatusWrapper(cwPolicy.status, this.account, cwPolicy.applyCw, cwPolicy.hide);
-                        this.statuses.push(wrapper);
+                        this.statuses.update((arr) => [...arr, wrapper]);
                     }
                 }
 
-                if(this.lastCallReachedMax){
+                if (this.lastCallReachedMax) {
                     this.maxReached = true;
                 }
             })
@@ -103,7 +108,7 @@ export abstract class TimelineBase extends BrowseBase {
                 this.notificationService.notifyHttpError(err, this.account);
             })
             .then(() => {
-                this.isLoading = false;
+                this.isLoading.set(false);
                 this.isProcessingInfiniteScroll = false;
             });
     }
@@ -111,12 +116,9 @@ export abstract class TimelineBase extends BrowseBase {
     applyGoToTop(): boolean {
         this.statusProcessOnGoToTop();
 
-        const stream = this.statustream.nativeElement as HTMLElement;
+        const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
-            stream.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            scrollToTopAnimated(stream);
         }, 0);
         return false;
     }

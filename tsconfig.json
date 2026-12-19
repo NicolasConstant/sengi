@@ -1,23 +1,20 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "importHelpers": true,
-    "outDir": "./dist/out-tsc",
-    "sourceMap": true,
-    "declaration": false,
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "target": "es5",
-    "downlevelIteration": true,
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2017",
-      "dom"
-    ],
-    "module": "es2015",
-    "baseUrl": "./"
-  }
+    "compileOnSave": false,
+    "compilerOptions": {
+        "outDir": "./dist/out-tsc",
+        "sourceMap": true,
+        "declaration": false,
+        "moduleResolution": "bundler",
+        "strict": false,
+        "ignoreDeprecations": "6.0",
+        "experimentalDecorators": true,
+        "useDefineForClassFields": false,
+        "importHelpers": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "lib": ["es2022", "dom"],
+        "target": "es2022",
+        "module": "preserve",
+        "baseUrl": "./"
+    }
 }

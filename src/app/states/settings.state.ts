@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { State, Action, StateContext, Selector, createSelector } from '@ngxs/store';
 
 export class RemoveAccountSettings {
@@ -22,12 +23,12 @@ export class SaveSettings {
 
 export class AccountSettings {
     accountId: string;
-    displayMention: boolean = true;    
+    displayMention: boolean = true;
     displayNotifications: boolean = true;
 
     disableAvatarNotifications = false;
 
-    lastMentionCreationDate: string;    
+    lastMentionCreationDate: string;
     lastNotificationCreationDate: string;
 
     customStatusCharLengthEnabled: boolean = false;
@@ -35,15 +36,15 @@ export class AccountSettings {
 }
 
 export enum ContentWarningPolicyEnum {
-    None = 1, 
+    None = 1,
     HideAll = 2,
-    AddOnAllContent = 3
+    AddOnAllContent = 3,
 }
 
 export enum TimeLineModeEnum {
     OnTop = 1,
     Continuous = 2,
-    SlowMode = 3
+    SlowMode = 3,
 }
 
 export enum TimeLineHeaderEnum {
@@ -52,7 +53,7 @@ export enum TimeLineHeaderEnum {
     Title_AccountIcon_DomainName = 3,
     Title_AccountIcon = 4,
     Title = 5,
-    Title_AccountIcon_Username_DomainName = 6
+    Title_AccountIcon_Username_DomainName = 6,
 }
 
 export class ContentWarningPolicy {
@@ -88,7 +89,7 @@ export class GlobalSettings {
 
     enableAltLabel: boolean;
     enableFreezeAvatar: boolean;
-    
+
     selectedTheme: number = 0;
 }
 
@@ -101,64 +102,67 @@ export interface SettingsStateModel {
     settings: GlobalSettings;
 }
 
+@Injectable()
 @State<SettingsStateModel>({
     name: 'globalsettings',
     defaults: {
-        settings: new GlobalSettings()
-    }
+        settings: new GlobalSettings(),
+    },
 })
 export class SettingsState {
-
-    accountSettings(accountId: string){
+    accountSettings(accountId: string) {
         return createSelector([SettingsState], (state: GlobalSettings) => {
-            return state.accountSettings.find(x => x.accountId === accountId);
+            return state.accountSettings.find((x) => x.accountId === accountId);
         });
     }
 
     @Action(RemoveAccountSettings)
-    RemoveAccountSettings(ctx: StateContext<SettingsStateModel>, action: RemoveAccountSettings){
+    RemoveAccountSettings(ctx: StateContext<SettingsStateModel>, action: RemoveAccountSettings) {
         const state = ctx.getState();
         let newSettings = new GlobalSettings();
 
         newSettings = this.setGlobalSettingsValues(newSettings, state.settings);
         newSettings.contentWarningPolicy = state.settings.contentWarningPolicy;
-        newSettings.accountSettings = [...state.settings.accountSettings.filter(x => x.accountId !== action.accountId)];
-                  
+        newSettings.accountSettings = [...state.settings.accountSettings.filter((x) => x.accountId !== action.accountId)];
+
         ctx.patchState({
-            settings: newSettings
+            settings: newSettings,
         });
     }
 
     @Action(SaveAccountSettings)
-    SaveAccountSettings(ctx: StateContext<SettingsStateModel>, action: SaveAccountSettings){
+    SaveAccountSettings(ctx: StateContext<SettingsStateModel>, action: SaveAccountSettings) {
         const state = ctx.getState();
 
         let newSettings = new GlobalSettings();
         newSettings = this.setGlobalSettingsValues(newSettings, state.settings);
         newSettings.contentWarningPolicy = state.settings.contentWarningPolicy;
-        newSettings.accountSettings = [...state.settings.accountSettings.filter(x => x.accountId !== action.accountSettings.accountId), action.accountSettings];
+        newSettings.accountSettings = [
+            ...state.settings.accountSettings.filter((x) => x.accountId !== action.accountSettings.accountId),
+            action.accountSettings,
+        ];
 
         ctx.patchState({
-            settings: newSettings
+            settings: newSettings,
         });
     }
 
     @Action(SaveSettings)
-    SaveSettings(ctx: StateContext<SettingsStateModel>, action: SaveSettings){
+    SaveSettings(ctx: StateContext<SettingsStateModel>, action: SaveSettings) {
         const state = ctx.getState();
 
         let newSettings = new GlobalSettings();
         newSettings = this.setGlobalSettingsValues(newSettings, action.settings);
         newSettings.contentWarningPolicy = state.settings.contentWarningPolicy;
-        newSettings.accountSettings = [...state.settings.accountSettings];        
-        
+        newSettings.accountSettings = [...state.settings.accountSettings];
+
         ctx.patchState({
-            settings: newSettings
+            settings: newSettings,
         });
     }
 
     @Action(SaveContentWarningPolicy)
-    SaveContentWarningPolicy(ctx: StateContext<SettingsStateModel>, action: SaveContentWarningPolicy){
+    SaveContentWarningPolicy(ctx: StateContext<SettingsStateModel>, action: SaveContentWarningPolicy) {
         const state = ctx.getState();
 
         let newSettings = new GlobalSettings();
@@ -168,12 +172,11 @@ export class SettingsState {
         newSettings.contentWarningPolicy = action.contentWarningPolicy;
 
         ctx.patchState({
-            settings: newSettings
+            settings: newSettings,
         });
     }
 
     private setGlobalSettingsValues(newSettings: GlobalSettings, oldSettings: GlobalSettings): GlobalSettings {
-
         newSettings.disableAutofocus = oldSettings.disableAutofocus;
         newSettings.disableAvatarNotifications = oldSettings.disableAvatarNotifications;
         newSettings.disableSounds = oldSettings.disableSounds;

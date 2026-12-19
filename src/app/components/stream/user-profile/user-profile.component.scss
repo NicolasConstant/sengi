@@ -1,6 +1,7 @@
-@import "variables";
-@import "mixins";
-@import "commons";
+@import 'variables';
+@import 'mixins';
+@import 'commons';
+
 $validated-font-color: var(--profile-validated-font-color);
 $validated-background: var(--profile-validated-background);
 $header-height: 140px;
@@ -10,6 +11,7 @@ $floating-header-height: 60px;
 
 .outer-profile {
     height: calc(100%);
+
     // width: $stream-column-width;
     overflow: hidden;
     position: relative;
@@ -18,6 +20,7 @@ $floating-header-height: 60px;
 .profile {
     // overflow: auto;
     height: calc(100%);
+
     // width: $stream-column-width;
     overflow: auto;
 
@@ -27,16 +30,14 @@ $floating-header-height: 60px;
     }
 
     &__floating-header {
-        transition: all .2s;
+        transition: all 0.2s;
         transition-timing-function: ease-in;
-
         height: $floating-header-height;
         width: calc(100% - #{$scroll-bar-width});
         background-position: center center;
         background-repeat: no-repeat;
         background-size: cover;
         background-color: #0f111a;
-
         position: absolute;
         top: -66px;
         z-index: 100;
@@ -54,9 +55,9 @@ $floating-header-height: 60px;
 
         &__activated {
             // opacity: 1;
-            transition: all .25s;
+            transition: all 0.25s;
             transition-timing-function: ease-out;
-            top: 0px;
+            top: 0;
         }
 
         &__avatar {
@@ -77,16 +78,16 @@ $floating-header-height: 60px;
             white-space: nowrap;
             height: calc(#{$floating-header-height} - 14px);
             width: calc(100% - 44px - 65px);
-            padding: 3px 5px 0px 3px;
+            padding: 3px 5px 0 3px;
 
             &__display-name {
                 font-size: 15px;
                 color: var(--profile-floating-header-name-display-name);
-                margin: 0 0 2px 0;
+                margin: 0 0 2px;
             }
 
             &__fullhandle {
-                transition: all .2s;
+                transition: all 0.2s;
                 font-size: 15px;
                 color: $full-alias-color;
 
@@ -104,7 +105,7 @@ $floating-header-height: 60px;
             font-size: 28px;
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
+            text-rendering: optimizelegibility;
         }
     }
 
@@ -113,7 +114,7 @@ $floating-header-height: 60px;
         text-align: center;
 
         &--link {
-            transition: .2s;
+            transition: 0.2s;
             color: var(--profile-moved-link);
             display: inline-block;
             max-width: calc(100%);
@@ -128,20 +129,16 @@ $floating-header-height: 60px;
 
     &__disabled {
         filter: var(--profile-disabled-filter);
-        -webkit-filter: grayscale(100%);
-        -moz-filter: grayscale(100%);
-        -ms-filter: grayscale(100%);
-        -o-filter: grayscale(100%);
+        filter: grayscale(100%);
     }
 
     &-header {
         background-position: center center;
         background-repeat: no-repeat;
-
         background-size: cover;
         position: relative;
         overflow: hidden; // background-color: black;
-        //border-bottom: 1px solid black;
+        // border-bottom: 1px solid black;
 
         & h2 {
             font-size: $default-font-size;
@@ -169,11 +166,11 @@ $floating-header-height: 60px;
             font-size: 28px;
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
+            text-rendering: optimizelegibility;
 
             &--button {
                 display: inline-block;
-                transition: all .2s;
+                transition: all 0.2s;
                 color: var(--profile-follow-button);
 
                 &:hover {
@@ -181,10 +178,8 @@ $floating-header-height: 60px;
                 }
             }
 
-            &--unfollowed {}
-
             &--followed {
-                transition: all .2s;
+                transition: all 0.2s;
                 color: var(--profile-followed);
 
                 &:hover {
@@ -201,17 +196,14 @@ $floating-header-height: 60px;
 
         &__state {
             position: absolute;
-            top: 14px;
-            left: 14px;
-
             top: 11px;
             left: 11px;
-
             font-size: 12px;
+
             // max-width: 150px;
             width: 265px;
 
-            //outline: 1px solid greenyellow;
+            // outline: 1px solid greenyellow;
 
             &--data {
                 display: inline-block;
@@ -240,7 +232,7 @@ $floating-header-height: 60px;
     }
 
     &-name {
-        padding: 9px 10px 10px 10px;
+        padding: 9px 10px 10px;
         width: calc(100%);
 
         &__link {
@@ -260,7 +252,7 @@ $floating-header-height: 60px;
         }
 
         &__fullhandle a {
-            transition: all .2s;
+            transition: all 0.2s;
             color: $full-alias-color;
 
             &:hover {
@@ -270,10 +262,9 @@ $floating-header-height: 60px;
     }
 
     &-follows {
-        width: calc(100%);  
+        width: calc(100%);
         font-size: 13px;
         border-bottom: 1px solid var(--profile-follows-border);
-
         display: flex;
 
         &__link {
@@ -282,7 +273,7 @@ $floating-header-height: 60px;
             padding: 5px;
             text-align: center;
             background-color: var(--profile-follows-link-background);
-            transition: all .2s;
+            transition: all 0.2s;
 
             &:hover {
                 text-decoration: none;
@@ -292,30 +283,29 @@ $floating-header-height: 60px;
     }
 
     &-description {
-        padding: 9px 10px 15px 10px;
+        padding: 9px 10px 15px;
         font-size: 13px;
+
         // border-bottom: 1px solid black;
 
         &__content {
             width: calc(100%);
-            word-break: break-word;
+            overflow-wrap: break-word;
         }
     }
 
     &__extra-info {
         background-color: var(--profile-extra-info-background);
         font-size: 13px;
-        transition: all .4s;
-
+        transition: all 0.4s;
         display: flex;
 
         &__section {
             // outline: 1px dotted orange;
 
             flex-grow: 1;
-
             text-align: center;
-            padding: 5px 0 7px 0;
+            padding: 5px 0 7px;
         }
 
         &__preparefloating {
@@ -370,6 +360,7 @@ $floating-header-height: 60px;
 
             &--validated {
                 background-color: $validated-background;
+
                 // border: 1px solid $validated-font-color;
             }
         }
@@ -384,6 +375,7 @@ $floating-header-height: 60px;
     &-no-toots {
         text-align: center;
         margin: 15px;
+
         // border: 2px solid whitesmoke;
     }
 }
@@ -404,7 +396,7 @@ $floating-header-height: 60px;
     font-size: 14px;
 }
 
-//Mastodon styling
+// Mastodon styling
 :host ::ng-deep .profile-fields__field--value {
     // font-size: 14px;
     color: $status-primary-color;
@@ -420,7 +412,7 @@ $floating-header-height: 60px;
     }
 
     & p {
-        margin: 0px; //font-size: .9em;
+        margin: 0; // font-size: .9em;
         // font-size: 14px;
     }
 }
@@ -440,7 +432,7 @@ $floating-header-height: 60px;
     }
 
     & p {
-        margin: 0px; //font-size: .9em;
+        margin: 0; // font-size: .9em;
         // font-size: 14px;
     }
 }

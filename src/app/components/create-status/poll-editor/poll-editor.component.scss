@@ -1,4 +1,4 @@
-@import "variables";
+@import 'variables';
 
 .poll-editor {
     background-color: $poll-editor-background;
@@ -15,14 +15,14 @@
     }
 
     &__footer {
-        transition: all .2s;
+        transition: all 0.2s;
         border-top: 1px solid $poll-editor-separator;
         min-height: 30px;
         padding: 5px;
 
         &--add-choice {
             color: var(--poll-editor-add-choice-color);
-            padding: 0 5px 0 5px;
+            padding: 0 5px;
 
             &:hover {
                 text-decoration: none;

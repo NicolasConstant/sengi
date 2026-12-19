@@ -1,6 +1,6 @@
-@import "variables";
-@import "commons";
-@import "panel";
+@import 'variables';
+@import 'commons';
+@import 'panel';
 
 .stream-edition {
     display: block;
@@ -22,10 +22,10 @@
         width: $stream-column-width;
         border-bottom: 1px solid var(--stream-column-border);
     }
+
     &__open-menu {
         width: $stream-header-height - 10px;
         height: $stream-header-height - 10px;
-
         position: absolute;
         top: 5px;
         right: 5px;
@@ -33,6 +33,7 @@
         &:hover &--icon {
             color: var(--stream-column-icon-hover);
         }
+
         &--icon {
             color: var(--stream-column-icon);
             position: absolute;
@@ -40,57 +41,68 @@
             left: 8px;
         }
     }
+
     &__stream-selector {
         display: block;
         width: $stream-column-width;
         height: calc(#{$stream-header-height} - 1px);
-        background-color: $column-header-background-color;        
-        text-decoration: none; 
+        background-color: $column-header-background-color;
+        text-decoration: none;
         color: var(--stream-column-selector-color);
         position: relative;
+
         &--avatar {
             width: 20px;
             float: left;
             margin-left: 11px;
             position: relative;
+
             // left: 11px;
             top: 9px;
         }
+
         &--icon {
             float: left;
             margin-left: 11px;
             position: relative;
+
             // left: 11px;
             top: 9px;
         }
+
         &--text {
             float: left;
             margin-left: 9px;
         }
+
         &--title {
             font-size: 0.8em;
             font-weight: normal;
+
             // float: left;
             // margin-left: 10px;
             // position: absolute;
             position: relative;
             top: 9px;
             margin: 0;
+
             // left: 35px;
 
             &--only {
                 top: 13px;
             }
-        }        
+        }
 
         &--subtitle {
             color: $font-link-primary-hover;
             font-size: 0.7em;
             font-weight: normal;
             font-style: italic;
+
             // position: absolute;
             position: relative;
             top: 6px;
+
             // top: 21px;
             // top: 10px;
             // left: 35px;;
@@ -111,13 +123,11 @@
     width: 320px;
 }
 
-
 // .stream-overlay {
 //     float: right;
 //     width: $stream-column-width;
 //     height: calc(100%);
 // }
-
 
 // .stream-toots {
 //     height: calc(100% - 30px);

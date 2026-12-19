@@ -1,15 +1,13 @@
-@import "variables";
-@import "mixins";
+@import 'variables';
+@import 'mixins';
 
 .account {
-    font-size: $small-font-size; 
-    
+    font-size: $small-font-size;
     display: block;
     color: white;
     border-radius: 2px;
-    transition: all .3s; 
+    transition: all 0.3s;
     border-top: 1px solid $separator-color;
-
     overflow: hidden;
 
     &:last-of-type {
@@ -24,13 +22,13 @@
     }
 
     &__name {
-        margin: 7px 0 0 0;
+        margin: 7px 0 0;
     }
 
     &__fullhandle {
-        margin: 0 0 5px 0;
+        margin: 0 0 5px;
         color: $status-secondary-color;
-        transition: all .3s;
+        transition: all 0.3s;
         white-space: nowrap;
     }
 

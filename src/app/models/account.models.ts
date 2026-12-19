@@ -1,10 +1,8 @@
-import { AccountInfo } from "../states/accounts.state";
-
+import { AccountInfo } from '../states/accounts.state';
 
 export class AccountWrapper {
-  constructor() {
-  }
+    constructor() {}
 
-  info: AccountInfo;
-  avatar: string;
+    info: AccountInfo;
+    avatar: string;
 }

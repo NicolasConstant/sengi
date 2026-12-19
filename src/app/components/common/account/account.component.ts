@@ -1,29 +1,30 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, input, output } from '@angular/core';
 
 import { Account } from '../../../services/models/mastodon.interfaces';
+import { AccountEmojiPipe } from '../../../pipes/account-emoji.pipe';
 
 @Component({
     selector: 'app-account',
     templateUrl: './account.component.html',
-    styleUrls: ['./account.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./account.component.scss'],
+    imports: [AccountEmojiPipe],
 })
 export class AccountComponent implements OnInit {
+    readonly account = input<Account>();
+    readonly accountSelected = output<Account>();
 
-    @Input() account: Account;
-    @Output() accountSelected = new EventEmitter<Account>();
+    constructor() {}
 
-    constructor() { }
+    ngOnInit() {}
 
-    ngOnInit() {
-    }
-
-    selected(): boolean{
-        this.accountSelected.next(this.account);
+    selected(): boolean {
+        this.accountSelected.emit(this.account());
         return false;
     }
 
     openAccount(): boolean {
-        window.open(this.account.url, '_blank');
+        window.open(this.account().url, '_blank');
         return false;
     }
 }

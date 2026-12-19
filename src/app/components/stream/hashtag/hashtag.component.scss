@@ -1,10 +1,10 @@
-@import "variables";
-@import "buttons";
+@import 'variables';
+@import 'buttons';
 
 $hashtag-header-height: 40px;
 $inner-column-size: 320px;
 
-.hashtag-column{
+.hashtag-column {
     height: calc(100%);
     width: $inner-column-size;
 }
@@ -19,7 +19,7 @@ $inner-column-size: 320px;
         width: calc(100%);
         height: calc(100%);
         color: var(--hashtag-text);
-        transition: all .2s;
+        transition: all 0.2s;
 
         // &:hover {
         //     background-color: $btn-primary-color-hover;
@@ -32,19 +32,21 @@ $inner-column-size: 320px;
         top: 10px;
         left: 10px;
     }
+
     &__add-column {
         position: absolute;
         top: 7px;
         right: 7px;
-        padding: 0 10px 0 10px;
+        padding: 0 10px;
         border: 1px solid var(--hashtag-border);
         color: var(--hashtag-text);
     }
+
     &__follow-button {
         position: absolute;
         top: 7px;
         right: 114px;
-        padding: 0 10px 0 10px;
+        padding: 0 10px;
         border: 1px solid var(--hashtag-border);
         color: var(--hashtag-text);
     }
@@ -54,5 +56,6 @@ $inner-column-size: 320px;
     display: block;
     height: calc(100% - #{$hashtag-header-height});
     width: $inner-column-size;
+
     // outline: 1px greenyellow solid;
 }

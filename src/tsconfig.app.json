@@ -1,13 +1,14 @@
 {
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../out-tsc/app",
-    "baseUrl": "./",
-    "module": "es2015",
-    "types": ["node"]
-  },
-  "exclude": [
-    "test.ts",
-    "**/*.spec.ts"
-  ]
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "outDir": "../out-tsc/app",
+        "baseUrl": "./",
+        "types": ["node"]
+    },
+    "files": ["main.ts", "polyfills.ts"],
+    "include": ["**/*.d.ts"],
+    "exclude": ["**/*.spec.ts"],
+    "angularCompilerOptions": {
+        "strictTemplates": false
+    }
 }

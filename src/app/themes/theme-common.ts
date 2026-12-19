@@ -1,6 +1,6 @@
 export enum ThemeTypeEnum {
     default = 0,
-    light = 1
+    light = 1,
 }
 
 export interface Theme {

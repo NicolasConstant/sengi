@@ -4,31 +4,27 @@ import { Subject } from 'rxjs';
 import { StatusWrapper } from '../models/common.model';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class StatusesStateService {
     private cachedStatusText: { [statusId: string]: string } = {};
     private cachedStatusStates: { [statusId: string]: { [accountId: string]: StatusState } } = {};
     public stateNotification = new Subject<StatusState>();
 
-    constructor() { }
+    constructor() {}
 
     getStateForStatus(statusId: string): StatusState[] {
-        if (!this.cachedStatusStates[statusId])
-            return null;
+        if (!this.cachedStatusStates[statusId]) return null;
 
-        let results: StatusState[] = [];
-        Object.entries(this.cachedStatusStates[statusId]).forEach(
-            ([key, value]) => {
-                results.push(value);
-            }
-        );
+        const results: StatusState[] = [];
+        Object.entries(this.cachedStatusStates[statusId]).forEach(([key, value]) => {
+            results.push(value);
+        });
         return results;
     }
 
     statusFavoriteStatusChanged(statusId: string, accountId: string, isFavorited: boolean) {
-        if (!this.cachedStatusStates[statusId])
-            this.cachedStatusStates[statusId] = {};
+        if (!this.cachedStatusStates[statusId]) this.cachedStatusStates[statusId] = {};
 
         if (!this.cachedStatusStates[statusId][accountId]) {
             this.cachedStatusStates[statusId][accountId] = new StatusState(statusId, accountId, isFavorited, null, null, null, null);
@@ -40,8 +36,7 @@ export class StatusesStateService {
     }
 
     statusReblogStatusChanged(statusId: string, accountId: string, isRebloged: boolean) {
-        if (!this.cachedStatusStates[statusId])
-            this.cachedStatusStates[statusId] = {};
+        if (!this.cachedStatusStates[statusId]) this.cachedStatusStates[statusId] = {};
 
         if (!this.cachedStatusStates[statusId][accountId]) {
             this.cachedStatusStates[statusId][accountId] = new StatusState(statusId, accountId, null, isRebloged, null, null, null);
@@ -53,8 +48,7 @@ export class StatusesStateService {
     }
 
     statusBookmarkStatusChanged(statusId: string, accountId: string, isBookmarked: boolean) {
-        if (!this.cachedStatusStates[statusId])
-            this.cachedStatusStates[statusId] = {};
+        if (!this.cachedStatusStates[statusId]) this.cachedStatusStates[statusId] = {};
 
         if (!this.cachedStatusStates[statusId][accountId]) {
             this.cachedStatusStates[statusId][accountId] = new StatusState(statusId, accountId, null, null, isBookmarked, null, null);
@@ -66,8 +60,7 @@ export class StatusesStateService {
     }
 
     statusEditedStatusChanged(statusId: string, accountId: string, editedStatus: StatusWrapper) {
-        if (!this.cachedStatusStates[statusId])
-            this.cachedStatusStates[statusId] = {};
+        if (!this.cachedStatusStates[statusId]) this.cachedStatusStates[statusId] = {};
 
         if (!this.cachedStatusStates[statusId][accountId]) {
             this.cachedStatusStates[statusId][accountId] = new StatusState(statusId, accountId, null, null, null, true, editedStatus);
@@ -109,7 +102,6 @@ export class StatusesStateService {
 }
 
 export class StatusState {
-
     constructor(
         public statusId: string,
         public accountId: string,
@@ -117,6 +109,6 @@ export class StatusState {
         public isRebloged: boolean,
         public isBookmarked: boolean,
         public isEdited: boolean,
-        public editedStatus: StatusWrapper) {
-    }
+        public editedStatus: StatusWrapper,
+    ) {}
 }

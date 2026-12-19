@@ -1,33 +1,28 @@
-@import "variables";
+@import 'variables';
 
 ::ng-deep .ngx-contextmenu {
     box-shadow: 0 0 10px var(--context-menu-shadow);
-    -moz-box-shadow: 0 0 10px var(--context-menu-shadow);
-    -webkit-box-shadow: 0 0 10px var(--context-menu-shadow);
-    -o-box-shadow: 0 0 10px var(--context-menu-shadow);
-
     padding: 0;
-
     border-radius: 7px;
     overflow: hidden;
 
     & .dropdown-menu {
-        //border: solid 1px $context-menu-border-color;
+        // border: solid 1px $context-menu-border-color;
         border: none;
         background-color: $context-menu-background;
         padding: 0;
         margin: 0;
-        border-radius: 0px;
-        
         border-radius: 7px;
         overflow: hidden;
+
         // padding: 2px 0;
         // border-radius: 2px;
-        //border: solid 2px $context-menu-border-color;
+        // border: solid 2px $context-menu-border-color;
     }
 
     & li {
         display: block;
+
         // border-top: solid 1px $context-menu-border-color;
         // text-transform: uppercase;
         // text-align: center;
@@ -37,13 +32,18 @@
         // }
     }
 
+    & span.passive {
+        padding: 0;
+    }
+
     & a {
         color: $context-menu-font-color;
         display: block;
         padding: 0.5em 1em;
         padding: 3px 10px;
         text-decoration: none;
-        //transition: all .2s;
+
+        // transition: all .2s;
 
         &:hover {
             color: $context-menu-font-color;

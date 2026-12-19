@@ -1,59 +1,75 @@
-import { Component, OnInit, Input, Output, ElementRef, ViewChild, HostListener, OnDestroy } from '@angular/core';
+import {
+    Component,
+    OnInit,
+    ElementRef,
+    OnDestroy,
+    ChangeDetectionStrategy,
+    inject,
+    viewChild,
+    output,
+    input,
+    effect,
+    signal,
+} from '@angular/core';
 import { SafeHtml } from '@angular/platform-browser';
-import { faTimes, faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
-import { Subject } from 'rxjs';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faTimes, faAngleLeft, faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 import { OpenMediaEvent } from '../../models/common.model';
 import { Attachment, PleromaAttachment } from '../../services/models/mastodon.interfaces';
 
-
 @Component({
     selector: 'app-media-viewer',
     templateUrl: './media-viewer.component.html',
-    styleUrls: ['./media-viewer.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['./media-viewer.component.scss'],
+    host: {
+        '(document:keydown)': 'handleKeyboardEvent($event)',
+    },
+    imports: [FaIconComponent],
 })
 export class MediaViewerComponent implements OnInit, OnDestroy {
-    private _mediaEvent: OpenMediaEvent;
+    private readonly hotkeysService = inject(HotkeysService);
+
     faTimes = faTimes;
     faAngleLeft = faAngleLeft;
     faAngleRight = faAngleRight;
 
-    attachments: AttachmentsWrapper[] = [];
-    html: SafeHtml;
+    readonly attachments = signal<AttachmentsWrapper[]>([]);
+    readonly html = signal<SafeHtml | undefined>(undefined);
 
-    previousAvailable: boolean;
-    nextAvailable: boolean;
-    currentIndex: number;
+    readonly previousAvailable = signal<boolean>(false);
+    readonly nextAvailable = signal<boolean>(false);
+    readonly currentIndex = signal<number | undefined>(undefined);
 
-    @Input('openedMediaEvent')
-    set openedMediaEvent(value: OpenMediaEvent) {
-        this._mediaEvent = value;
+    readonly openedMediaEvent = input<OpenMediaEvent>();
+    readonly closeSubject = output<void>();
+    readonly myVideo = viewChild<ElementRef>('video');
 
-        this.attachments.length = 0;
+    constructor() {
+        effect(() => {
+            const value = this.openedMediaEvent();
+            if (!value) return;
 
-        if (value.iframe) {
-            this.html = value.iframe;
-            this.autoplayIframe();
-        } else {
+            this.attachments.set([]);
 
-            for(let i = 0; i < value.attachments.length; i++){
-                let att = value.attachments[i];
-                this.attachments.push(new AttachmentsWrapper(att, i));
+            if (value.iframe) {
+                this.html.set(value.iframe);
+                this.autoplayIframe();
+            } else {
+                const wrappedAttachments: AttachmentsWrapper[] = [];
+                for (let i = 0; i < value.attachments.length; i++) {
+                    wrappedAttachments.push(new AttachmentsWrapper(value.attachments[i], i));
+                }
+                this.attachments.set(wrappedAttachments);
+
+                this.currentIndex.set(value.selectedIndex);
+                this.setBrowsing();
             }
-
-            this.currentIndex = value.selectedIndex;
-            this.setBrowsing();
-        }
-    }
-    get openedMediaEvent(): OpenMediaEvent {
-        return this._mediaEvent;
+        });
     }
 
-    @Output() closeSubject = new Subject<boolean>();
-    @ViewChild('video') myVideo: ElementRef;
-
-    @HostListener('document:keydown', ['$event'])
     handleKeyboardEvent(event: KeyboardEvent) {
         event.stopPropagation();
         event.preventDefault();
@@ -70,8 +86,6 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
         return false;
     });
 
-    constructor(private readonly hotkeysService: HotkeysService) { }
-  
     ngOnInit() {
         this.hotkeysService.add(this.escapeHotkey);
     }
@@ -81,33 +95,34 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
     }
 
     private setBrowsing() {
-        var index = this.currentIndex;
+        const index = this.currentIndex();
 
-        if (index < this.attachments.length - 1) {
-            this.nextAvailable = true;
+        if (index < this.attachments().length - 1) {
+            this.nextAvailable.set(true);
         } else {
-            this.nextAvailable = false;
+            this.nextAvailable.set(false);
         }
 
         if (index > 0) {
-            this.previousAvailable = true;
+            this.previousAvailable.set(true);
         } else {
-            this.previousAvailable = false;
+            this.previousAvailable.set(false);
         }
     }
 
     private autoplayIframe(): any {
         setTimeout(() => {
-            if (this.myVideo.nativeElement.childNodes[0].src.includes('?')) {
-                this.myVideo.nativeElement.childNodes[0].src += '&autoplay=1&auto_play=1';
+            const myVideo = this.myVideo();
+            if (myVideo.nativeElement.childNodes[0].src.includes('?')) {
+                myVideo.nativeElement.childNodes[0].src += '&autoplay=1&auto_play=1';
             } else {
-                this.myVideo.nativeElement.childNodes[0].src += '?autoplay=1&auto_play=1';
+                myVideo.nativeElement.childNodes[0].src += '?autoplay=1&auto_play=1';
             }
         }, 500);
     }
 
     close(): boolean {
-        this.closeSubject.next(true);
+        this.closeSubject.emit();
         return false;
     }
 
@@ -118,9 +133,9 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
 
     previous(event): boolean {
         event.stopPropagation();
-        if (this.currentIndex <= 0) return false;
+        if (this.currentIndex() <= 0) return false;
 
-        this.currentIndex--;
+        this.currentIndex.update((i) => i - 1);
         this.setBrowsing();
 
         return false;
@@ -128,9 +143,9 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
 
     next(event): boolean {
         event.stopPropagation();
-        if (this.currentIndex >= this.openedMediaEvent.attachments.length - 1) return false;
+        if (this.currentIndex() >= this.openedMediaEvent()!.attachments.length - 1) return false;
 
-        this.currentIndex++;
+        this.currentIndex.update((i) => i + 1);
         this.setBrowsing();
 
         return false;
@@ -153,13 +168,13 @@ class AttachmentsWrapper implements Attachment {
     }
 
     id: string;
-    type: "image" | "video" | "gifv" | 'audio';
+    type: 'image' | 'video' | 'gifv' | 'audio';
     url: string;
     remote_url: string;
     preview_url: string;
     text_url: string;
     meta: any;
-    description: string;  
+    description: string;
     pleroma: PleromaAttachment;
 
     index: number;

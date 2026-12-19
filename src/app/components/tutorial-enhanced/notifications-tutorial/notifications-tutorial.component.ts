@@ -1,15 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'app-notifications-tutorial',
-  templateUrl: './notifications-tutorial.component.html',
-  styleUrls: ['../tutorial-enhanced.component.scss']
+    selector: 'app-notifications-tutorial',
+    templateUrl: './notifications-tutorial.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrls: ['../tutorial-enhanced.component.scss'],
 })
 export class NotificationsTutorialComponent implements OnInit {
+    constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+    ngOnInit() {}
 }

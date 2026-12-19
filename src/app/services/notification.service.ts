@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -9,43 +9,41 @@ import { ToolsService } from './tools.service';
 
 @Injectable()
 export class NotificationService {
+    private readonly toolsService = inject(ToolsService);
+
     public restartNotificationStream = new Subject<string>();
     public notifactionStream = new Subject<NotificationData>();
     public newRespondPostedStream = new Subject<NewReplyData>();
     public hideAccountUrlStream = new Subject<string>();
     public deletedStatusStream = new Subject<StatusWrapper>();
 
-    constructor(private readonly toolsService: ToolsService) {
-    }
-
     public notify(avatar: string, errorCode: number, message: string, isError: boolean) {
-        let newNotification = new NotificationData(avatar, errorCode, message, isError);
+        const newNotification = new NotificationData(avatar, errorCode, message, isError);
         this.notifactionStream.next(newNotification);
     }
 
     public notifyHttpError(err: HttpErrorResponse, account: AccountInfo) {
         let message = 'Oops, Unknown Error';
         let code: number;
-        
+
         try {
             code = err.status;
-            if(err.error && err.error.error) {
+            if (err.error && err.error.error) {
                 message = err.error.error; //Mastodon
-            } else if(err.error && err.error.errors && err.error.errors.detail){
+            } else if (err.error && err.error.errors && err.error.errors.detail) {
                 message = err.error.errors.detail; //Pleroma
-            } else if(err.message){
+            } else if (err.message) {
                 message = err.message;
             }
-        } catch (err) { }
+        } catch (err) {}
 
         if (account) {
-            this.toolsService.getAvatar(account)
+            this.toolsService
+                .getAvatar(account)
                 .then((avatar: string) => {
                     this.notify(avatar, code, message, true);
                 })
-                .catch(err => {
-
-                });
+                .catch((err) => {});
         } else {
             this.notify(null, code, message, true);
         }
@@ -65,7 +63,7 @@ export class NotificationService {
         this.deletedStatusStream.next(status);
     }
 
-    public notifyRestartNotification(label: string){
+    public notifyRestartNotification(label: string) {
         this.restartNotificationStream.next(label);
     }
 }
@@ -77,14 +75,15 @@ export class NotificationData {
         public avatar: string,
         public errorCode: number,
         public message: string,
-        public isError: boolean
+        public isError: boolean,
     ) {
         this.id = `${message}${new Date().getTime()}`;
     }
 }
 
 export class NewReplyData {
-    constructor(public uiStatusId: string, public response: StatusWrapper) {
-
-    }
+    constructor(
+        public uiStatusId: string,
+        public response: StatusWrapper,
+    ) {}
 }
