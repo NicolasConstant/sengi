@@ -159,6 +159,19 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
     });
 
+    it('should parse remote mention with username as anchor text and class-first anchor attributes - Pixelfed', () => {
+        const url = 'https://example.social/testaccount';
+        const sample = `<a class="u-url mention" href="${url}" rel="nofollow noopener" target="_blank">@testaccount</a> The marmalade jars need new lids.`;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain('The marmalade jars need new lids.');
+        expect(component.processedText()).not.toContain('@@testaccount');
+        expect(component.processedText()).not.toContain('account---testaccount-example-social');
+    });
+
     it('should parse remote mention - Iceshrimp', () => {
         const url1 = 'https://example.social/@testaccount';
         const url2 = 'https://example.com/@otheraccount';
