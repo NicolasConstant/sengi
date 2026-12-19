@@ -115,7 +115,8 @@ app-streams-selection-footer {
     }
 
     &__display {
-        position: relative;
+        display: flex;
+        align-items: stretch;
 
         // height: 30px;
         width: 300px;
@@ -123,19 +124,23 @@ app-streams-selection-footer {
         // margin: 0 auto 30px auto;
         margin: auto;
         border-radius: 2px;
+        overflow: hidden;
         color: var(--app-auto-update-color);
-        background: #fff;
+        background-color: var(--reload-button-color-bg);
         box-shadow: 0 0 10px var(--app-auto-update-shadow);
 
         &--text {
-            display: inline-block;
+            flex: 1;
+            min-width: 0;
             padding: 5px 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            background: #fff;
         }
 
         &--reload {
             transition: all 0.2s;
-            position: absolute;
-            right: 30px;
             padding: 5px 10px;
             text-decoration: none;
             color: var(--reload-button-color);
@@ -148,9 +153,6 @@ app-streams-selection-footer {
 
         &--close {
             transition: all 0.2s;
-            position: absolute;
-            right: 0;
-            display: inline-block;
             padding: 5px 10px;
             text-decoration: none;
             border-top-right-radius: 2px;
