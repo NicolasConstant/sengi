@@ -239,6 +239,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     readonly accounts = signal<AccountInfo[]>([]);
     readonly selectedAccountAvatar = signal<string>('');
     readonly accountAvatars = signal<{ [accountId: string]: string }>({});
+    readonly postEditorAccountSelectorEnabled = signal<boolean>(false);
     private statusLoaded: boolean;
     private hasSuggestions: boolean;
 
@@ -320,6 +321,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.initLanguages();
+        this.postEditorAccountSelectorEnabled.set(this.settingsService.getSettings().postEditorAccountSelectorEnabled);
 
         if (!this.isRedrafting) {
             this.status = this.statusesStateService.getStatusContent(this.statusReplyingToWrapper);

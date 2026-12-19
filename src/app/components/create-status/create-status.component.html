@@ -22,7 +22,7 @@
         </a>
     }
 
-    @if (accounts().length > 1) {
+    @if (postEditorAccountSelectorEnabled() && accounts().length > 1) {
         <a
             class="status-editor__account"
             [class.status-editor__account--below-lang]="configuredLanguages() && configuredLanguages().length > 1"
