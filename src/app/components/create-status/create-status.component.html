@@ -22,6 +22,18 @@
         </a>
     }
 
+    @if (accounts().length > 1) {
+        <a
+            class="status-editor__account"
+            [class.status-editor__account--below-lang]="configuredLanguages() && configuredLanguages().length > 1"
+            title="Change account"
+            href
+            (click)="onAccountContextMenu($event)"
+        >
+            <img class="status-editor__account--avatar" src="{{ selectedAccountAvatar() || 'assets/img/avatar-not-found.png' }}" alt="posting account avatar" />
+        </a>
+    }
+
     <textarea
         #reply
         [(ngModel)]="status"
@@ -161,6 +173,17 @@
         <ng-template appContextMenuItem passive="true">
             @for (l of configuredLanguages(); track l) {
                 <a class="context-menu-item-link" (click)="setLanguage(l); langContextMenu.closeAll()">{{ l.name }}</a>
+            }
+        </ng-template>
+    </app-context-menu>
+
+    <app-context-menu #accountContextMenu>
+        <ng-template appContextMenuItem passive="true">
+            @for (a of accounts(); track a.id) {
+                <a class="context-menu-account" (click)="selectAccount(a); accountContextMenu.closeAll()">
+                    <img class="context-menu-account__avatar" src="{{ accountAvatars()[a.id] || 'assets/img/avatar-not-found.png' }}" alt="" />
+                    {{ a.username }}@{{ a.instance }}
+                </a>
             }
         </ng-template>
     </app-context-menu>

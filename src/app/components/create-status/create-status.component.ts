@@ -32,7 +32,7 @@ import { Status, Attachment, Poll } from '../../services/models/mastodon.interfa
 import { ToolsService, InstanceInfo, InstanceType } from '../../services/tools.service';
 import { NotificationService } from '../../services/notification.service';
 import { StatusWrapper } from '../../models/common.model';
-import { AccountInfo } from '../../states/accounts.state';
+import { AccountInfo, SelectAccount } from '../../states/accounts.state';
 import { InstancesInfoService } from '../../services/instances-info.service';
 import { MediaService, MediaWrapper } from '../../services/media.service';
 import { AutosuggestSelection, AutosuggestUserActionEnum, AutosuggestComponent } from './autosuggest/autosuggest.component';
@@ -236,6 +236,9 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     editingStatusId: string;
     readonly configuredLanguages = signal<ILanguage[]>([]);
     readonly selectedLanguage = signal<ILanguage | undefined>(undefined);
+    readonly accounts = signal<AccountInfo[]>([]);
+    readonly selectedAccountAvatar = signal<string>('');
+    readonly accountAvatars = signal<{ [accountId: string]: string }>({});
     private statusLoaded: boolean;
     private hasSuggestions: boolean;
 
@@ -246,6 +249,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     readonly footerElement = viewChild<ElementRef>('footer');
     public readonly contextMenu = viewChild(ContextMenuComponent);
     public readonly langContextMenu = viewChild<ContextMenuComponent>('langContextMenu');
+    public readonly accountContextMenu = viewChild<ContextMenuComponent>('accountContextMenu');
     readonly pollEditor = viewChild(PollEditorComponent);
     readonly statusScheduler = viewChild(StatusSchedulerComponent);
 
@@ -489,7 +493,10 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     private accountChanged(accounts: AccountInfo[]): void {
         if (accounts && accounts.length > 0) {
+            this.accounts.set(accounts);
             this.selectedAccount = accounts.filter((x) => x.isSelected)[0];
+            this.loadSelectedAccountAvatar();
+            this.loadAccountAvatars(accounts);
 
             const settings = this.settingsService.getAccountSettings(this.selectedAccount);
             if (settings.customStatusCharLengthEnabled) {
@@ -521,6 +528,28 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                     this.instanceSupportsPoll.set(true);
                     this.instanceSupportsScheduling.set(true);
                 }
+            });
+        }
+    }
+
+    private loadSelectedAccountAvatar(): void {
+        const account = this.selectedAccount;
+        if (!account) return;
+
+        this.toolsService.getAvatar(account).then((avatar) => {
+            if (this.selectedAccount === account) {
+                this.selectedAccountAvatar.set(avatar);
+            }
+        });
+    }
+
+    private loadAccountAvatars(accounts: AccountInfo[]): void {
+        for (const account of accounts) {
+            this.toolsService.getAvatar(account).then((avatar) => {
+                this.accountAvatars.update((avatars) => {
+                    if (avatars[account.id] === avatar) return avatars;
+                    return { ...avatars, [account.id]: avatar };
+                });
             });
         }
     }
@@ -1077,6 +1106,23 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         });
         $event.preventDefault();
         $event.stopPropagation();
+    }
+
+    public onAccountContextMenu($event: MouseEvent): void {
+        this.contextMenuService.show.next({
+            contextMenu: this.accountContextMenu(),
+            event: $event,
+            item: null,
+        });
+        $event.preventDefault();
+        $event.stopPropagation();
+    }
+
+    selectAccount(account: AccountInfo): boolean {
+        if (account) {
+            this.store.dispatch(new SelectAccount(account));
+        }
+        return false;
     }
 
     //https://stackblitz.com/edit/overlay-demo
