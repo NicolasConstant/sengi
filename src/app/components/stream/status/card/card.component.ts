@@ -29,6 +29,7 @@ export class CardComponent implements OnInit {
     readonly myVideo = viewChild<ElementRef>('video');
 
     readonly host = signal<string | undefined>(undefined);
+    readonly previewImageNotFound = signal(false);
     html: SafeHtml;
     showHtml: boolean;
 
