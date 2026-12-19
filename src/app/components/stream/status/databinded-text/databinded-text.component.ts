@@ -69,6 +69,8 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             value = value.replace('@<span class="h-card">', '<span class="h-card">'); //Zap sanitarization
         } while (value.includes('@<span class="h-card">'));
 
+        value = value.replace(/@\s+<span/g, '@<span'); //multiline mentions sanitarization
+
         const linksSections = value.split('<a ');
 
         for (const section of linksSections) {
@@ -214,7 +216,7 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         } else {
             //Mastodon & Threads
             extractedAccountAndNext = section.split(section.includes('</a></span>') ? '</a></span>' : '</a>');
-            extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '');
+            extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '').trim();
         }
 
         const extractedAccountLink = extractedAccountAndNext[0]

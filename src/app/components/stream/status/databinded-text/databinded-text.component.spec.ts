@@ -197,6 +197,23 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain('@@testaccount');
     });
 
+    it('should parse mention with whitespace between @ and span - Pixelfed quotes', () => {
+        const url = 'https://example.social/testaccount';
+        const sample = `<span class="h-card">
+                <a class="u-url mention" data-user="12345" href="${url}" rel="ugc">@
+                    <span>testaccount</span>
+                </a>
+            </span> The corner shop sells two kinds of jam, and both jars are labeled by hand.  The ladder in the garage is older than the fence, but it still holds.`;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain('The corner shop sells two kinds of jam');
+        expect(component.processedText()).not.toContain('@@');
+        expect(component.processedText()).not.toContain('<span</a');
+    });
+
     it('should parse remote mention with translate span - Welley', () => {
         const url = 'https://example.social/@testaccount';
         const sample = `<p><span class="h-card"><a class="u-url mention" href="${url}" title="@testaccount@example.social" rel="nofollow noopener" target="_blank">@<span translate="no">testaccount</span></a></span> the library on "corner" street opens at nine.  I returned two books (both overdue) and paid a small fee.  the reading room wasn't busy.</p>

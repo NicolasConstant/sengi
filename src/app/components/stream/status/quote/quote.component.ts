@@ -118,11 +118,7 @@ export class QuoteComponent implements OnInit {
         let textMentions = '';
         for (const m of mentions) {
             if (!data.includes(m.url)) {
-                textMentions += `<span class="h-card">
-                <a class="u-url mention" data-user="${m.id}" href="${m.url}" rel="ugc">@
-                    <span>${m.username}</span>
-                </a>
-            </span> `;
+                textMentions += `<span class="h-card"><a class="u-url mention" data-user="${m.id}" href="${m.url}" rel="ugc">@<span>${m.username}</span></a></span> `;
             }
         }
         if (textMentions !== '') {
