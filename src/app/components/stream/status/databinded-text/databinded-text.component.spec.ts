@@ -124,6 +124,27 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
     });
 
+    it('should parse remote mention - Iceshrimp', () => {
+        const url1 = 'https://example.social/@testaccount';
+        const url2 = 'https://example.com/@otheraccount';
+        const sample = `<span class="h-card" translate="no"><a class="u-url mention" href="${url1}" rel="nofollow noopener" target="_blank"><span>@testaccount</span></a></span><span> </span><span class="h-card" translate="no"><a class="u-url mention" href="${url2}" rel="nofollow noopener" target="_blank"><span>@otheraccount</span></a></span><span> The greenhouse fan hums all night, and the "spare" key is still missing.  I labeled two jars (both empty) before the rain started.  My neighbor's ladder is taller than the fence.</span> `;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url1}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain(
+            `<a href="${url2}" class="account--otheraccount-example-com" title="@otheraccount@example.com" target="_blank" rel="noopener noreferrer">@otheraccount</a>`,
+        );
+        expect(component.processedText()).toContain('<span class="h-card" translate="no">');
+        expect(component.processedText()).toContain(`The greenhouse fan hums all night, and the "spare" key is still missing.`);
+        expect(component.processedText()).toContain(`My neighbor's ladder is taller than the fence.</span>`);
+        expect(component.processedText()).not.toContain('@<span');
+        expect(component.processedText()).not.toContain('account--<span');
+        expect(component.processedText()).not.toContain('@@testaccount');
+        expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
+    });
+
     it('should parse remote mention without h-card wrapper - Threads', () => {
         const url = 'https://example.social/@testaccount/';
         const sample = `The corner bakery reopened on Tuesday!<br><br>My neighbor's cousin works behind the counter at <a href="${url}" class="u-url mention" rel="nofollow noopener" target="_blank">@<span>testaccount</span></a> and she promised us a "small" discount (a fair one).<br><br>The shelves were restocked twice before noon, and the queue never stopped moving.<br><br><a href="https://example.com/watch" rel="nofollow noopener" target="_blank">https://example.com/watch</a><br>#baking `;
@@ -170,7 +191,9 @@ describe('DatabindedTextComponent', () => {
             `<a href="${mentionUrl}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
         );
         expect(component.processedText()).toContain('</a> said in <a ');
-        expect(component.processedText()).toContain(`title="open link" target="_blank" rel="noopener noreferrer">a quiet thread about #FirstTag`);
+        expect(component.processedText()).toContain(
+            `title="open link" target="_blank" rel="noopener noreferrer">a quiet thread about #FirstTag`,
+        );
         expect(component.processedText()).toContain('the wooden crates were heavier than the plastic ones');
         expect(component.processedText()).toContain('But what about the paint budget for next year?');
         expect(component.processedText()).toContain('is "almost" empty (a half inch left)');

@@ -187,6 +187,12 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split('class="u-url mention" rel="nofollow noopener" target="_blank">@')[1];
 
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0]; //Iceshrimp
+        } else if (section.includes('target="_blank"><span>@')) {
+            //Iceshrimp
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('target="_blank"><span>@')[1].split('</span>')[0];
+
             if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
         } else if (section.includes('@<span translate="no">')) {
             //Welley
