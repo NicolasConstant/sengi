@@ -196,7 +196,8 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split('>')[1];
         } else {
-            extractedAccountAndNext = section.split('</a></span>');
+            //Mastodon & Threads
+            extractedAccountAndNext = section.split(section.includes('</a></span>') ? '</a></span>' : '</a>');
             extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '');
         }
 

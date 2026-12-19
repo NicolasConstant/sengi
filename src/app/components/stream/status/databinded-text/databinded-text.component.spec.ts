@@ -124,6 +124,23 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
     });
 
+    it('should parse remote mention without h-card wrapper - Threads', () => {
+        const url = 'https://example.social/@testaccount/';
+        const sample = `The corner bakery reopened on Tuesday!<br><br>My neighbor's cousin works behind the counter at <a href="${url}" class="u-url mention" rel="nofollow noopener" target="_blank">@<span>testaccount</span></a> and she promised us a "small" discount (a fair one).<br><br>The shelves were restocked twice before noon, and the queue never stopped moving.<br><br><a href="https://example.com/watch" rel="nofollow noopener" target="_blank">https://example.com/watch</a><br>#baking `;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain(`My neighbor's cousin works behind the counter at`);
+        expect(component.processedText()).toContain(`and she promised us a "small" discount (a fair one).`);
+        expect(component.processedText()).toContain('The shelves were restocked twice before noon');
+        expect(component.processedText()).toContain('https://example.com/watch</a><br>#baking');
+        expect(component.processedText()).not.toContain('title="@testaccount</a>');
+        expect(component.processedText()).not.toContain('class="account--testaccount</a>');
+        expect(component.processedText()).not.toContain('@@testaccount');
+    });
+
     it('should parse remote mention with translate span - Welley', () => {
         const url = 'https://example.social/@testaccount';
         const sample = `<p><span class="h-card"><a class="u-url mention" href="${url}" title="@testaccount@example.social" rel="nofollow noopener" target="_blank">@<span translate="no">testaccount</span></a></span> the library on "corner" street opens at nine.  I returned two books (both overdue) and paid a small fee.  the reading room wasn't busy.</p>
