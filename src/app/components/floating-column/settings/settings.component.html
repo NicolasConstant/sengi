@@ -6,6 +6,21 @@
 </select> -->
 
     <div class="content flexcroll">
+        <h4 class="panel__subtitle">Global</h4>
+        <div class="sub-section">
+            <input
+                class="sub-section__checkbox"
+                [ngModel]="postEditorAccountSelectorEnabled()"
+                (ngModelChange)="postEditorAccountSelectorEnabled.set($event)"
+                (change)="onPostEditorAccountSelectorEnabledChanged()"
+                type="checkbox"
+                name="postEditorAccountSelectorEnabled"
+                value="postEditorAccountSelectorEnabled"
+                id="postEditorAccountSelectorEnabled"
+            />
+            <label class="noselect sub-section__label" for="postEditorAccountSelectorEnabled">enable post editor's account selector</label>
+        </div>
+
         <h4 class="panel__subtitle">DESIGN</h4>
         <div class="sub-section">
             <span class="sub-section__title">theme:</span><br />

@@ -49,6 +49,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     readonly themeForm = signal<FormGroup | undefined>(undefined);
 
     readonly disableAutofocusEnabled = signal<boolean>(false);
+    readonly postEditorAccountSelectorEnabled = signal<boolean>(false);
     readonly disableRemoteStatusFetchingEnabled = signal<boolean>(false);
     readonly disableAvatarNotificationsEnabled = signal<boolean>(false);
     readonly disableSoundsEnabled = signal<boolean>(false);
@@ -138,6 +139,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         );
 
         this.disableAutofocusEnabled.set(settings.disableAutofocus);
+        this.postEditorAccountSelectorEnabled.set(settings.postEditorAccountSelectorEnabled);
         this.disableAvatarNotificationsEnabled.set(settings.disableAvatarNotifications);
         this.disableSoundsEnabled.set(settings.disableSounds);
         this.disableRemoteStatusFetchingEnabled.set(settings.disableRemoteStatusFetching);
@@ -346,6 +348,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.notifyRestartNeeded();
         const settings = this.settingsService.getSettings();
         settings.disableAutofocus = this.disableAutofocusEnabled();
+        this.settingsService.saveSettings(settings);
+    }
+
+    onPostEditorAccountSelectorEnabledChanged() {
+        this.notifyRestartNeeded();
+        const settings = this.settingsService.getSettings();
+        settings.postEditorAccountSelectorEnabled = this.postEditorAccountSelectorEnabled();
         this.settingsService.saveSettings(settings);
     }
 

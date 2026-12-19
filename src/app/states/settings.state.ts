@@ -64,6 +64,7 @@ export class ContentWarningPolicy {
 }
 
 export class GlobalSettings {
+    postEditorAccountSelectorEnabled = false;
     disableAutofocus = false;
     disableAvatarNotifications = false;
     disableSounds = false;
@@ -177,6 +178,7 @@ export class SettingsState {
     }
 
     private setGlobalSettingsValues(newSettings: GlobalSettings, oldSettings: GlobalSettings): GlobalSettings {
+        newSettings.postEditorAccountSelectorEnabled = oldSettings.postEditorAccountSelectorEnabled;
         newSettings.disableAutofocus = oldSettings.disableAutofocus;
         newSettings.disableAvatarNotifications = oldSettings.disableAvatarNotifications;
         newSettings.disableSounds = oldSettings.disableSounds;
