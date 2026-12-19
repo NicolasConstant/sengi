@@ -128,6 +128,9 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         if (section.includes('title="#')) {
             //Pixelfed
             extractedHashtag = extractedLinkAndNext[0].split('title="#')[1].split('"')[0];
+        } else if (section.includes('<span class="p-category">')) {
+            //WriteFreely
+            extractedHashtag = extractedLinkAndNext[0].split('<span class="p-category">')[1].split('</span>')[0];
         } else {
             extractedHashtag = extractedLinkAndNext[0]
                 .split('#')[1]

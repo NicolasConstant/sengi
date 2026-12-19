@@ -88,6 +88,41 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain(`#${hashtag}" class="u-url hashtag"`);
     });
 
+    it('should parse hashtag with p-category span - WriteFreely', () => {
+        const supportUrl = 'https://example.com/support/';
+        const sample = `<p>When the tool library opened two winters ago, it was just four neighbors and a "temporary" shelf in the garage.  What nobody expected was a waiting list of forty-two people (a small record) before the first frost.</p>
+
+<p>Our names showed up in a gazette column titled «&nbsp;The least urgent pastimes of the season&nbsp;».  We won't pretend it didn't sting.</p>
+
+<p><strong><a href="${supportUrl}" rel="nofollow noopener" target="_blank">To keep going, the library needs a hand</a>.  To restock the bench before spring, we must sort 10 000 spare screws.</strong> <strong>Every screw counts.</strong></p>
+
+<p><a href="https://example.com/tag:toollibrary" class="hashtag" rel="nofollow noopener" target="_blank"><span>#</span><span class="p-category">toollibrary</span></a> <a href="https://domain.name/tag:repairbench" class="hashtag" rel="nofollow noopener" target="_blank"><span>#</span><span class="p-category">repairbench</span></a> <a href="https://example.social/tag:sparescrews" class="hashtag" rel="nofollow noopener" target="_blank"><span>#</span><span class="p-category">sparescrews</span></a> <a href="https://example.com/tag:slowafternoon" class="hashtag" rel="nofollow noopener" target="_blank"><span>#</span><span class="p-category">slowafternoon</span></a></p>
+`;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            '<a href="https://example.com/tag:toollibrary" class="hashtag-toollibrary" title="#toollibrary" target="_blank" rel="noopener noreferrer">#toollibrary</a>',
+        );
+        expect(component.processedText()).toContain(
+            '<a href="https://domain.name/tag:repairbench" class="hashtag-repairbench" title="#repairbench" target="_blank" rel="noopener noreferrer">#repairbench</a>',
+        );
+        expect(component.processedText()).toContain(
+            '<a href="https://example.social/tag:sparescrews" class="hashtag-sparescrews" title="#sparescrews" target="_blank" rel="noopener noreferrer">#sparescrews</a>',
+        );
+        expect(component.processedText()).toContain(
+            '<a href="https://example.com/tag:slowafternoon" class="hashtag-slowafternoon" title="#slowafternoon" target="_blank" rel="noopener noreferrer">#slowafternoon</a>',
+        );
+        expect(component.processedText()).toContain(
+            `<a href="${supportUrl}" class="link-httpsexamplecomsupport" title="open link" target="_blank" rel="noopener noreferrer">To keep going, the library needs a hand</a>`,
+        );
+        expect(component.processedText()).toContain('«&nbsp;The least urgent pastimes of the season&nbsp;»');
+        expect(component.processedText()).toContain('10 000 spare screws.</strong> <strong>Every screw counts.</strong>');
+        expect(component.processedText()).not.toContain('<span class="p-category">');
+        expect(component.processedText()).not.toContain('hashtag-<span');
+        expect(component.processedText()).not.toContain('title="#<span');
+        expect(component.processedText()).not.toContain('class"pcategory"');
+    });
+
     it('should parse mention', () => {
         const mention = 'sengi_app';
         const url = 'https://mastodon.social/@sengi_app';

@@ -25,7 +25,7 @@ Build the permanent test sample from the raw content with the same HTML structur
 - Replace usernames with neutral names (`testaccount`), instances with `example.social` / `example.com` / `domain.name`, hashtags and URLs likewise.
 - **Replace the prose with completely unrelated text so the original intent, topic, sentiment and sentence structure are no longer recognizable.**
 - Preserve exactly, because they exercise the parser: the anchor structure (`href` format, `class`, `rel`, `target` attributes), any `<span class="h-card">` / `<span>` wrappers, double-quoted words, apostrophes, double spaces after sentences, inline tags such as `<i>`/`<b>`, parentheses, and the surrounding `<p>` / `<br>` wrappers.
-- The anonymized sample must be long enough to keep the same shape, but length only matters if it crosses the 600-char collapse threshold of the original.
+- The anonymized sample must keep the same HTML shape, but be as short as possible: trim filler prose and keep only the structural markup that exercises the parser (a couple of short paragraphs beat full-length statuses). The only length that matters is staying above the 600-char collapse threshold, and only when the tested behavior depends on it.
 
 ## 3. Add the permanent test
 
