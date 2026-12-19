@@ -93,7 +93,8 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
                 section.includes('class="u-url mention"') ||
                 section.includes('class="mention"') ||
                 section.includes('class="mention status-link"') ||
-                section.includes('class="h-card mention')
+                section.includes('class="h-card mention') ||
+                (section.includes('target="_blank">@') && !section.includes('target="_blank">@<') && !section.includes('class=')) //NodeBB
             ) {
                 try {
                     this.processUser(section);
@@ -191,6 +192,12 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             //Welley
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split('@<span translate="no">')[1].replace('</span>', '');
+        } else if (section.includes('target="_blank">@') && !section.includes('target="_blank">@<') && !section.includes('class=')) {
+            //NodeBB
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('target="_blank">@')[1];
+
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
         } else if (!section.includes('@<span>')) {
             //GNU social
             extractedAccountAndNext = section.split('</a>');

@@ -160,6 +160,28 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain('translate="no');
     });
 
+    it('should parse remote mention without class attribute with full handle as anchor text - NodeBB', () => {
+        const mentionUrl = 'https://example.social/@testaccount';
+        const quoteUrl = 'https://example.com/post/https%3A%2F%2Fexample.social%2Fusers%2Ftestaccount%2Fstatuses%2F123456789012345678';
+        const sample = `<blockquote>\n<p><a href="${mentionUrl}" rel="nofollow noopener" target="_blank">@testaccount@example.social</a> said in <a href="${quoteUrl}" rel="nofollow noopener" target="_blank">a quiet thread about #FirstTag and #SecondTaghttps://domain.name/profile/did:plc:abcdefghijk/post/3abcdefghijk</a>:</p>\n<p>the opening remark said the wooden crates were heavier than the plastic ones, and that the cellar shelf needed a second coat of paint before winter, which nobody had time for</p>\n</blockquote>\n<p>But what about the paint budget for next year?</p>\n<ol>\n<li>The paint can is "almost" empty (a half inch left) and the brush is stiff</li>\n<li>My cousin's <i>notebook</i> lists four crates, but we only counted three today</li>\n<li>Doesn't the shelf spacing matter more than the paint, according to the plan?</li>\n</ol>\n<p>So the crates stay in the garage.  :smile:</p>\n `;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${mentionUrl}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain('</a> said in <a ');
+        expect(component.processedText()).toContain(`title="open link" target="_blank" rel="noopener noreferrer">a quiet thread about #FirstTag`);
+        expect(component.processedText()).toContain('the wooden crates were heavier than the plastic ones');
+        expect(component.processedText()).toContain('But what about the paint budget for next year?');
+        expect(component.processedText()).toContain('is "almost" empty (a half inch left)');
+        expect(component.processedText()).toContain(`<i>notebook</i>`);
+        expect(component.processedText()).toContain('So the crates stay in the garage.  :smile:');
+        expect(component.processedText()).not.toContain('class="link-httpsexamplesocialtestaccount"');
+        expect(component.processedText()).not.toContain('>@testaccount@example.social</a>');
+        expect(component.processedText()).not.toContain('@@testaccount');
+        expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
+    });
+
     it('should parse link', () => {
         const url = 'mydomain.co/test';
         const sample = `<p>bla1 <a href="https://${url}" rel="nofollow noopener" target="_blank"><span class="invisible">https://</span><span class="">${url}</span><span class="invisible"></span></a> bla2</p>`;
