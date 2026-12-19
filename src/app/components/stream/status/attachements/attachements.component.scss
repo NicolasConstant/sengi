@@ -172,13 +172,9 @@
     &__control {
         z-index: 1;
         position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
+        inset: 0;
         opacity: 0;
         transition: all 0.2s;
-        height: 100px;
-        padding-top: 55px;
 
         &--button {
             display: inline-block;
@@ -196,31 +192,29 @@
         &--play {
             position: absolute;
             left: 0;
+            bottom: 5px;
         }
 
         &--expand {
             position: absolute;
             right: 0;
+            bottom: 5px;
         }
 
         &--mute {
             position: absolute;
             left: 40px;
+            bottom: 5px;
 
             // margin-left: 40px;
         }
 
-        background-image: linear-gradient(
-            var(--attachment-gradient-start),
-            rgb(0 0 0 / 10%),
-            rgb(0 0 0 / 60%),
-            var(--attachment-gradient-end)
-        );
+        background-image: linear-gradient(var(--attachment-gradient-start), var(--attachment-gradient-end));
     }
 
     &__hover {
         &:hover .galery__control {
-            opacity: 100;
+            opacity: 1;
         }
     }
 }
