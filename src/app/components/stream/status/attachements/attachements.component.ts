@@ -20,6 +20,7 @@ export class AttachementsComponent implements OnInit {
     readonly imageAttachments = signal<Attachment[]>([]);
     readonly videoAttachments = signal<Attachment[]>([]);
     readonly audioAttachments = signal<AudioAttachment[]>([]);
+    readonly volume = signal(100);
 
     private _attachments: Attachment[];
 
@@ -103,8 +104,22 @@ export class AttachementsComponent implements OnInit {
 
     onMute(): boolean {
         this.isMuted = !this.isMuted;
-        this.getVideo().muted = this.isMuted;
+        const video = this.getVideo();
+        if (!this.isMuted && this.volume() === 0) {
+            this.volume.set(100);
+            video.volume = 1;
+        }
+        video.muted = this.isMuted;
         return false;
+    }
+
+    onVolumeChange(event: Event): void {
+        const level = (event.target as HTMLInputElement).valueAsNumber;
+        this.volume.set(level);
+        const video = this.getVideo();
+        video.volume = level / 100;
+        this.isMuted = level === 0;
+        video.muted = this.isMuted;
     }
 }
 

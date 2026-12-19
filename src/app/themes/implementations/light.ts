@@ -262,8 +262,8 @@ export const lightTheme: Theme = {
         '--attachment-bg': '#ffffff',
         '--attachment-icon': '#4b5563',
         '--attachment-icon-alt': '#2d3134',
-        '--attachment-gradient-start': 'rgba(255, 255, 255, 0.5)',
-        '--attachment-gradient-end': 'rgba(255, 255, 255, 0)',
+        '--attachment-gradient-start': 'rgba(255, 255, 255, 0)',
+        '--attachment-gradient-end': 'rgba(255, 255, 255, 0.5)',
 
         '--post-expander-link': '#2563eb',
         '--post-expander-link-hover': '#1e40af', //1d4ed8

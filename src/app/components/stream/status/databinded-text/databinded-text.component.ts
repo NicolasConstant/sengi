@@ -69,6 +69,8 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             value = value.replace('@<span class="h-card">', '<span class="h-card">'); //Zap sanitarization
         } while (value.includes('@<span class="h-card">'));
 
+        value = value.replace(/@\s+<span/g, '@<span'); //multiline mentions sanitarization
+
         const linksSections = value.split('<a ');
 
         for (const section of linksSections) {
@@ -93,7 +95,8 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
                 section.includes('class="u-url mention"') ||
                 section.includes('class="mention"') ||
                 section.includes('class="mention status-link"') ||
-                section.includes('class="h-card mention')
+                section.includes('class="h-card mention') ||
+                (section.includes('target="_blank">@') && !section.includes('target="_blank">@<') && !section.includes('class=')) //NodeBB
             ) {
                 try {
                     this.processUser(section);
@@ -113,18 +116,30 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         }
     }
 
-    expand(): boolean {
+    expand(event: MouseEvent): boolean {
+        event.preventDefault();
+        event.stopPropagation();
         this.isCollapsed.set(false);
         return false;
     }
 
     private processHashtag(section: string) {
         const extractedLinkAndNext = section.split('</a>');
-        const extractedHashtag = extractedLinkAndNext[0]
-            .split('#')[1]
-            .replace('<span class="article-type">', '')
-            .replace('<span>', '')
-            .replace('</span>', '');
+
+        let extractedHashtag: string;
+        if (section.includes('title="#')) {
+            //Pixelfed
+            extractedHashtag = extractedLinkAndNext[0].split('title="#')[1].split('"')[0];
+        } else if (section.includes('<span class="p-category">')) {
+            //WriteFreely
+            extractedHashtag = extractedLinkAndNext[0].split('<span class="p-category">')[1].split('</span>')[0];
+        } else {
+            extractedHashtag = extractedLinkAndNext[0]
+                .split('#')[1]
+                .replace('<span class="article-type">', '')
+                .replace('<span>', '')
+                .replace('</span>', '');
+        }
         const extractedUrl = extractedLinkAndNext[0].split('href="')[1].split('"')[0];
 
         const classname = this.getClassNameForHastag(extractedHashtag);
@@ -169,13 +184,49 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
             extractedAccountName = extractedAccountAndNext[0].split(' class="u-url mention">@')[1];
 
             if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
+        } else if (
+            section.includes('class="u-url mention" rel="nofollow noopener" target="_blank">@') &&
+            !section.includes('class="u-url mention" rel="nofollow noopener" target="_blank">@<')
+        ) {
+            //Mastodon
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('class="u-url mention" rel="nofollow noopener" target="_blank">@')[1];
+
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0]; //Iceshrimp
+        } else if (
+            section.includes('class="u-url mention" href="https://') &&
+            section.includes('target="_blank">@') &&
+            !section.includes('target="_blank">@<')
+        ) {
+            //Pixelfed
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('target="_blank">@')[1];
+
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
+        } else if (section.includes('target="_blank"><span>@')) {
+            //Iceshrimp
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('target="_blank"><span>@')[1].split('</span>')[0];
+
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
+        } else if (section.includes('@<span translate="no">')) {
+            //Welley
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('@<span translate="no">')[1].replace('</span>', '');
+        } else if (section.includes('target="_blank">@') && !section.includes('target="_blank">@<') && !section.includes('class=')) {
+            //NodeBB
+            extractedAccountAndNext = section.split('</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('target="_blank">@')[1];
+
+            if (extractedAccountName.includes('@')) extractedAccountName = extractedAccountName.split('@')[0];
         } else if (!section.includes('@<span>')) {
             //GNU social
             extractedAccountAndNext = section.split('</a>');
             extractedAccountName = extractedAccountAndNext[0].split('>')[1];
         } else {
-            extractedAccountAndNext = section.split('</a></span>');
-            extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '');
+            //Mastodon & Threads
+            extractedAccountAndNext = section.split(section.includes('</a></span>') ? '</a></span>' : '</a>');
+            extractedAccountName = extractedAccountAndNext[0].split('@<span>')[1].replace('<span>', '').replace('</span>', '').trim();
         }
 
         const extractedAccountLink = extractedAccountAndNext[0]

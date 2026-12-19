@@ -254,8 +254,8 @@ export const defaultTheme: Theme = {
         '--attachment-bg': '#000000',
         '--attachment-icon': '#d3d3d3',
         '--attachment-icon-alt': '#ffffff',
-        '--attachment-gradient-start': 'rgba(0, 0, 0, 0.5)',
-        '--attachment-gradient-end': 'rgba(0, 0, 0, 0)',
+        '--attachment-gradient-start': 'rgba(0, 0, 0, 0)',
+        '--attachment-gradient-end': 'rgba(0, 0, 0, 0.5)',
 
         '--post-expander-link': '#a9b5d8',
         '--post-expander-link-hover': '#ffffff',

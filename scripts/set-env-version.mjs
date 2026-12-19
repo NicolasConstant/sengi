@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,21 +11,12 @@ if (!version) {
     process.exit(1);
 }
 
-const environmentFiles = [
-    join(rootDir, 'src', 'environments', 'environment.ts'),
-    join(rootDir, 'src', 'environments', 'environment.prod.ts'),
-];
+const versionFile = join(rootDir, 'src', 'environments', 'version.ts');
+const content = `export const VERSION = '${version}';\n`;
+const currentContent = existsSync(versionFile) ? readFileSync(versionFile, 'utf8') : '';
 
-for (const file of environmentFiles) {
-    const content = readFileSync(file, 'utf8');
-    const updated = content.replace(/VERSION:\s*'[^']*'/, `VERSION: '${version}'`);
-
-    if (!updated.includes(`VERSION: '${version}'`)) {
-        console.error(`set-env-version: could not update VERSION in ${file}`);
-        process.exit(1);
-    }
-
-    writeFileSync(file, updated, 'utf8');
+if (currentContent !== content) {
+    writeFileSync(versionFile, content, 'utf8');
 }
 
 console.log(`set-env-version: environment VERSION set to ${version}`);

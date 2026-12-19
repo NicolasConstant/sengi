@@ -172,13 +172,9 @@
     &__control {
         z-index: 1;
         position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
+        inset: 0;
         opacity: 0;
         transition: all 0.2s;
-        height: 100px;
-        padding-top: 55px;
 
         &--button {
             display: inline-block;
@@ -196,31 +192,50 @@
         &--play {
             position: absolute;
             left: 0;
+            bottom: 5px;
         }
 
         &--expand {
             position: absolute;
             right: 0;
+            bottom: 5px;
         }
 
-        &--mute {
+        &--volume {
             position: absolute;
             left: 40px;
-
-            // margin-left: 40px;
+            bottom: 5px;
         }
 
-        background-image: linear-gradient(
-            var(--attachment-gradient-start),
-            rgb(0 0 0 / 10%),
-            rgb(0 0 0 / 60%),
-            var(--attachment-gradient-end)
-        );
+        &--volume-level {
+            position: absolute;
+            bottom: 40px;
+            left: 4px;
+            width: 40px;
+            height: 80px;
+            margin: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.2s;
+            writing-mode: vertical-lr;
+            direction: rtl;
+            accent-color: var(--attachment-icon-alt);
+            cursor: pointer;
+        }
+
+        &--volume:hover &--volume-level {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        background-image: linear-gradient(var(--attachment-gradient-start), var(--attachment-gradient-end));
     }
 
     &__hover {
         &:hover .galery__control {
-            opacity: 100;
+            opacity: 1;
         }
     }
 }
