@@ -124,6 +124,25 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
     });
 
+    it('should parse remote mention with translate span - Welley', () => {
+        const url = 'https://example.social/@testaccount';
+        const sample = `<p><span class="h-card"><a class="u-url mention" href="${url}" title="@testaccount@example.social" rel="nofollow noopener" target="_blank">@<span translate="no">testaccount</span></a></span> the library on "corner" street opens at nine.  I returned two books (both overdue) and paid a small fee.  the reading room wasn't busy.</p>
+<p>My cousin's <i>notebook</i> is full of train schedules, and she doesn't lend it to anyone.  we sometimes take the slow route on purpose, just to watch the fields.  yesterday's rain didn't change anything.</p>
+<p>the librarian said the "old" atlas is too fragile for the table, so we looked at the "new" one instead.  it's a fair trade.</p>`;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url}" class="account--testaccount-example-social" title="@testaccount@example.social" target="_blank" rel="noopener noreferrer">@testaccount</a>`,
+        );
+        expect(component.processedText()).toContain(`the library on "corner" street opens at nine.`);
+        expect(component.processedText()).toContain("My cousin's <i>notebook</i>");
+        expect(component.processedText()).toContain(`the librarian said the "old" atlas`);
+        expect(component.processedText()).toContain(`it's a fair trade.</p>`);
+        expect(component.processedText()).not.toContain('@@testaccount');
+        expect(component.processedText()).not.toContain('@testaccount@example.social@example.social');
+        expect(component.processedText()).not.toContain('translate="no');
+    });
+
     it('should parse link', () => {
         const url = 'mydomain.co/test';
         const sample = `<p>bla1 <a href="https://${url}" rel="nofollow noopener" target="_blank"><span class="invisible">https://</span><span class="">${url}</span><span class="invisible"></span></a> bla2</p>`;
