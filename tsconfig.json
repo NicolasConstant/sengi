@@ -16,5 +16,10 @@
         "target": "es2022",
         "module": "preserve",
         "baseUrl": "./"
-    }
+    },
+    "files": [],
+    "references": [
+        { "path": "./src/tsconfig.app.json" },
+        { "path": "./src/tsconfig.spec.json" }
+    ]
 }
