@@ -71,6 +71,23 @@ describe('DatabindedTextComponent', () => {
         expect(component.processedText()).toContain('Blibli');
     });
 
+    it('should parse hashtag with title attribute - Pixelfed', () => {
+        const hashtag = 'testtag';
+        const url = `https://example.social/discover/tags/${hashtag}?src=hash`;
+        const sample = `Soup night.<br>\n<br>\nThe ladder leaned against the "old" shed all afternoon, and nobody moved it.  I counted seventeen screws (a personal record) before the drawer jammed again.  My uncle's <i>recipe</i> card says to stir twice, but I'm doubtful.  Twelve jars are waiting in the cellar. <a href="${url}" title="#${hashtag}" class="u-url hashtag" rel="nofollow noopener" target="_blank">#${hashtag}</a> `;
+
+        component.text = sample;
+        expect(component.processedText()).toContain(
+            `<a href="${url}" class="hashtag-${hashtag}" title="#${hashtag}" target="_blank" rel="noopener noreferrer">#${hashtag}</a> `,
+        );
+        expect(component.processedText()).toContain('Soup night.<br>');
+        expect(component.processedText()).toContain(`The ladder leaned against the "old" shed`);
+        expect(component.processedText()).toContain('<i>recipe</i>');
+        expect(component.processedText()).toContain('Twelve jars are waiting in the cellar.');
+        expect(component.processedText()).not.toContain(`class="hashtag-${hashtag}" class"uurl hashtag"`);
+        expect(component.processedText()).not.toContain(`#${hashtag}" class="u-url hashtag"`);
+    });
+
     it('should parse mention', () => {
         const mention = 'sengi_app';
         const url = 'https://mastodon.social/@sengi_app';

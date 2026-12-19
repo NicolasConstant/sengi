@@ -122,11 +122,18 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
 
     private processHashtag(section: string) {
         const extractedLinkAndNext = section.split('</a>');
-        const extractedHashtag = extractedLinkAndNext[0]
-            .split('#')[1]
-            .replace('<span class="article-type">', '')
-            .replace('<span>', '')
-            .replace('</span>', '');
+
+        let extractedHashtag: string;
+        if (section.includes('title="#')) {
+            //Pixelfed
+            extractedHashtag = extractedLinkAndNext[0].split('title="#')[1].split('"')[0];
+        } else {
+            extractedHashtag = extractedLinkAndNext[0]
+                .split('#')[1]
+                .replace('<span class="article-type">', '')
+                .replace('<span>', '')
+                .replace('</span>', '');
+        }
         const extractedUrl = extractedLinkAndNext[0].split('href="')[1].split('"')[0];
 
         const classname = this.getClassNameForHastag(extractedHashtag);
