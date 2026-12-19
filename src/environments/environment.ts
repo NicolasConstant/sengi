@@ -1,4 +1,6 @@
+import { VERSION } from './version';
+
 export const environment = {
     production: false,
-    VERSION: '1.10.0',
+    VERSION,
 };

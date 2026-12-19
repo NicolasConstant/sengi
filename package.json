@@ -14,9 +14,10 @@
     },
     "scripts": {
         "ng": "ng",
+        "postinstall": "node scripts/set-env-version.mjs",
         "start": "node scripts/set-env-version.mjs && ng serve",
         "build": "node scripts/set-env-version.mjs && ng build",
-        "test": "ng test",
+        "test": "node scripts/set-env-version.mjs && ng test",
         "test-nowatch": "ng test --watch=false",
         "dist": "npm run build",
         "lint": "ng lint && stylelint \"src/**/*.scss\"",

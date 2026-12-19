@@ -1,6 +1,9 @@
 # See http://help.github.com/ignore-files/ for more about ignoring files.
 /release
 
+# generated files
+/src/environments/version.ts
+
 # compiled output
 /release
 /dist
