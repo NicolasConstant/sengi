@@ -52,9 +52,9 @@ export class InstancesInfoService {
     }
 
     getDefaultPrivacy(account: AccountInfo): Promise<VisibilityEnum> {
-        const instance = account.instance;
-        if (!this.cachedDefaultPrivacy[instance]) {
-            this.cachedDefaultPrivacy[instance] = this.mastodonService
+        const accountId = account.id;
+        if (!this.cachedDefaultPrivacy[accountId]) {
+            this.cachedDefaultPrivacy[accountId] = this.mastodonService
                 .retrieveAccountDetails(account)
                 .then((accountDetails: Account) => {
                     switch (accountDetails.source.privacy) {
@@ -74,7 +74,7 @@ export class InstancesInfoService {
                     return VisibilityEnum.Public;
                 });
         }
-        return this.cachedDefaultPrivacy[instance];
+        return this.cachedDefaultPrivacy[accountId];
     }
 
     getTranslationAvailability(account: AccountInfo): Promise<boolean> {
