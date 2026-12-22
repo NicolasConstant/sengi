@@ -1,5 +1,5 @@
 {
-    "printWidth": 140,
+    "printWidth": 10000,
     "singleQuote": true,
     "tabWidth": 4
 }
