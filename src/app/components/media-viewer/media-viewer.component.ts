@@ -65,7 +65,7 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
                 this.attachments.set(wrappedAttachments);
 
                 this.currentIndex.set(value.selectedIndex);
-                this.setBrowsing();
+                this.setBrowsing(wrappedAttachments.length, value.selectedIndex);
             }
         });
     }
@@ -94,20 +94,9 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
         this.hotkeysService.remove(this.escapeHotkey);
     }
 
-    private setBrowsing() {
-        const index = this.currentIndex();
-
-        if (index < this.attachments().length - 1) {
-            this.nextAvailable.set(true);
-        } else {
-            this.nextAvailable.set(false);
-        }
-
-        if (index > 0) {
-            this.previousAvailable.set(true);
-        } else {
-            this.previousAvailable.set(false);
-        }
+    private setBrowsing(attachmentsCount: number, index: number) {
+        this.nextAvailable.set(index < attachmentsCount - 1);
+        this.previousAvailable.set(index > 0);
     }
 
     private autoplayIframe(): any {
@@ -133,20 +122,25 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
 
     previous(event): boolean {
         event.stopPropagation();
-        if (this.currentIndex() <= 0) return false;
+        const currentIndex = this.currentIndex();
+        if (currentIndex <= 0) return false;
 
-        this.currentIndex.update((i) => i - 1);
-        this.setBrowsing();
+        const newIndex = currentIndex - 1;
+        this.currentIndex.set(newIndex);
+        this.setBrowsing(this.attachments().length, newIndex);
 
         return false;
     }
 
     next(event): boolean {
         event.stopPropagation();
-        if (this.currentIndex() >= this.openedMediaEvent()!.attachments.length - 1) return false;
+        const attachments = this.openedMediaEvent()!.attachments;
+        const currentIndex = this.currentIndex();
+        if (currentIndex >= attachments.length - 1) return false;
 
-        this.currentIndex.update((i) => i + 1);
-        this.setBrowsing();
+        const newIndex = currentIndex + 1;
+        this.currentIndex.set(newIndex);
+        this.setBrowsing(attachments.length, newIndex);
 
         return false;
     }
