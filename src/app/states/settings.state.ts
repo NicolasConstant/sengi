@@ -90,6 +90,7 @@ export class GlobalSettings {
 
     enableAltLabel: boolean;
     enableFreezeAvatar: boolean;
+    disableGifsAutoplay: boolean;
 
     selectedTheme: number = 0;
 }
@@ -195,6 +196,7 @@ export class SettingsState {
         newSettings.disableLangAutodetec = oldSettings.disableLangAutodetec;
         newSettings.enableAltLabel = oldSettings.enableAltLabel;
         newSettings.enableFreezeAvatar = oldSettings.enableFreezeAvatar;
+        newSettings.disableGifsAutoplay = oldSettings.disableGifsAutoplay;
         newSettings.selectedTheme = oldSettings.selectedTheme;
 
         return newSettings;

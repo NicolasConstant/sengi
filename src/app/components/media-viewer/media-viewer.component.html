@@ -26,9 +26,15 @@
                 }
             </a>
             @if (att.type === 'gifv') {
-                <video class="media-viewer-canvas__image" role="application" loop autoplay [class.collapsed]="currentIndex() !== att.index">
-                    <source src="{{ att.url }}" type="video/mp4" />
-                </video>
+                @if (disableGifsAutoplay()) {
+                    <video class="media-viewer-canvas__image" role="application" loop muted poster="{{ att.preview_url }}" [class.collapsed]="currentIndex() !== att.index" (mouseenter)="playGif($event)" (mouseleave)="pauseGif($event)">
+                        <source src="{{ att.url }}" type="video/mp4" />
+                    </video>
+                } @else {
+                    <video class="media-viewer-canvas__image" role="application" loop autoplay [class.collapsed]="currentIndex() !== att.index">
+                        <source src="{{ att.url }}" type="video/mp4" />
+                    </video>
+                }
             }
             @if (att.type === 'video') {
                 <video class="media-viewer-canvas__image" role="application" loop autoplay controls="controls">

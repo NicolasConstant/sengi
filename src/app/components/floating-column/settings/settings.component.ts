@@ -56,6 +56,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     readonly disableLangAutodetectEnabled = signal<boolean>(false);
     readonly enableAltLabelEnabled = signal<boolean>(false);
     readonly enableFreezeAvatarEnabled = signal<boolean>(false);
+    readonly disableGifsAutoplayEnabled = signal<boolean>(false);
     readonly version = signal<string | undefined>(undefined);
 
     readonly hasPleromaAccount = signal<boolean>(false);
@@ -178,6 +179,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.disableLangAutodetectEnabled.set(settings.disableLangAutodetec);
         this.enableAltLabelEnabled.set(settings.enableAltLabel);
         this.enableFreezeAvatarEnabled.set(settings.enableFreezeAvatar);
+        this.disableGifsAutoplayEnabled.set(settings.disableGifsAutoplay);
     }
 
     ngOnDestroy(): void {
@@ -327,6 +329,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.notifyRestartNeeded();
         const settings = this.settingsService.getSettings();
         settings.enableFreezeAvatar = this.enableFreezeAvatarEnabled();
+        this.settingsService.saveSettings(settings);
+    }
+
+    onDisableGifsAutoplayChanged() {
+        this.notifyRestartNeeded();
+        const settings = this.settingsService.getSettings();
+        settings.disableGifsAutoplay = this.disableGifsAutoplayEnabled();
         this.settingsService.saveSettings(settings);
     }
 
