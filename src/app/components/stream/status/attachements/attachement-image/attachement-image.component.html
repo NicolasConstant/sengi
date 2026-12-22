@@ -1,6 +1,13 @@
 <div class="image">
-    @if (displayAltLabel() && attachment.description) {
-        <div class="image__alt" title="{{ attachment.description }}">ALT</div>
+    @if ((displayAltLabel() && attachment.description) || (attachment.type === 'gifv' && disableGifsAutoplay())) {
+        <div class="image__labels">
+            @if (displayAltLabel() && attachment.description) {
+                <div class="image__label" title="{{ attachment.description }}">ALT</div>
+            }
+            @if (attachment.type === 'gifv' && disableGifsAutoplay()) {
+                <div class="image__label image__label--gif">GIF</div>
+            }
+        </div>
     }
     @if (status()) {
         <a href class="image__status" (click)="openStatus()" (auxclick)="openStatus()" title="open status">
