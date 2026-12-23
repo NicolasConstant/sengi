@@ -1,6 +1,13 @@
 <div class="image">
-    @if (displayAltLabel() && attachment.description) {
-        <div class="image__alt" title="{{ attachment.description }}">ALT</div>
+    @if ((displayAltLabel() && attachment.description) || (attachment.type === 'gifv' && disableGifsAutoplay())) {
+        <div class="image__labels">
+            @if (displayAltLabel() && attachment.description) {
+                <div class="image__label" title="{{ attachment.description }}">ALT</div>
+            }
+            @if (attachment.type === 'gifv' && disableGifsAutoplay()) {
+                <div class="image__label image__label--gif">GIF</div>
+            }
+        </div>
     }
     @if (status()) {
         <a href class="image__status" (click)="openStatus()" (auxclick)="openStatus()" title="open status">
@@ -17,15 +24,32 @@
         </a>
     }
     @if (attachment.type === 'gifv') {
-        <video
-            class="galery__image--link galery__image--1"
-            role="application"
-            loop
-            autoplay
-            (click)="attachmentSelected()"
-            title="{{ attachment.description }}"
-        >
-            <source src="{{ attachment.url | ensureHttps }}" type="video/mp4" />
-        </video>
+        @if (disableGifsAutoplay()) {
+            <video
+                #gifPlayer
+                class="galery__image--link galery__image--1"
+                role="application"
+                loop
+                muted
+                poster="{{ attachment.preview_url | ensureHttps }}"
+                (click)="attachmentSelected()"
+                (mouseenter)="playGif()"
+                (mouseleave)="pauseGif()"
+                title="{{ attachment.description }}"
+            >
+                <source src="{{ attachment.url | ensureHttps }}" type="video/mp4" />
+            </video>
+        } @else {
+            <video
+                class="galery__image--link galery__image--1"
+                role="application"
+                loop
+                autoplay
+                (click)="attachmentSelected()"
+                title="{{ attachment.description }}"
+            >
+                <source src="{{ attachment.url | ensureHttps }}" type="video/mp4" />
+            </video>
+        }
     }
 </div>

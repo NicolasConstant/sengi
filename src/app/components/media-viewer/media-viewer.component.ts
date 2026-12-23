@@ -18,6 +18,7 @@ import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 import { OpenMediaEvent } from '../../models/common.model';
 import { Attachment, PleromaAttachment } from '../../services/models/mastodon.interfaces';
+import { SettingsService } from '../../services/settings.service';
 
 @Component({
     selector: 'app-media-viewer',
@@ -31,6 +32,7 @@ import { Attachment, PleromaAttachment } from '../../services/models/mastodon.in
 })
 export class MediaViewerComponent implements OnInit, OnDestroy {
     private readonly hotkeysService = inject(HotkeysService);
+    private readonly settingsService = inject(SettingsService);
 
     faTimes = faTimes;
     faAngleLeft = faAngleLeft;
@@ -42,12 +44,15 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
     readonly previousAvailable = signal<boolean>(false);
     readonly nextAvailable = signal<boolean>(false);
     readonly currentIndex = signal<number | undefined>(undefined);
+    readonly disableGifsAutoplay = signal<boolean>(false);
 
     readonly openedMediaEvent = input<OpenMediaEvent>();
     readonly closeSubject = output<void>();
     readonly myVideo = viewChild<ElementRef>('video');
 
     constructor() {
+        this.disableGifsAutoplay.set(this.settingsService.getSettings().disableGifsAutoplay);
+
         effect(() => {
             const value = this.openedMediaEvent();
             if (!value) return;
@@ -118,6 +123,14 @@ export class MediaViewerComponent implements OnInit, OnDestroy {
     blockClick(event: any): boolean {
         event.stopPropagation();
         return false;
+    }
+
+    playGif(event: MouseEvent): void {
+        (event.target as HTMLVideoElement).play();
+    }
+
+    pauseGif(event: MouseEvent): void {
+        (event.target as HTMLVideoElement).pause();
     }
 
     previous(event): boolean {

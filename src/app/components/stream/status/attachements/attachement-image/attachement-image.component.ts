@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, output, signal, ElementRef, viewChild } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faLink, faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
 
@@ -21,6 +21,8 @@ export class AttachementImageComponent implements OnInit {
     faLink = faLink;
     faExternalLinkAlt = faExternalLinkAlt;
     readonly displayAltLabel = signal<boolean>(false);
+    readonly disableGifsAutoplay = signal<boolean>(false);
+    readonly gifPlayer = viewChild<ElementRef>('gifPlayer');
 
     @Input() attachment: Attachment;
     readonly status = input<StatusWrapper>();
@@ -28,10 +30,22 @@ export class AttachementImageComponent implements OnInit {
     readonly browseThreadEvent = output<OpenThreadEvent>();
 
     constructor() {
-        this.displayAltLabel.set(this.settingsService.getSettings().enableAltLabel);
+        const settings = this.settingsService.getSettings();
+        this.displayAltLabel.set(settings.enableAltLabel);
+        this.disableGifsAutoplay.set(settings.disableGifsAutoplay);
     }
 
     ngOnInit() {}
+
+    playGif(): void {
+        const player = this.gifPlayer();
+        if (player) player.nativeElement.play();
+    }
+
+    pauseGif(): void {
+        const player = this.gifPlayer();
+        if (player) player.nativeElement.pause();
+    }
 
     attachmentSelected(): boolean {
         this.openEvent.emit();

@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HotkeysService } from 'angular2-hotkeys';
+import { Store } from '@ngxs/store';
 
 import { OpenMediaEvent } from '../../models/common.model';
 import { Attachment } from '../../services/models/mastodon.interfaces';
+import { GlobalSettings } from '../../states/settings.state';
 import { MediaViewerComponent } from './media-viewer.component';
 
 describe('MediaViewerComponent', () => {
@@ -13,7 +15,10 @@ describe('MediaViewerComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [MediaViewerComponent],
-            providers: [{ provide: HotkeysService, useValue: { add: () => {}, remove: () => {} } }],
+            providers: [
+                { provide: HotkeysService, useValue: { add: () => {}, remove: () => {} } },
+                { provide: Store, useValue: { snapshot: () => ({ globalsettings: { settings: new GlobalSettings() } }) } },
+            ],
         }).compileComponents();
     });
 

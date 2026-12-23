@@ -444,6 +444,19 @@
             <label class="noselect sub-section__label" for="enableFreezeAvatar">freeze animated avatar</label>
             <br />
 
+            <input
+                class="sub-section__checkbox"
+                [ngModel]="disableGifsAutoplayEnabled()"
+                (ngModelChange)="disableGifsAutoplayEnabled.set($event)"
+                (change)="onDisableGifsAutoplayChanged()"
+                type="checkbox"
+                name="disableGifsAutoplay"
+                value="disableGifsAutoplay"
+                id="disableGifsAutoplay"
+            />
+            <label class="noselect sub-section__label" for="disableGifsAutoplay">disable GIFs auto-play (play on hover)</label>
+            <br />
+
             reorder account's icons:
             <a href class="toogle-lock-icon-menu" (click)="toogleLockIconMenu()">
                 @if (iconMenuLocked) {
