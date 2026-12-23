@@ -2,7 +2,6 @@
 @import 'commons';
 @import 'panel';
 @import 'mixins';
-@import 'buttons';
 
 .settings-transfer {
     position: fixed;
@@ -92,43 +91,65 @@
             }
         }
     }
-}
 
-.close-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    font-size: 14px;
-    color: var(--floating-column-close-button);
-    background: none;
-    border: none;
-    cursor: pointer;
-}
+    &__button {
+        appearance: none;
+        border: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        display: block;
+        padding: 5px 10px;
+        margin-left: 0;
+        transition: all 0.2s;
 
-.sengi-btn {
-    appearance: none;
-    border: none;
-    cursor: pointer;
-    box-sizing: border-box;
-    margin-left: 0;
+        &--disabled {
+            cursor: default;
+            background-color: var(--color-primary-darker-4);
 
-    &__blue {
-        color: var(--settings-backup-button-fg);
-        background-color: var(--settings-backup-button-bg);
+            &:hover {
+                background-color: var(--color-primary-darker-4);
+            }
+        }
 
-        &:hover {
-            background-color: var(--settings-backup-button-bg-hover);
+        &--primary {
+            color: var(--settings-backup-button-fg);
+            background-color: var(--settings-backup-button-bg);
+
+            &:hover {
+                background-color: var(--settings-backup-button-bg-hover);
+            }
+        }
+
+        &--danger {
+            color: var(--button-contrast-color);
+            background-color: var(--button-danger-bg);
+
+            &:hover {
+                background-color: var(--button-danger-bg-hover);
+            }
+        }
+
+        &--medium {
+            float: left;
+            width: calc((100% - 5px) / 2);
+
+            + .settings-transfer__button--medium {
+                margin-left: 5px;
+            }
         }
     }
 
-    &__medium {
-        width: calc((100% - 5px) / 2);
-
-        + .sengi-btn__medium {
-            margin-left: 5px;
-        }
+    &__close-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        font-size: 14px;
+        color: var(--floating-column-close-button);
+        background: none;
+        border: none;
+        cursor: pointer;
     }
 }

@@ -10,7 +10,7 @@
                     import settings
                 }
             </h3>
-            <button type="button" class="close-button" (click)="close()" title="close">
+            <button type="button" class="settings-transfer__close-button" (click)="close()" title="close">
                 <fa-icon [icon]="faTimes"></fa-icon>
             </button>
         </div>
@@ -53,14 +53,14 @@
             @if (isProcessing()) {
                 <app-waiting-animation class="waiting-icon"></app-waiting-animation>
             }
-            <button type="button" class="sengi-btn sengi-btn__blue sengi-btn__medium" [class.sengi-btn--disabled]="!canConfirm()" [disabled]="!canConfirm()" (click)="confirm()">
+            <button type="button" class="settings-transfer__button settings-transfer__button--primary settings-transfer__button--medium" [class.settings-transfer__button--disabled]="!canConfirm()" [disabled]="!canConfirm()" (click)="confirm()">
                 @if (isExport()) {
                     Create archive
                 } @else {
                     Import
                 }
             </button>
-            <button type="button" class="sengi-btn sengi-btn__red sengi-btn__medium" [class.sengi-btn--disabled]="isProcessing()" [disabled]="isProcessing()" (click)="close()">Cancel</button>
+            <button type="button" class="settings-transfer__button settings-transfer__button--danger settings-transfer__button--medium" [class.settings-transfer__button--disabled]="isProcessing()" [disabled]="isProcessing()" (click)="close()">Cancel</button>
         </div>
     </div>
 </div>
