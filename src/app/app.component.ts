@@ -12,6 +12,7 @@ import { OpenMediaEvent } from './models/common.model';
 import { ToolsService } from './services/tools.service';
 import { MediaService } from './services/media.service';
 import { ServiceWorkerService } from './services/service-worker.service';
+import { SettingsTransferMode, SettingsTransferService } from './services/settings-transfer.service';
 import { AuthService, CurrentAuthProcess } from './services/auth.service';
 
 import { MastodonWrapperService } from './services/mastodon-wrapper.service';
@@ -23,6 +24,7 @@ import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TutorialEnhancedComponent } from './components/tutorial-enhanced/tutorial-enhanced.component';
 import { MediaViewerComponent } from './components/media-viewer/media-viewer.component';
+import { SettingsTransferDialogComponent } from './components/settings-transfer/settings-transfer-dialog.component';
 import { LeftSideBarComponent } from './components/left-side-bar/left-side-bar.component';
 import { TutorialComponent } from './components/tutorial/tutorial.component';
 import { FloatingColumnComponent } from './components/floating-column/floating-column.component';
@@ -39,6 +41,7 @@ import { StreamsSelectionFooterComponent } from './components/streams-selection-
         FaIconComponent,
         TutorialEnhancedComponent,
         MediaViewerComponent,
+        SettingsTransferDialogComponent,
         LeftSideBarComponent,
         TutorialComponent,
         FloatingColumnComponent,
@@ -58,12 +61,14 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
     private readonly mediaService = inject(MediaService);
     private readonly navigationService = inject(NavigationService);
+    private readonly settingsTransferService = inject(SettingsTransferService);
 
     faTimes = faTimes;
     title = 'Sengi';
     readonly floatingColumnActive = signal<boolean | undefined>(undefined);
     readonly tutorialActive = signal<boolean | undefined>(undefined);
     readonly openedMediaEvent = signal<OpenMediaEvent | undefined>(undefined);
+    readonly settingsTransferMode = signal<SettingsTransferMode | undefined>(undefined);
 
     readonly restartNotificationLabel = signal<string | undefined>(undefined);
     readonly restartNotificationAvailable = signal<boolean | undefined>(undefined);
@@ -73,6 +78,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     private columnEditorSub: Subscription;
     private openMediaSub: Subscription;
+    private settingsTransferSub: Subscription;
     private streamSub: Subscription;
     private dragoverSub: Subscription;
     private paramsSub: Subscription;
@@ -182,6 +188,12 @@ export class AppComponent implements OnInit, OnDestroy {
             }
         });
 
+        this.settingsTransferSub = this.settingsTransferService.transferDialogSubject.subscribe((mode: SettingsTransferMode) => {
+            if (mode) {
+                this.settingsTransferMode.set(mode);
+            }
+        });
+
         this.dragoverSub = this.dragoverSubject.pipe(debounceTime(1500)).subscribe(() => {
             this.drag.set(false);
         });
@@ -220,6 +232,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.streamSub.unsubscribe();
         this.columnEditorSub.unsubscribe();
         this.openMediaSub.unsubscribe();
+        this.settingsTransferSub.unsubscribe();
         this.dragoverSub.unsubscribe();
         this.paramsSub.unsubscribe();
         this.restartNotificationSub.unsubscribe();
@@ -227,6 +240,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
     closeMedia() {
         this.openedMediaEvent.set(null);
+    }
+
+    closeSettingsTransfer() {
+        this.settingsTransferMode.set(undefined);
     }
 
     private dragoverSubject = new Subject<boolean>();

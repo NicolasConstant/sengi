@@ -36,6 +36,14 @@
     ></app-media-viewer>
 }
 
+@if (settingsTransferMode()) {
+    <app-settings-transfer-dialog
+        id="settings-transfer-dialog"
+        [mode]="settingsTransferMode()"
+        (closeSubject)="closeSettingsTransfer()"
+    ></app-settings-transfer-dialog>
+}
+
 <div class="app" (dragenter)="dragenter($event)">
     <app-left-side-bar> </app-left-side-bar>
 

@@ -17,6 +17,7 @@ import {
 import { NotificationService } from '../../../services/notification.service';
 import { NavigationService } from '../../../services/navigation.service';
 import { SettingsService } from '../../../services/settings.service';
+import { SettingsTransferService } from '../../../services/settings-transfer.service';
 import { LanguageService } from '../../../services/language.service';
 import { ThemeService } from '../../../themes/theme.service';
 import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
@@ -39,6 +40,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     private readonly notificationService = inject(NotificationService);
     private readonly userNotificationsService = inject(UserNotificationService);
     private readonly themeService = inject(ThemeService);
+    private readonly settingsTransferService = inject(SettingsTransferService);
 
     readonly notificationSounds = signal<NotificationSoundDefinition[]>([]);
     notificationSoundId: string;
@@ -437,6 +439,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     openTutorial(): boolean {
         localStorage.setItem('tutorial', JSON.stringify(false));
         this.navigationService.closePanel();
+        return false;
+    }
+
+    openExportDialog(): boolean {
+        this.settingsTransferService.openExport();
+        return false;
+    }
+
+    openImportDialog(): boolean {
+        this.settingsTransferService.openImport();
         return false;
     }
 }
