@@ -43,6 +43,8 @@
         "@fortawesome/free-solid-svg-icons": "^7.3.1",
         "@ngxs/storage-plugin": "~22.0.0",
         "@ngxs/store": "~22.0.0",
+        "@noble/ciphers": "^2.5.0",
+        "@noble/hashes": "^2.5.1",
         "angular2-hotkeys": "^16.0.1",
         "bootstrap": "^4.6.2",
         "emoji-toolkit": "~11.0.0",
