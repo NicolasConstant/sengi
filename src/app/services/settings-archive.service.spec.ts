@@ -51,6 +51,9 @@ describe('SettingsArchiveService', () => {
         expect(envelope.createdAt).toBeDefined();
         expect(envelope.encryption.cipher).toBe('aes-256-gcm');
         expect(envelope.encryption.kdf).toBe('scrypt');
+        expect(envelope.encryption.N).toBe(131072);
+        expect(envelope.encryption.r).toBe(8);
+        expect(envelope.encryption.p).toBe(1);
         expect(envelope.encryption.salt).toBeDefined();
         expect(envelope.encryption.iv).toBeDefined();
         expect(envelope.payload).toBeDefined();

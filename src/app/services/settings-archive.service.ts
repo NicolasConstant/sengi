@@ -38,7 +38,7 @@ export class SettingsArchiveService {
     private static readonly StateStorageKey = '@@STATE';
     private static readonly ArchiveFormat = 'sengi-settings-archive';
     private static readonly ArchiveVersion = 1;
-    private static readonly ScryptParams = { N: 32768, r: 8, p: 1, dkLen: 32 };
+    private static readonly ScryptParams = { N: 131072, r: 8, p: 1, dkLen: 32 };
 
     private readonly textEncoder = new TextEncoder();
     private readonly textDecoder = new TextDecoder();
