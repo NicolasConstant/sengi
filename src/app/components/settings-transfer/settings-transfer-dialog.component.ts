@@ -6,8 +6,12 @@ import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 import { NotificationService } from '../../services/notification.service';
 import { SettingsArchiveService } from '../../services/settings-archive.service';
-import { SettingsTransferMode } from '../../services/settings-transfer.service';
 import { WaitingAnimationComponent } from '../waiting-animation/waiting-animation.component';
+
+export enum SettingsTransferMode {
+    Export = 'export',
+    Import = 'import',
+}
 
 @Component({
     selector: 'app-settings-transfer-dialog',

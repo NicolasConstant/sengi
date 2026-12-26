@@ -12,7 +12,6 @@ import { OpenMediaEvent } from './models/common.model';
 import { ToolsService } from './services/tools.service';
 import { MediaService } from './services/media.service';
 import { ServiceWorkerService } from './services/service-worker.service';
-import { SettingsTransferMode, SettingsTransferService } from './services/settings-transfer.service';
 import { AuthService, CurrentAuthProcess } from './services/auth.service';
 
 import { MastodonWrapperService } from './services/mastodon-wrapper.service';
@@ -24,7 +23,7 @@ import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TutorialEnhancedComponent } from './components/tutorial-enhanced/tutorial-enhanced.component';
 import { MediaViewerComponent } from './components/media-viewer/media-viewer.component';
-import { SettingsTransferDialogComponent } from './components/settings-transfer/settings-transfer-dialog.component';
+import { SettingsTransferDialogComponent, SettingsTransferMode } from './components/settings-transfer/settings-transfer-dialog.component';
 import { LeftSideBarComponent } from './components/left-side-bar/left-side-bar.component';
 import { TutorialComponent } from './components/tutorial/tutorial.component';
 import { FloatingColumnComponent } from './components/floating-column/floating-column.component';
@@ -61,7 +60,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly toolsService = inject(ToolsService);
     private readonly mediaService = inject(MediaService);
     private readonly navigationService = inject(NavigationService);
-    private readonly settingsTransferService = inject(SettingsTransferService);
 
     faTimes = faTimes;
     title = 'Sengi';
@@ -188,7 +186,7 @@ export class AppComponent implements OnInit, OnDestroy {
             }
         });
 
-        this.settingsTransferSub = this.settingsTransferService.transferDialogSubject.subscribe((mode: SettingsTransferMode) => {
+        this.settingsTransferSub = this.navigationService.settingsTransferDialogSubject.subscribe((mode: SettingsTransferMode) => {
             if (mode) {
                 this.settingsTransferMode.set(mode);
             }

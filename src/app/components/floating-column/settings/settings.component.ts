@@ -17,10 +17,10 @@ import {
 import { NotificationService } from '../../../services/notification.service';
 import { NavigationService } from '../../../services/navigation.service';
 import { SettingsService } from '../../../services/settings.service';
-import { SettingsTransferService } from '../../../services/settings-transfer.service';
 import { LanguageService } from '../../../services/language.service';
 import { ThemeService } from '../../../themes/theme.service';
 import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
+import { SettingsTransferMode } from '../../settings-transfer/settings-transfer-dialog.component';
 import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
@@ -40,7 +40,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     private readonly notificationService = inject(NotificationService);
     private readonly userNotificationsService = inject(UserNotificationService);
     private readonly themeService = inject(ThemeService);
-    private readonly settingsTransferService = inject(SettingsTransferService);
 
     readonly notificationSounds = signal<NotificationSoundDefinition[]>([]);
     notificationSoundId: string;
@@ -443,12 +442,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
 
     openExportDialog(): boolean {
-        this.settingsTransferService.openExport();
+        this.navigationService.openSettingsTransfer(SettingsTransferMode.Export);
         return false;
     }
 
     openImportDialog(): boolean {
-        this.settingsTransferService.openImport();
+        this.navigationService.openSettingsTransfer(SettingsTransferMode.Import);
         return false;
     }
 }

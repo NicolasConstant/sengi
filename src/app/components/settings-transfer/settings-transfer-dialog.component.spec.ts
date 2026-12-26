@@ -2,8 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HotkeysService } from 'angular2-hotkeys';
 
 import { NotificationService } from '../../services/notification.service';
-import { SettingsTransferMode } from '../../services/settings-transfer.service';
-import { SettingsTransferDialogComponent } from './settings-transfer-dialog.component';
+import { SettingsTransferDialogComponent, SettingsTransferMode } from './settings-transfer-dialog.component';
 
 describe('SettingsTransferDialogComponent', () => {
     let component: SettingsTransferDialogComponent;
