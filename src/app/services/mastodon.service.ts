@@ -561,6 +561,12 @@ export class MastodonService {
         return lastValueFrom(this.httpClient.get<Account[]>(route, { headers: headers }));
     }
 
+    getListsContainingAccount(account: AccountInfo, accountId: number): Promise<List[]> {
+        const route = `https://${account.instance}${this.apiRoutes.getListsWithAccount}`.replace('{0}', accountId.toString());
+        const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
+        return lastValueFrom(this.httpClient.get<List[]>(route, { headers: headers }));
+    }
+
     addAccountToList(account: AccountInfo, listId: string, accountId: number): Promise<any> {
         let route = `https://${account.instance}${this.apiRoutes.addAccountToList}`.replace('{0}', listId);
         route += `?account_ids[]=${accountId}`;

@@ -186,6 +186,11 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
         return false;
     }
 
+    addToList(): boolean {
+        this.navigationService.openAddToList(this.displayedAccount() ?? this.displayedStatus()!.account);
+        return false;
+    }
+
     hideBoosts(): boolean {
         const acc = this.toolsService.getSelectedAccounts()[0];
 
