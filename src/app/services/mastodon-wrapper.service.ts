@@ -432,6 +432,12 @@ export class MastodonWrapperService {
         });
     }
 
+    getListsContainingAccount(account: AccountInfo, accountId: number): Promise<List[]> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getListsContainingAccount(refreshedAccount, accountId);
+        });
+    }
+
     addAccountToList(account: AccountInfo, listId: string, accountId: number): Promise<any> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.addAccountToList(refreshedAccount, listId, accountId);

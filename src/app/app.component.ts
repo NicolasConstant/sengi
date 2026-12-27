@@ -23,6 +23,7 @@ import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TutorialEnhancedComponent } from './components/tutorial-enhanced/tutorial-enhanced.component';
 import { MediaViewerComponent } from './components/media-viewer/media-viewer.component';
+import { AddToListDialogComponent } from './components/add-to-list/add-to-list-dialog.component';
 import { SettingsTransferDialogComponent, SettingsTransferMode } from './components/settings-transfer/settings-transfer-dialog.component';
 import { LeftSideBarComponent } from './components/left-side-bar/left-side-bar.component';
 import { TutorialComponent } from './components/tutorial/tutorial.component';
@@ -40,6 +41,7 @@ import { StreamsSelectionFooterComponent } from './components/streams-selection-
         FaIconComponent,
         TutorialEnhancedComponent,
         MediaViewerComponent,
+        AddToListDialogComponent,
         SettingsTransferDialogComponent,
         LeftSideBarComponent,
         TutorialComponent,
@@ -67,6 +69,7 @@ export class AppComponent implements OnInit, OnDestroy {
     readonly tutorialActive = signal<boolean | undefined>(undefined);
     readonly openedMediaEvent = signal<OpenMediaEvent | undefined>(undefined);
     readonly settingsTransferMode = signal<SettingsTransferMode | undefined>(undefined);
+    readonly addToListAccount = signal<Account | undefined>(undefined);
 
     readonly restartNotificationLabel = signal<string | undefined>(undefined);
     readonly restartNotificationAvailable = signal<boolean | undefined>(undefined);
@@ -77,6 +80,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private columnEditorSub: Subscription;
     private openMediaSub: Subscription;
     private settingsTransferSub: Subscription;
+    private addToListSub: Subscription;
     private streamSub: Subscription;
     private dragoverSub: Subscription;
     private paramsSub: Subscription;
@@ -192,6 +196,12 @@ export class AppComponent implements OnInit, OnDestroy {
             }
         });
 
+        this.addToListSub = this.navigationService.addToListDialogSubject.subscribe((account: Account) => {
+            if (account) {
+                this.addToListAccount.set(account);
+            }
+        });
+
         this.dragoverSub = this.dragoverSubject.pipe(debounceTime(1500)).subscribe(() => {
             this.drag.set(false);
         });
@@ -231,6 +241,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.columnEditorSub.unsubscribe();
         this.openMediaSub.unsubscribe();
         this.settingsTransferSub.unsubscribe();
+        this.addToListSub.unsubscribe();
         this.dragoverSub.unsubscribe();
         this.paramsSub.unsubscribe();
         this.restartNotificationSub.unsubscribe();
@@ -242,6 +253,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
     closeSettingsTransfer() {
         this.settingsTransferMode.set(undefined);
+    }
+
+    closeAddToList() {
+        this.addToListAccount.set(undefined);
     }
 
     private dragoverSubject = new Subject<boolean>();
