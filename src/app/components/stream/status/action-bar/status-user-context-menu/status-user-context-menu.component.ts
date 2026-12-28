@@ -40,13 +40,14 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     readonly isOwnerSelected = signal<boolean>(false);
 
     readonly isEditingAvailable = signal<boolean>(false);
+    readonly canRevokeQuote = signal<boolean>(false);
 
     readonly statusWrapper = input<StatusWrapper>();
     readonly displayedAccount = input<Account>();
 
     private readonly _relationship = signal<Relationship | undefined>(undefined);
 
-    @Input() //TODO: check this
+    @Input()
     set relationship(value: Relationship) {
         this._relationship.set(value);
     }
@@ -97,11 +98,8 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     private checkStatus(accounts: AccountInfo[]): void {
         const selectedAccount = accounts.find((x) => x.isSelected);
 
-        this.isOwnerSelected.set(
-            selectedAccount.username.toLowerCase() === this.displayedStatus()!.account.username.toLowerCase() &&
-                selectedAccount.instance.toLowerCase() ===
-                    this.displayedStatus()!.account.url.replace('https://', '').split('/')[0].toLowerCase(),
-        );
+        this.isOwnerSelected.set(this.isSelectedAccount(selectedAccount, this.displayedStatus()!.account));
+        this.checkQuoteRevocation(selectedAccount);
 
         this.toolsService.getInstanceInfo(selectedAccount).then((instanceInfo: InstanceInfo) => {
             if (instanceInfo.major >= 4) {
@@ -110,6 +108,39 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
                 this.isEditingAvailable.set(false);
             }
         });
+    }
+
+    private isSelectedAccount(selectedAccount: AccountInfo, account: Account): boolean {
+        return selectedAccount.username.toLowerCase() === account.username.toLowerCase() && selectedAccount.instance.toLowerCase() === account.url.replace('https://', '').split('/')[0].toLowerCase();
+    }
+
+    private checkQuoteRevocation(selectedAccount: AccountInfo): void {
+        const quote = this.displayedStatus()?.quote;
+        if (!quote || quote.state === 'revoked') {
+            this.canRevokeQuote.set(false);
+            return;
+        }
+
+        const quotedStatus = 'quoted_status' in quote ? quote.quoted_status : null;
+        if (quotedStatus) {
+            this.canRevokeQuote.set(this.isSelectedAccount(selectedAccount, quotedStatus.account));
+            return;
+        }
+
+        const quotedStatusId = 'quoted_status_id' in quote ? quote.quoted_status_id : null;
+        if (quotedStatusId) {
+            this.mastodonService
+                .getStatus(this.statusWrapper().provider, quotedStatusId)
+                .then((status: Status) => {
+                    this.canRevokeQuote.set(this.isSelectedAccount(selectedAccount, status.account));
+                })
+                .catch((err) => {
+                    this.canRevokeQuote.set(false);
+                });
+            return;
+        }
+
+        this.canRevokeQuote.set(false);
     }
 
     ngOnDestroy(): void {
@@ -304,9 +335,7 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     }
 
     blockDomain(): boolean {
-        const response = confirm(
-            `Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`,
-        );
+        const response = confirm(`Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`);
 
         if (response) {
             const acc = this.toolsService.getSelectedAccounts()[0];
@@ -440,6 +469,26 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
             .catch((err) => {
                 this.notificationService.notifyHttpError(err, selectedAccount);
             });
+        return false;
+    }
+
+    revokeQuote(): boolean {
+        const selectedAccount = this.toolsService.getSelectedAccounts()[0];
+        const quotingStatus = this.displayedStatus()!;
+        const quote = quotingStatus.quote;
+        const quotedStatusId = 'quoted_status_id' in quote ? quote.quoted_status_id : quote.quoted_status?.id;
+        if (!quotedStatusId) return false;
+
+        this.mastodonService
+            .revokeQuote(selectedAccount, quotedStatusId, quotingStatus.id)
+            .then((status: Status) => {
+                this.canRevokeQuote.set(false);
+                this.displayedStatus.update((s) => ({ ...s, quote: { ...s!.quote, state: 'revoked' } }));
+            })
+            .catch((err) => {
+                this.notificationService.notifyHttpError(err, selectedAccount);
+            });
+
         return false;
     }
 

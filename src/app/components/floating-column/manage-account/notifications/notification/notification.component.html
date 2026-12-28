@@ -132,19 +132,6 @@
             (browseHashtagEvent)="browseHashtag($event)"
             (browseThreadEvent)="browseThread($event)"
         ></app-status>
-        @if (!quoteRevoked()) {
-            <div class="quote-revocation">
-                <a
-                    href
-                    title="Revoke quote"
-                    class="quote-revocation__link"
-                    [class.quote-revocation__link--working]="quoteRevocationWorking()"
-                    (click)="revokeQuote()"
-                >
-                    <fa-icon class="quote-revocation__icon" [icon]="faBan"></fa-icon>
-                </a>
-            </div>
-        }
     }
 
     @if (notification.status && notification.type !== 'mention' && notification.type !== 'update' && notification.type !== 'quote') {

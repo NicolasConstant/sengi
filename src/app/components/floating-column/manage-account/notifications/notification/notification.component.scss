@@ -127,20 +127,3 @@ $acccount-info-left: 70px;
     }
 }
 
-.quote-revocation {
-    padding: 0 10px 5px $avatar-column-space;
-
-    &__link {
-        color: var(--floating-column-manage-account-notification-follow-request-link-refuse);
-        transition: all 0.2s;
-
-        &--working {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-    }
-
-    &__icon {
-        text-align: center;
-    }
-}

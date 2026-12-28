@@ -1,6 +1,6 @@
 import { Component, Input, ChangeDetectionStrategy, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faUserPlus, faUserClock, faCheck, faTimes, faTruckMoving, faBan } from '@fortawesome/free-solid-svg-icons';
+import { faUserPlus, faUserClock, faCheck, faTimes, faTruckMoving } from '@fortawesome/free-solid-svg-icons';
 
 import { NotificationWrapper } from '../notifications.component';
 import { ToolsService } from '../../../../../services/tools.service';
@@ -28,7 +28,6 @@ export class NotificationComponent extends BrowseBase implements OnInit, OnDestr
     faCheck = faCheck;
     faTimes = faTimes;
     faTruckMoving = faTruckMoving;
-    faBan = faBan;
 
     @Input() notification: NotificationWrapper;
 
@@ -82,33 +81,6 @@ export class NotificationComponent extends BrowseBase implements OnInit, OnDestr
             })
             .then((res) => {
                 this.followRequestWorking.set(false);
-            });
-
-        return false;
-    }
-
-    readonly quoteRevocationWorking = signal<boolean>(false);
-    readonly quoteRevoked = signal<boolean>(false);
-    revokeQuote(): boolean {
-        if (this.quoteRevocationWorking() || this.quoteRevoked()) return false;
-
-        const quotingStatus = this.notification.status.status;
-        const quote = quotingStatus.quote;
-        const quotedStatusId = quote ? ('quoted_status_id' in quote ? quote.quoted_status_id : quote.quoted_status?.id) : null;
-        if (!quotedStatusId) return false;
-
-        this.quoteRevocationWorking.set(true);
-
-        this.mastodonService
-            .revokeQuote(this.notification.provider, quotedStatusId, quotingStatus.id)
-            .then((res) => {
-                this.quoteRevoked.set(true);
-            })
-            .catch((err) => {
-                this.notificationsService.notifyHttpError(err, this.notification.provider);
-            })
-            .then((res) => {
-                this.quoteRevocationWorking.set(false);
             });
 
         return false;
