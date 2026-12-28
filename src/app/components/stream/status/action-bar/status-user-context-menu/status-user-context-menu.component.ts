@@ -6,7 +6,7 @@ import { ContextMenuService } from '../../../../common/context-menu/context-menu
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 
-import { Status, Account, Results, Relationship } from '../../../../../services/models/mastodon.interfaces';
+import { Status, Account, Results, Relationship, Quote, ShallowQuote } from '../../../../../services/models/mastodon.interfaces';
 import { ToolsService, OpenThreadEvent, InstanceInfo } from '../../../../../services/tools.service';
 import { StatusWrapper } from '../../../../../models/common.model';
 import { NavigationService } from '../../../../../services/navigation.service';
@@ -474,14 +474,32 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
     revokeQuote(): boolean {
         const selectedAccount = this.toolsService.getSelectedAccounts()[0];
-        const quotingStatus = this.displayedStatus()!;
-        const quote = quotingStatus.quote;
-        const quotedStatusId = 'quoted_status_id' in quote ? quote.quoted_status_id : quote.quoted_status?.id;
-        if (!quotedStatusId) return false;
+        const displayedQuotingStatus = this.displayedStatus()!;
+        const quote = displayedQuotingStatus.quote;
+        const quotedStatusId = this.getQuotedStatusId(quote);
 
-        this.mastodonService
-            .revokeQuote(selectedAccount, quotedStatusId, quotingStatus.id)
+        let revokePromise: Promise<Status>;
+        if (quotedStatusId && selectedAccount.id === this.statusWrapper().provider.id) {
+            revokePromise = this.mastodonService.revokeQuote(selectedAccount, quotedStatusId, displayedQuotingStatus.id);
+        } else {
+            const quotedStatusUrl = this.getQuotedStatusUrl(quote);
+            if (!quotedStatusUrl) {
+                this.notificationService.notify(null, null, 'Revoke quote failed: the quoted status cannot be resolved.', true);
+                return false;
+            }
+
+            revokePromise = Promise.all([this.resolveStatusForAccount(selectedAccount, displayedQuotingStatus), this.searchStatusByUrl(selectedAccount, quotedStatusUrl)]).then(([quotingStatus, quotedStatus]: [Status, Status]) => {
+                if (!quotingStatus || !quotedStatus) {
+                    this.notificationService.notify(null, null, 'Revoke quote failed: the statuses cannot be resolved for the selected account.', true);
+                    return null;
+                }
+                return this.mastodonService.revokeQuote(selectedAccount, quotedStatus.id, quotingStatus.id);
+            });
+        }
+
+        revokePromise
             .then((status: Status) => {
+                if (!status) return;
                 this.canRevokeQuote.set(false);
                 this.displayedStatus.update((s) => ({ ...s, quote: { ...s!.quote, state: 'revoked' } }));
             })
@@ -492,22 +510,36 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
         return false;
     }
 
+    private getQuotedStatusId(quote: Quote | ShallowQuote): string {
+        if (!quote) return null;
+        if ('quoted_status_id' in quote) return quote.quoted_status_id ?? null;
+        return quote.quoted_status?.id ?? null;
+    }
+
+    private getQuotedStatusUrl(quote: Quote | ShallowQuote): string {
+        if (!quote || !('quoted_status' in quote)) return null;
+        return quote.quoted_status?.url ?? null;
+    }
+
     private getStatus(account: AccountInfo): Promise<Status> {
-        let statusPromise: Promise<Status> = Promise.resolve(this.statusWrapper().status);
+        return this.resolveStatusForAccount(account, this.statusWrapper().status);
+    }
 
-        if (account.id !== this.statusWrapper().provider.id) {
-            statusPromise = this.toolsService
-                .getInstanceInfo(account)
-                .then((instance) => {
-                    let version: 'v1' | 'v2' = 'v1';
-                    if (instance.major >= 3) version = 'v2';
-                    return this.mastodonService.search(account, this.statusWrapper().status.url, version, true);
-                })
-                .then((result: Results) => {
-                    return result.statuses[0];
-                });
-        }
+    private resolveStatusForAccount(account: AccountInfo, status: Status): Promise<Status> {
+        if (account.id === this.statusWrapper().provider.id) return Promise.resolve(status);
+        return this.searchStatusByUrl(account, status.url);
+    }
 
-        return statusPromise;
+    private searchStatusByUrl(account: AccountInfo, url: string): Promise<Status> {
+        return this.toolsService
+            .getInstanceInfo(account)
+            .then((instance) => {
+                let version: 'v1' | 'v2' = 'v1';
+                if (instance.major >= 3) version = 'v2';
+                return this.mastodonService.search(account, url, version, true);
+            })
+            .then((result: Results) => {
+                return result.statuses[0];
+            });
     }
 }
