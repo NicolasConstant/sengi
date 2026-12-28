@@ -160,7 +160,7 @@ export interface Mention {
 
 export interface Notification {
     id: string;
-    type: 'mention' | 'reblog' | 'favourite' | 'follow' | 'poll' | 'follow_request' | 'move' | 'update';
+    type: 'mention' | 'reblog' | 'favourite' | 'follow' | 'poll' | 'follow_request' | 'move' | 'update' | 'quote' | 'quoted_update';
     created_at: string;
     account: Account;
     status?: Status;
@@ -220,30 +220,12 @@ export interface FilterResult {
 }
 
 export interface Quote {
-    state:
-        | 'pending'
-        | 'accepted'
-        | 'rejected'
-        | 'revoked'
-        | 'deleted'
-        | 'unauthorized'
-        | 'blocked_account'
-        | 'blocked_domain'
-        | 'muted_account';
+    state: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
     quoted_status: Status;
 }
 
 export interface ShallowQuote {
-    state:
-        | 'pending'
-        | 'accepted'
-        | 'rejected'
-        | 'revoked'
-        | 'deleted'
-        | 'unauthorized'
-        | 'blocked_account'
-        | 'blocked_domain'
-        | 'muted_account';
+    state: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
     quoted_status_id: string;
 }
 

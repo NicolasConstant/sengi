@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { NgClass, AsyncPipe, DatePipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faStar, faRetweet, faList, faThumbtack, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faStar, faRetweet, faList, faThumbtack, faEdit, faQuoteRight, faQuoteLeft } from '@fortawesome/free-solid-svg-icons';
 import { Subscription } from 'rxjs';
 
 import { Status, Account, Translation } from '../../../services/models/mastodon.interfaces';
@@ -71,6 +71,8 @@ export class StatusComponent implements OnInit, OnDestroy {
     faList = faList;
     faThumbtack = faThumbtack;
     faEdit = faEdit;
+    faQuoteRight = faQuoteRight;
+    faQuoteLeft = faQuoteLeft;
 
     readonly displayedStatus = signal<Status | undefined>(undefined);
     readonly displayedStatusWrapper = signal<StatusWrapper | undefined>(undefined);
@@ -102,7 +104,7 @@ export class StatusComponent implements OnInit, OnDestroy {
 
     readonly isThreadDisplay = input<boolean>();
 
-    readonly notificationType = input<'mention' | 'reblog' | 'favourite' | 'poll' | 'update'>();
+    readonly notificationType = input<'mention' | 'reblog' | 'favourite' | 'poll' | 'update' | 'quote' | 'quoted_update'>();
     @Input() notificationAccount: Account;
 
     readonly context = input<'home' | 'notifications' | 'public' | 'thread' | 'account'>();

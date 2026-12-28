@@ -2,24 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngxs/store';
 
-import {
-    Account,
-    Status,
-    Results,
-    Context,
-    Relationship,
-    Instance,
-    Attachment,
-    Notification,
-    List,
-    Poll,
-    Emoji,
-    Conversation,
-    ScheduledStatus,
-    TokenData,
-    Tag,
-    Translation,
-} from './models/mastodon.interfaces';
+import { Account, Status, Results, Context, Relationship, Instance, Attachment, Notification, List, Poll, Emoji, Conversation, ScheduledStatus, TokenData, Tag, Translation } from './models/mastodon.interfaces';
 import { AccountInfo, UpdateAccount } from '../states/accounts.state';
 import { StreamTypeEnum, StreamElement } from '../states/streams.state';
 import { FavoriteResult, VisibilityEnum, PollParameters, MastodonService, BookmarkResult, FollowingResult } from './mastodon.service';
@@ -130,83 +113,27 @@ export class MastodonWrapperService {
         });
     }
 
-    getTimeline(
-        account: AccountInfo,
-        type: StreamTypeEnum,
-        max_id: string = null,
-        since_id: string = null,
-        limit: number = 20,
-        tag: string = null,
-        listId: string = null,
-    ): Promise<Status[]> {
+    getTimeline(account: AccountInfo, type: StreamTypeEnum, max_id: string = null, since_id: string = null, limit: number = 20, tag: string = null, listId: string = null): Promise<Status[]> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.getTimeline(refreshedAccount, type, max_id, since_id, limit, tag, listId);
         });
     }
 
-    getConversations(
-        account: AccountInfo,
-        max_id: string = null,
-        since_id: string = null,
-        min_id = null,
-        limit: number = 20,
-    ): Promise<Conversation[]> {
+    getConversations(account: AccountInfo, max_id: string = null, since_id: string = null, min_id = null, limit: number = 20): Promise<Conversation[]> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.getConversations(refreshedAccount, max_id, since_id, min_id, limit);
         });
     }
 
-    postNewStatus(
-        account: AccountInfo,
-        status: string,
-        visibility: VisibilityEnum,
-        spoiler: string = null,
-        in_reply_to_id: string = null,
-        mediaIds: string[],
-        poll: PollParameters = null,
-        scheduled_at: string = null,
-        lang: string = null,
-    ): Promise<Status> {
+    postNewStatus(account: AccountInfo, status: string, visibility: VisibilityEnum, spoiler: string = null, in_reply_to_id: string = null, mediaIds: string[], poll: PollParameters = null, scheduled_at: string = null, lang: string = null): Promise<Status> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
-            return this.mastodonService.postNewStatus(
-                refreshedAccount,
-                status,
-                visibility,
-                spoiler,
-                in_reply_to_id,
-                mediaIds,
-                poll,
-                scheduled_at,
-                lang,
-            );
+            return this.mastodonService.postNewStatus(refreshedAccount, status, visibility, spoiler, in_reply_to_id, mediaIds, poll, scheduled_at, lang);
         });
     }
 
-    editStatus(
-        account: AccountInfo,
-        statusId: string,
-        status: string,
-        visibility: VisibilityEnum,
-        spoiler: string = null,
-        in_reply_to_id: string = null,
-        attachements: Attachment[],
-        poll: PollParameters = null,
-        scheduled_at: string = null,
-        lang: string = null,
-    ): Promise<Status> {
+    editStatus(account: AccountInfo, statusId: string, status: string, visibility: VisibilityEnum, spoiler: string = null, in_reply_to_id: string = null, attachements: Attachment[], poll: PollParameters = null, scheduled_at: string = null, lang: string = null): Promise<Status> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
-            return this.mastodonService.editStatus(
-                refreshedAccount,
-                statusId,
-                status,
-                visibility,
-                spoiler,
-                in_reply_to_id,
-                attachements,
-                poll,
-                scheduled_at,
-                lang,
-            );
+            return this.mastodonService.editStatus(refreshedAccount, statusId, status, visibility, spoiler, in_reply_to_id, attachements, poll, scheduled_at, lang);
         });
     }
 
@@ -243,27 +170,9 @@ export class MastodonWrapperService {
         return `@${name}@${settings.twitterBridgeInstance}`;
     }
 
-    getAccountStatuses(
-        account: AccountInfo,
-        targetAccountId: number,
-        onlyMedia: boolean,
-        onlyPinned: boolean,
-        excludeReplies: boolean,
-        maxId: string,
-        sinceId: string,
-        limit: number = 20,
-    ): Promise<Status[]> {
+    getAccountStatuses(account: AccountInfo, targetAccountId: number, onlyMedia: boolean, onlyPinned: boolean, excludeReplies: boolean, maxId: string, sinceId: string, limit: number = 20): Promise<Status[]> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
-            return this.mastodonService.getAccountStatuses(
-                refreshedAccount,
-                targetAccountId,
-                onlyMedia,
-                onlyPinned,
-                excludeReplies,
-                maxId,
-                sinceId,
-                limit,
-            );
+            return this.mastodonService.getAccountStatuses(refreshedAccount, targetAccountId, onlyMedia, onlyPinned, excludeReplies, maxId, sinceId, limit);
         });
     }
 
@@ -396,15 +305,15 @@ export class MastodonWrapperService {
         });
     }
 
-    getNotifications(
-        account: AccountInfo,
-        excludeTypes: ('follow' | 'favourite' | 'reblog' | 'mention' | 'poll' | 'follow_request' | 'move' | 'update')[] = null,
-        maxId: string = null,
-        sinceId: string = null,
-        limit: number = 15,
-    ): Promise<Notification[]> {
+    getNotifications(account: AccountInfo, excludeTypes: ('follow' | 'favourite' | 'reblog' | 'mention' | 'poll' | 'follow_request' | 'move' | 'update' | 'quote' | 'quoted_update')[] = null, maxId: string = null, sinceId: string = null, limit: number = 15): Promise<Notification[]> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.getNotifications(refreshedAccount, excludeTypes, maxId, sinceId, limit);
+        });
+    }
+
+    revokeQuote(account: AccountInfo, quotedStatusId: string, quotingStatusId: string): Promise<Status> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.revokeQuote(refreshedAccount, quotedStatusId, quotingStatusId);
         });
     }
 
@@ -429,6 +338,12 @@ export class MastodonWrapperService {
     getListAccounts(account: AccountInfo, listId: string): Promise<Account[]> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.getListAccounts(refreshedAccount, listId);
+        });
+    }
+
+    getListsContainingAccount(account: AccountInfo, accountId: number): Promise<List[]> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getListsContainingAccount(refreshedAccount, accountId);
         });
     }
 

@@ -20,6 +20,7 @@ import { SettingsService } from '../../../services/settings.service';
 import { LanguageService } from '../../../services/language.service';
 import { ThemeService } from '../../../themes/theme.service';
 import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
+import { SettingsTransferMode } from '../../settings-transfer/settings-transfer-dialog.component';
 import { WaitingAnimationComponent } from '../../waiting-animation/waiting-animation.component';
 
 @Component({
@@ -49,12 +50,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
     readonly themeForm = signal<FormGroup | undefined>(undefined);
 
     readonly disableAutofocusEnabled = signal<boolean>(false);
+    readonly postEditorAccountSelectorEnabled = signal<boolean>(false);
     readonly disableRemoteStatusFetchingEnabled = signal<boolean>(false);
     readonly disableAvatarNotificationsEnabled = signal<boolean>(false);
     readonly disableSoundsEnabled = signal<boolean>(false);
     readonly disableLangAutodetectEnabled = signal<boolean>(false);
     readonly enableAltLabelEnabled = signal<boolean>(false);
     readonly enableFreezeAvatarEnabled = signal<boolean>(false);
+    readonly disableGifsAutoplayEnabled = signal<boolean>(false);
     readonly version = signal<string | undefined>(undefined);
 
     readonly hasPleromaAccount = signal<boolean>(false);
@@ -138,6 +141,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         );
 
         this.disableAutofocusEnabled.set(settings.disableAutofocus);
+        this.postEditorAccountSelectorEnabled.set(settings.postEditorAccountSelectorEnabled);
         this.disableAvatarNotificationsEnabled.set(settings.disableAvatarNotifications);
         this.disableSoundsEnabled.set(settings.disableSounds);
         this.disableRemoteStatusFetchingEnabled.set(settings.disableRemoteStatusFetching);
@@ -176,6 +180,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.disableLangAutodetectEnabled.set(settings.disableLangAutodetec);
         this.enableAltLabelEnabled.set(settings.enableAltLabel);
         this.enableFreezeAvatarEnabled.set(settings.enableFreezeAvatar);
+        this.disableGifsAutoplayEnabled.set(settings.disableGifsAutoplay);
     }
 
     ngOnDestroy(): void {
@@ -328,6 +333,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.settingsService.saveSettings(settings);
     }
 
+    onDisableGifsAutoplayChanged() {
+        this.notifyRestartNeeded();
+        const settings = this.settingsService.getSettings();
+        settings.disableGifsAutoplay = this.disableGifsAutoplayEnabled();
+        this.settingsService.saveSettings(settings);
+    }
+
     onEnableAltLabelChanged() {
         this.notifyRestartNeeded();
         const settings = this.settingsService.getSettings();
@@ -346,6 +358,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.notifyRestartNeeded();
         const settings = this.settingsService.getSettings();
         settings.disableAutofocus = this.disableAutofocusEnabled();
+        this.settingsService.saveSettings(settings);
+    }
+
+    onPostEditorAccountSelectorEnabledChanged() {
+        this.notifyRestartNeeded();
+        const settings = this.settingsService.getSettings();
+        settings.postEditorAccountSelectorEnabled = this.postEditorAccountSelectorEnabled();
         this.settingsService.saveSettings(settings);
     }
 
@@ -419,6 +438,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     openTutorial(): boolean {
         localStorage.setItem('tutorial', JSON.stringify(false));
         this.navigationService.closePanel();
+        return false;
+    }
+
+    openExportDialog(): boolean {
+        this.navigationService.openSettingsTransfer(SettingsTransferMode.Export);
+        return false;
+    }
+
+    openImportDialog(): boolean {
+        this.navigationService.openSettingsTransfer(SettingsTransferMode.Import);
         return false;
     }
 }

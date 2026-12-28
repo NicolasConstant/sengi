@@ -1,0 +1,66 @@
+<div class="settings-transfer">
+    <div class="settings-transfer__backdrop" title="close" (click)="close()"></div>
+
+    <div class="settings-transfer__column flexcroll">
+        <div class="settings-transfer__header">
+            <h3 class="panel__title">
+                @if (isExport()) {
+                    export settings
+                } @else {
+                    import settings
+                }
+            </h3>
+            <button type="button" class="settings-transfer__close-button" (click)="close()" title="close">
+                <fa-icon [icon]="faTimes"></fa-icon>
+            </button>
+        </div>
+
+        <div class="settings-transfer__section">
+            @if (isExport()) {
+                <p class="settings-transfer__text">Creates an encrypted archive containing all your local settings.</p>
+                <p class="settings-transfer__text settings-transfer__text--warning">It will hold credentials that grant full access to your accounts: choose a strong password, store the file carefully and never share it.</p>
+            } @else {
+                <p class="settings-transfer__text">Import a previously exported archive.</p>
+                <p class="settings-transfer__text settings-transfer__text--warning">All local settings will be overrided by the archive's content.</p>
+            }
+        </div>
+
+        @if (!isExport()) {
+            <div class="settings-transfer__section">
+                <h4 class="panel__subtitle">archive</h4>
+                <input class="themed-form settings-transfer__input" type="file" accept=".json,application/json" [disabled]="isProcessing()" (change)="onFileSelected($event)" />
+            </div>
+        }
+
+        <div class="settings-transfer__section">
+            <h4 class="panel__subtitle">password</h4>
+            <input class="themed-form settings-transfer__input" type="password" placeholder="password" [ngModel]="password()" (ngModelChange)="password.set($event)" [disabled]="isProcessing()" name="archivePassword" autocomplete="new-password" />
+            @if (isExport()) {
+                <input class="themed-form settings-transfer__input" type="password" placeholder="confirm password" [ngModel]="passwordConfirmation()" (ngModelChange)="passwordConfirmation.set($event)" [disabled]="isProcessing()" name="archivePasswordConfirmation" autocomplete="new-password" />
+                @if (passwordMismatch()) {
+                    <p class="settings-transfer__text settings-transfer__text--error">passwords don't match</p>
+                }
+            }
+        </div>
+
+        @if (errorMessage()) {
+            <div class="settings-transfer__section">
+                <p class="settings-transfer__text settings-transfer__text--error">{{ errorMessage() }}</p>
+            </div>
+        }
+
+        <div class="settings-transfer__section settings-transfer__section--actions">
+            @if (isProcessing()) {
+                <app-waiting-animation class="waiting-icon"></app-waiting-animation>
+            }
+            <button type="button" class="settings-transfer__button settings-transfer__button--primary settings-transfer__button--medium" [class.settings-transfer__button--disabled]="!canConfirm()" [disabled]="!canConfirm()" (click)="confirm()">
+                @if (isExport()) {
+                    Create archive
+                } @else {
+                    Import
+                }
+            </button>
+            <button type="button" class="settings-transfer__button settings-transfer__button--danger settings-transfer__button--medium" [class.settings-transfer__button--disabled]="isProcessing()" [disabled]="isProcessing()" (click)="close()">Cancel</button>
+        </div>
+    </div>
+</div>

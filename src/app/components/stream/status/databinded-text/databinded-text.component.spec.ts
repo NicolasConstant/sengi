@@ -1,7 +1,8 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DatabindedTextComponent } from './databinded-text.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ContextMenuService } from '../../../common/context-menu/context-menu.service';
 
 describe('DatabindedTextComponent', () => {
     let component: DatabindedTextComponent;
@@ -10,6 +11,7 @@ describe('DatabindedTextComponent', () => {
     beforeEach(async () => {
         TestBed.configureTestingModule({
             imports: [DatabindedTextComponent],
+            providers: [ContextMenuService],
             schemas: [CUSTOM_ELEMENTS_SCHEMA],
         }).compileComponents();
     });
@@ -467,5 +469,59 @@ describe('DatabindedTextComponent', () => {
         expect(component.isCollapsed()).toBe(false);
         expect(preventDefaultSpy).toHaveBeenCalled();
         expect(stopPropagationSpy).toHaveBeenCalled();
+    });
+
+    it('should show the context menu with the link when right clicking a link', () => {
+        const sample = `<p>bla1 <a href="https://mydomain.co/test" rel="nofollow noopener" target="_blank"><span class="invisible">https://</span><span class="">mydomain.co/test</span><span class="invisible"></span></a> bla2</p>`;
+
+        fixture = TestBed.createComponent(DatabindedTextComponent);
+        component = fixture.componentInstance;
+        component.text = sample;
+        fixture.detectChanges();
+
+        const contextMenuService = TestBed.inject(ContextMenuService);
+        const showSpy = vi.spyOn(contextMenuService.show, 'next').mockImplementation(() => {});
+
+        const linkEl = fixture.nativeElement.querySelector('.link-httpsmydomaincotest');
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+        linkEl.dispatchEvent(event);
+
+        expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(showSpy.mock.calls[0][0].contextMenu).toBe(component.contextMenu());
+        expect(showSpy.mock.calls[0][0].event).toBe(event);
+        expect(showSpy.mock.calls[0][0].item).toBe('https://mydomain.co/test');
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('should not show the context menu when right clicking outside a link', () => {
+        const sample = `<p>bla1 <a href="https://mydomain.co/test" rel="nofollow noopener" target="_blank"><span class="invisible">https://</span><span class="">mydomain.co/test</span><span class="invisible"></span></a> bla2</p>`;
+
+        fixture = TestBed.createComponent(DatabindedTextComponent);
+        component = fixture.componentInstance;
+        component.text = sample;
+        fixture.detectChanges();
+
+        const contextMenuService = TestBed.inject(ContextMenuService);
+        const showSpy = vi.spyOn(contextMenuService.show, 'next').mockImplementation(() => {});
+
+        const contentEl = fixture.nativeElement.querySelector('.content');
+        const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+        contentEl.dispatchEvent(event);
+
+        expect(showSpy).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('should copy the right-clicked link to the clipboard', () => {
+        let copiedValue = '';
+        (document as any).execCommand = vi.fn(() => {
+            copiedValue = (document.activeElement as HTMLTextAreaElement).value;
+            return true;
+        });
+
+        component.copyLink({ event: new Event('click'), item: 'https://mydomain.co/test' });
+
+        expect(copiedValue).toBe('https://mydomain.co/test');
+        expect((document as any).execCommand).toHaveBeenCalledWith('copy');
     });
 });

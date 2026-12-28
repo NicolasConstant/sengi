@@ -1,14 +1,18 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 
+import { SettingsTransferMode } from '../components/settings-transfer/settings-transfer-dialog.component';
 import { AccountWrapper } from '../models/account.models';
 import { OpenMediaEvent, StatusWrapper } from '../models/common.model';
+import { Account } from '../services/models/mastodon.interfaces';
 
 @Injectable()
 export class NavigationService {
     private accountToManage: AccountWrapper;
     activatedPanelSubject = new BehaviorSubject<OpenLeftPanelEvent>(new OpenLeftPanelEvent(LeftPanelType.Closed));
     activatedMediaSubject: Subject<OpenMediaEvent> = new Subject<OpenMediaEvent>();
+    settingsTransferDialogSubject: Subject<SettingsTransferMode> = new Subject<SettingsTransferMode>();
+    addToListDialogSubject: Subject<Account> = new Subject<Account>();
     columnSelectedSubject = new BehaviorSubject<number>(-1);
     enableDraggableIconMenu = new BehaviorSubject<boolean>(false);
 
@@ -61,6 +65,14 @@ export class NavigationService {
 
     openMedia(openMediaEvent: OpenMediaEvent): void {
         this.activatedMediaSubject.next(openMediaEvent);
+    }
+
+    openSettingsTransfer(mode: SettingsTransferMode): void {
+        this.settingsTransferDialogSubject.next(mode);
+    }
+
+    openAddToList(account: Account): void {
+        this.addToListDialogSubject.next(account);
     }
 }
 

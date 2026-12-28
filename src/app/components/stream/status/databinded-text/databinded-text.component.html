@@ -15,3 +15,6 @@
         </div>
     }
 </div>
+<app-context-menu #contextMenu>
+    <ng-template appContextMenuItem (execute)="copyLink($event)"> Copy link address </ng-template>
+</app-context-menu>

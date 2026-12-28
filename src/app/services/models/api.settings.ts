@@ -50,6 +50,7 @@ export class ApiRoutes {
     unfavouritingStatus = '/api/v1/statuses/{0}/unfavourite';
     pinStatus = '/api/v1/statuses/{0}/pin';
     unpinStatus = '/api/v1/statuses/{0}/unpin';
+    revokeQuote = '/api/v1/statuses/{0}/quotes/{1}/revoke';
     getHomeTimeline = '/api/v1/timelines/home';
     getPublicTimeline = '/api/v1/timelines/public';
     getHastagTimeline = '/api/v1/timelines/tag/{0}';

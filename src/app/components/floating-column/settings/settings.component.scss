@@ -162,3 +162,13 @@
         background-color: var(--floating-column-settings-toggle-lock-background-hover);
     }
 }
+
+.backup-btn {
+    color: var(--settings-backup-button-fg);
+    background-color: var(--settings-backup-button-bg);
+    text-align: center;
+
+    &:hover {
+        background-color: var(--settings-backup-button-bg-hover);
+    }
+}

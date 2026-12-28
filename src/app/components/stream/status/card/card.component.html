@@ -38,7 +38,15 @@
                                 <fa-icon [icon]="faExternalLinkAlt"></fa-icon>
                             </a>
                         </div>
-                        <img src="{{ card.image | ensureHttps }}" class="card-data__video--preview--image" />
+                        @if (card.image && !previewImageNotFound()) {
+                            <img
+                                src="{{ card.image | ensureHttps }}"
+                                class="card-data__video--preview--image"
+                                (error)="previewImageNotFound.set(true)"
+                            />
+                        } @else {
+                            <img src="assets/img/youtube-cover-placeholder.jpg" class="card-data__video--preview--image" />
+                        }
                     </div>
                 }
                 @if (showHtml) {

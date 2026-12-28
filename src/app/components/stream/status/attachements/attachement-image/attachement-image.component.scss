@@ -49,18 +49,31 @@
         cursor: pointer;
     }
 
-    &__alt {
-        display: inline;
-        color: var(--attachment-icon-overlay);
+    &__labels {
         z-index: 10;
         position: absolute;
         bottom: 5px;
         left: 5px;
+        display: flex;
+        gap: 5px;
+    }
+
+    &__label {
+        display: inline;
+        color: var(--attachment-icon-overlay);
         font-size: 10px;
         font-weight: bolder;
         background-color: var(--media-overlay-bg);
         border-radius: 3px;
         padding: 2px 5px;
+
+        &--gif {
+            transition: opacity 0.2s;
+        }
+    }
+
+    &:hover &__label--gif {
+        opacity: 0;
     }
 }
 

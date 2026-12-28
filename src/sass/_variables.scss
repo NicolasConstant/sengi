@@ -17,6 +17,8 @@
     --update-color: #95e470;
     --favorite-color: #ffc16f;
     --bookmarked-color: #ff5050;
+    --quote-notification-color: #5098eb;
+    --quote-edited-color: #95e470;
     --button-color: #b3b3b3;
     --button-color-hover: white;
     --button-border-color: #303957;
@@ -150,6 +152,9 @@
     --floating-column-settings-toggle-lock: #fff;
     --floating-column-settings-toggle-lock-background: #1f2330;
     --floating-column-settings-toggle-lock-background-hover: #32384d;
+    --settings-backup-button-fg: #fff;
+    --settings-backup-button-bg: #1f2330;
+    --settings-backup-button-bg-hover: #32384d;
     --floating-column-manage-account-header-border: #222736;
     --floating-column-manage-account-header-selected: #f5f5f5;
     --floating-column-manage-account-header-selected-hover: #f5f5f5;
@@ -254,6 +259,7 @@
     --app-drag-and-drop-border: #000;
     --app-auto-update-color: #000418;
     --app-auto-update-shadow: #000;
+    --app-auto-update-text-background: #fff;
     --reload-button-color: #fff;
     --reload-button-color-bg: #3e455f;
     --reload-button-bg-hover: #1d202c;
@@ -311,6 +317,8 @@ $boost-color: var(--boost-color);
 $update-color: var(--update-color);
 $favorite-color: var(--favorite-color);
 $bookmarked-color: var(--bookmarked-color);
+$quote-notification-color: var(--quote-notification-color);
+$quote-edited-color: var(--quote-edited-color);
 
 // Block dispositions
 $scroll-bar-width: 8px;
@@ -435,6 +443,7 @@ $app-overlay-bg: var(--app-drag-and-drop-bg);
 $app-drag-border: var(--app-drag-and-drop-border);
 $app-notification-text: var(--app-auto-update-color);
 $app-notification-shadow: var(--app-auto-update-shadow);
+$app-notification-text-background: var(--app-auto-update-text-background);
 $reload-button-color: var(--reload-button-color);
 $reload-button-color-bg: var(--reload-button-color-bg);
 $reload-button-bg-hover: var(--reload-button-bg-hover);

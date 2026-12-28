@@ -1,0 +1,107 @@
+<div class="add-to-list">
+    <div class="add-to-list__backdrop" title="close" (click)="close()"></div>
+
+    <div class="add-to-list__column flexcroll">
+        <div class="add-to-list__header">
+            <h3 class="panel__title">add to list</h3>
+            <button type="button" class="add-to-list__close-button" (click)="close()" title="close">
+                <fa-icon [icon]="faTimes"></fa-icon>
+            </button>
+        </div>
+
+        <div class="add-to-list__section">
+            <div class="add-to-list__target">
+                <img
+                    class="add-to-list__target--avatar"
+                    src="{{ targetAccount().avatar || 'assets/img/avatar-not-found.png' }}"
+                    alt="target account avatar"
+                />
+                <div class="add-to-list__target--names">
+                    <span class="add-to-list__target--display-name">{{ targetAccount().display_name }}</span>
+                    <span class="add-to-list__target--acct">@{{ targetAccount().acct }}</span>
+                    @if (note()) {
+                        <app-databinded-text class="add-to-list__target--note" [textIsSelectable]="false" [text]="note()"> </app-databinded-text>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="add-to-list__section">
+            <h4 class="panel__subtitle">account</h4>
+            @if (selectedAccount(); as selected) {
+                <div class="add-to-list__account">
+                    <img
+                        class="add-to-list__account--avatar"
+                        src="{{ accountAvatars()[selected.id] || 'assets/img/avatar-not-found.png' }}"
+                        alt="selected account avatar"
+                    />
+                    <select
+                        class="add-to-list__account--select"
+                        [ngModel]="selected.id"
+                        (ngModelChange)="onSelectedAccountChange($event)"
+                        [disabled]="loadingLists()"
+                        title="select the account whose lists to use"
+                    >
+                        @for (account of accounts(); track account.id) {
+                            <option [value]="account.id">{{ account.username }}@{{ account.instance }}</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+
+        <div class="add-to-list__section">
+            <h4 class="panel__subtitle">lists</h4>
+            @if (loadingLists()) {
+                <p class="add-to-list__text">loading lists...</p>
+            } @else if (lists().length === 0) {
+                <p class="add-to-list__text">no lists yet, create one below</p>
+            }
+            @if (!loadingLists() && !targetLocalAccount()) {
+                <p class="add-to-list__text add-to-list__text--warning">
+                    this account cannot be found on {{ selectedAccount()?.instance }}, it cannot be added to or removed from lists
+                </p>
+            }
+            <div class="add-to-list__lists">
+                @for (listWrapper of lists(); track listWrapper.list.listId) {
+                    <button
+                        type="button"
+                        class="add-to-list__list"
+                        [class.add-to-list__list--member]="listWrapper.isMember"
+                        [disabled]="listWrapper.isLoading || !targetLocalAccount()"
+                        (click)="toggleList(listWrapper)"
+                        title="{{ listWrapper.isMember ? 'remove from list' : 'add to list' }}"
+                    >
+                        @if (listWrapper.isMember) {
+                            <fa-icon class="add-to-list__list--check" [icon]="faCheck"></fa-icon>
+                        }
+                        <span class="add-to-list__list--title">{{ listWrapper.list.name }}</span>
+                    </button>
+                }
+            </div>
+            <div class="add-to-list__create">
+                <input
+                    class="themed-form add-to-list__create--title"
+                    placeholder="new list title"
+                    [ngModel]="newListTitle()"
+                    (ngModelChange)="newListTitle.set($event)"
+                    (keyup.enter)="createList()"
+                    [disabled]="isProcessing()"
+                />
+                <button
+                    type="button"
+                    class="add-to-list__create--button"
+                    [disabled]="!newListTitle().trim() || isProcessing()"
+                    (click)="createList()"
+                    title="create list"
+                >
+                    <fa-icon [icon]="faPlus"></fa-icon>
+                </button>
+            </div>
+        </div>
+
+        <div class="add-to-list__section add-to-list__section--actions">
+            <button type="button" class="add-to-list__button add-to-list__button--primary" (click)="close()">Done</button>
+        </div>
+    </div>
+</div>

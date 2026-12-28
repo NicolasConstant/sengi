@@ -93,6 +93,48 @@
         max-height: 600px;
         max-width: 950px;
     }
+
+    &__gif {
+        z-index: 10;
+        position: relative;
+        width: fit-content;
+        max-height: 90vh;
+        margin-top: 50vh;
+        margin-left: 50vw;
+        transform: translate(-50%, -50%);
+
+        @media screen and (min-width: $screen-break) {
+            max-width: 85%;
+        }
+
+        @media screen and (max-width: $screen-break) {
+            max-width: 95%;
+        }
+
+        &-video {
+            display: block;
+            max-width: 100%;
+            max-height: 90vh;
+        }
+
+        &-label {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            font-size: 10px;
+            font-weight: bolder;
+            color: var(--attachment-icon-overlay);
+            background-color: var(--media-overlay-bg);
+            border-radius: 3px;
+            padding: 2px 5px;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        &:hover &-label {
+            opacity: 0;
+        }
+    }
 }
 
 .background__close {

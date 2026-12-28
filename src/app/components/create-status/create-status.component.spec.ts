@@ -1,21 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { NgxsModule } from '@ngxs/store';
+import { NgxsModule, Store } from '@ngxs/store';
 import { HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
 import { ContextMenuService } from '../common/context-menu/context-menu.service';
 
 import { CreateStatusComponent } from './create-status.component';
 import { WaitingAnimationComponent } from '../waiting-animation/waiting-animation.component';
 import { MediaComponent } from './media/media.component';
 import { RegisteredAppsState } from '../../states/registered-apps.state';
-import { AccountsState } from '../../states/accounts.state';
+import { AccountInfo, AccountsState, AddAccount, SelectAccount } from '../../states/accounts.state';
 import { StreamsState } from '../../states/streams.state';
 import { NavigationService } from '../../services/navigation.service';
 import { NotificationService } from '../../services/notification.service';
-import { MastodonService } from '../../services/mastodon.service';
+import { MastodonService, VisibilityEnum } from '../../services/mastodon.service';
 import { AuthService } from '../../services/auth.service';
 import { SettingsState } from '../../states/settings.state';
+import { ToolsService, InstanceInfo, InstanceType } from '../../services/tools.service';
+import { InstancesInfoService } from '../../services/instances-info.service';
 
 describe('CreateStatusComponent', () => {
     let component: CreateStatusComponent;
@@ -367,5 +370,61 @@ describe('CreateStatusComponent', () => {
         expect(result).toBe(
             `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque ullamcorper nulla eu metus euismod, non lobortis${newLine}quam congue. @sengi@mastodon.social Ut hendrerit, nulla vel feugiat lobortis, diam ligula congue lacus, sed facilisis nisl dui at mauris.${newLine}Cras non hendrerit tellus. Donec eleifend metus quis nibh commodo${newLine}${newLine}data`,
         );
+    });
+
+    it('should dispatch SelectAccount when an account is picked from the selector', () => {
+        const store = TestBed.inject(Store);
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
+        dispatchSpy.mockReturnValue(of(undefined as void));
+
+        const account = new AccountInfo();
+        account.username = 'user2';
+        account.instance = 'mastodon.social';
+
+        component.selectAccount(account);
+
+        expect(dispatchSpy).toHaveBeenCalledTimes(1);
+        const dispatchedAction = <SelectAccount>dispatchSpy.mock.calls[0][0];
+        expect(dispatchedAction instanceof SelectAccount).toBe(true);
+        expect(dispatchedAction.account).toBe(account);
+
+        dispatchSpy.mockRestore();
+    });
+
+    it('should change the selected account in the store when an account is picked from the selector', () => {
+        const toolsService = TestBed.inject(ToolsService);
+        const getInstanceInfoSpy = vi.spyOn(toolsService, 'getInstanceInfo');
+        getInstanceInfoSpy.mockResolvedValue(new InstanceInfo(InstanceType.Mastodon, 4, 0, '', 0, 0));
+        const getAvatarSpy = vi.spyOn(toolsService, 'getAvatar');
+        getAvatarSpy.mockResolvedValue('');
+
+        const instancesInfoService = TestBed.inject(InstancesInfoService);
+        const getMaxStatusCharsSpy = vi.spyOn(instancesInfoService, 'getMaxStatusChars');
+        getMaxStatusCharsSpy.mockResolvedValue(500);
+        const getDefaultPrivacySpy = vi.spyOn(instancesInfoService, 'getDefaultPrivacy');
+        getDefaultPrivacySpy.mockResolvedValue(VisibilityEnum.Public);
+
+        const store = TestBed.inject(Store);
+        const acc1 = new AccountInfo();
+        acc1.username = 'user1';
+        acc1.instance = 'mastodon.social';
+        const acc2 = new AccountInfo();
+        acc2.username = 'user2';
+        acc2.instance = 'mastodon.social';
+
+        store.dispatch(new AddAccount(acc1));
+        store.dispatch(new AddAccount(acc2));
+
+        component.selectAccount(acc2);
+
+        const accounts = <AccountInfo[]>store.selectSnapshot((state) => state.registeredaccounts.accounts);
+        const selectedAccounts = accounts.filter((a) => a.isSelected);
+        expect(selectedAccounts.length).toBe(1);
+        expect(selectedAccounts[0].username).toBe('user2');
+
+        getInstanceInfoSpy.mockRestore();
+        getAvatarSpy.mockRestore();
+        getMaxStatusCharsSpy.mockRestore();
+        getDefaultPrivacySpy.mockRestore();
     });
 });

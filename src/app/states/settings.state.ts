@@ -64,6 +64,7 @@ export class ContentWarningPolicy {
 }
 
 export class GlobalSettings {
+    postEditorAccountSelectorEnabled = false;
     disableAutofocus = false;
     disableAvatarNotifications = false;
     disableSounds = false;
@@ -89,6 +90,7 @@ export class GlobalSettings {
 
     enableAltLabel: boolean;
     enableFreezeAvatar: boolean;
+    disableGifsAutoplay: boolean;
 
     selectedTheme: number = 0;
 }
@@ -177,6 +179,7 @@ export class SettingsState {
     }
 
     private setGlobalSettingsValues(newSettings: GlobalSettings, oldSettings: GlobalSettings): GlobalSettings {
+        newSettings.postEditorAccountSelectorEnabled = oldSettings.postEditorAccountSelectorEnabled;
         newSettings.disableAutofocus = oldSettings.disableAutofocus;
         newSettings.disableAvatarNotifications = oldSettings.disableAvatarNotifications;
         newSettings.disableSounds = oldSettings.disableSounds;
@@ -193,6 +196,7 @@ export class SettingsState {
         newSettings.disableLangAutodetec = oldSettings.disableLangAutodetec;
         newSettings.enableAltLabel = oldSettings.enableAltLabel;
         newSettings.enableFreezeAvatar = oldSettings.enableFreezeAvatar;
+        newSettings.disableGifsAutoplay = oldSettings.disableGifsAutoplay;
         newSettings.selectedTheme = oldSettings.selectedTheme;
 
         return newSettings;

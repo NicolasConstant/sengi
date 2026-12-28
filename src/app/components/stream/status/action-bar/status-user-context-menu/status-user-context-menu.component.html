@@ -1,11 +1,4 @@
-<a
-    href
-    class="context-menu-link"
-    (click)="onContextMenu($event)"
-    [class.context-menu-link__status]="statusWrapper()"
-    [class.context-menu-link__profile]="displayedAccount()"
-    title="More"
->
+<a href class="context-menu-link" (click)="onContextMenu($event)" [class.context-menu-link__status]="statusWrapper()" [class.context-menu-link__profile]="displayedAccount()" title="More">
     <fa-icon [icon]="faEllipsisH"></fa-icon>
 </a>
 <app-context-menu #contextMenu>
@@ -13,11 +6,16 @@
         <ng-template appContextMenuItem (execute)="expandStatus()"> Expand status </ng-template>
         <ng-template appContextMenuItem (execute)="copyStatusLink()"> Copy link to status </ng-template>
         <ng-template appContextMenuItem (execute)="copyAllData()"> Copy all data </ng-template>
+        @if (statusWrapper() && canRevokeQuote()) {
+            <ng-template appContextMenuItem divider="true"></ng-template>
+            <ng-template appContextMenuItem (execute)="revokeQuote()"> Revoke quote </ng-template>
+        }
         <ng-template appContextMenuItem divider="true"></ng-template>
     }
     @if (!isOwnerSelected()) {
         <ng-template appContextMenuItem (execute)="mentionAccount()"> Mention @{{ this.username() }} </ng-template>
         <ng-template appContextMenuItem (execute)="dmAccount()"> Direct message @{{ this.username() }} </ng-template>
+        <ng-template appContextMenuItem (execute)="addToList()"> Add @{{ this.username() }} to list </ng-template>
     }
     @if (statusWrapper() && isOwnerSelected() && !displayedStatus()!.muted) {
         <ng-template appContextMenuItem (execute)="muteConversation()"> Mute conversation </ng-template>

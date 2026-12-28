@@ -6,7 +6,7 @@ import { ContextMenuService } from '../../../../common/context-menu/context-menu
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 
-import { Status, Account, Results, Relationship } from '../../../../../services/models/mastodon.interfaces';
+import { Status, Account, Results, Relationship, Quote, ShallowQuote } from '../../../../../services/models/mastodon.interfaces';
 import { ToolsService, OpenThreadEvent, InstanceInfo } from '../../../../../services/tools.service';
 import { StatusWrapper } from '../../../../../models/common.model';
 import { NavigationService } from '../../../../../services/navigation.service';
@@ -40,13 +40,14 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     readonly isOwnerSelected = signal<boolean>(false);
 
     readonly isEditingAvailable = signal<boolean>(false);
+    readonly canRevokeQuote = signal<boolean>(false);
 
     readonly statusWrapper = input<StatusWrapper>();
     readonly displayedAccount = input<Account>();
 
     private readonly _relationship = signal<Relationship | undefined>(undefined);
 
-    @Input() //TODO: check this
+    @Input()
     set relationship(value: Relationship) {
         this._relationship.set(value);
     }
@@ -97,11 +98,8 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     private checkStatus(accounts: AccountInfo[]): void {
         const selectedAccount = accounts.find((x) => x.isSelected);
 
-        this.isOwnerSelected.set(
-            selectedAccount.username.toLowerCase() === this.displayedStatus()!.account.username.toLowerCase() &&
-                selectedAccount.instance.toLowerCase() ===
-                    this.displayedStatus()!.account.url.replace('https://', '').split('/')[0].toLowerCase(),
-        );
+        this.isOwnerSelected.set(this.isSelectedAccount(selectedAccount, this.displayedStatus()!.account));
+        this.checkQuoteRevocation(selectedAccount);
 
         this.toolsService.getInstanceInfo(selectedAccount).then((instanceInfo: InstanceInfo) => {
             if (instanceInfo.major >= 4) {
@@ -110,6 +108,39 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
                 this.isEditingAvailable.set(false);
             }
         });
+    }
+
+    private isSelectedAccount(selectedAccount: AccountInfo, account: Account): boolean {
+        return selectedAccount.username.toLowerCase() === account.username.toLowerCase() && selectedAccount.instance.toLowerCase() === account.url.replace('https://', '').split('/')[0].toLowerCase();
+    }
+
+    private checkQuoteRevocation(selectedAccount: AccountInfo): void {
+        const quote = this.displayedStatus()?.quote;
+        if (!quote || quote.state === 'revoked') {
+            this.canRevokeQuote.set(false);
+            return;
+        }
+
+        const quotedStatus = 'quoted_status' in quote ? quote.quoted_status : null;
+        if (quotedStatus) {
+            this.canRevokeQuote.set(this.isSelectedAccount(selectedAccount, quotedStatus.account));
+            return;
+        }
+
+        const quotedStatusId = 'quoted_status_id' in quote ? quote.quoted_status_id : null;
+        if (quotedStatusId) {
+            this.mastodonService
+                .getStatus(this.statusWrapper().provider, quotedStatusId)
+                .then((status: Status) => {
+                    this.canRevokeQuote.set(this.isSelectedAccount(selectedAccount, status.account));
+                })
+                .catch((err) => {
+                    this.canRevokeQuote.set(false);
+                });
+            return;
+        }
+
+        this.canRevokeQuote.set(false);
     }
 
     ngOnDestroy(): void {
@@ -183,6 +214,11 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
     dmAccount(): boolean {
         this.navigationService.replyToUser(this.fullHandle, true);
+        return false;
+    }
+
+    addToList(): boolean {
+        this.navigationService.openAddToList(this.displayedAccount() ?? this.displayedStatus()!.account);
         return false;
     }
 
@@ -299,9 +335,7 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     }
 
     blockDomain(): boolean {
-        const response = confirm(
-            `Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`,
-        );
+        const response = confirm(`Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`);
 
         if (response) {
             const acc = this.toolsService.getSelectedAccounts()[0];
@@ -438,22 +472,74 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
         return false;
     }
 
-    private getStatus(account: AccountInfo): Promise<Status> {
-        let statusPromise: Promise<Status> = Promise.resolve(this.statusWrapper().status);
+    revokeQuote(): boolean {
+        const selectedAccount = this.toolsService.getSelectedAccounts()[0];
+        const displayedQuotingStatus = this.displayedStatus()!;
+        const quote = displayedQuotingStatus.quote;
+        const quotedStatusId = this.getQuotedStatusId(quote);
 
-        if (account.id !== this.statusWrapper().provider.id) {
-            statusPromise = this.toolsService
-                .getInstanceInfo(account)
-                .then((instance) => {
-                    let version: 'v1' | 'v2' = 'v1';
-                    if (instance.major >= 3) version = 'v2';
-                    return this.mastodonService.search(account, this.statusWrapper().status.url, version, true);
-                })
-                .then((result: Results) => {
-                    return result.statuses[0];
-                });
+        let revokePromise: Promise<Status>;
+        if (quotedStatusId && selectedAccount.id === this.statusWrapper().provider.id) {
+            revokePromise = this.mastodonService.revokeQuote(selectedAccount, quotedStatusId, displayedQuotingStatus.id);
+        } else {
+            const quotedStatusUrl = this.getQuotedStatusUrl(quote);
+            if (!quotedStatusUrl) {
+                this.notificationService.notify(null, null, 'Revoke quote failed: the quoted status cannot be resolved.', true);
+                return false;
+            }
+
+            revokePromise = Promise.all([this.resolveStatusForAccount(selectedAccount, displayedQuotingStatus), this.searchStatusByUrl(selectedAccount, quotedStatusUrl)]).then(([quotingStatus, quotedStatus]: [Status, Status]) => {
+                if (!quotingStatus || !quotedStatus) {
+                    this.notificationService.notify(null, null, 'Revoke quote failed: the statuses cannot be resolved for the selected account.', true);
+                    return null;
+                }
+                return this.mastodonService.revokeQuote(selectedAccount, quotedStatus.id, quotingStatus.id);
+            });
         }
 
-        return statusPromise;
+        revokePromise
+            .then((status: Status) => {
+                if (!status) return;
+                this.canRevokeQuote.set(false);
+                this.displayedStatus.update((s) => ({ ...s, quote: { ...s!.quote, state: 'revoked' } }));
+            })
+            .catch((err) => {
+                this.notificationService.notifyHttpError(err, selectedAccount);
+            });
+
+        return false;
+    }
+
+    private getQuotedStatusId(quote: Quote | ShallowQuote): string {
+        if (!quote) return null;
+        if ('quoted_status_id' in quote) return quote.quoted_status_id ?? null;
+        return quote.quoted_status?.id ?? null;
+    }
+
+    private getQuotedStatusUrl(quote: Quote | ShallowQuote): string {
+        if (!quote || !('quoted_status' in quote)) return null;
+        return quote.quoted_status?.url ?? null;
+    }
+
+    private getStatus(account: AccountInfo): Promise<Status> {
+        return this.resolveStatusForAccount(account, this.statusWrapper().status);
+    }
+
+    private resolveStatusForAccount(account: AccountInfo, status: Status): Promise<Status> {
+        if (account.id === this.statusWrapper().provider.id) return Promise.resolve(status);
+        return this.searchStatusByUrl(account, status.url);
+    }
+
+    private searchStatusByUrl(account: AccountInfo, url: string): Promise<Status> {
+        return this.toolsService
+            .getInstanceInfo(account)
+            .then((instance) => {
+                let version: 'v1' | 'v2' = 'v1';
+                if (instance.major >= 3) version = 'v2';
+                return this.mastodonService.search(account, url, version, true);
+            })
+            .then((result: Results) => {
+                return result.statuses[0];
+            });
     }
 }

@@ -16,15 +16,20 @@ import {
 import { faAngleDown } from '@fortawesome/free-solid-svg-icons';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
+import { ContextMenuComponent } from '../../../common/context-menu/context-menu.component';
+import { ContextMenuItemDirective, ContextMenuItemExecuteEvent } from '../../../common/context-menu/context-menu-item.directive';
+import { ContextMenuService } from '../../../common/context-menu/context-menu.service';
+
 @Component({
     selector: 'app-databinded-text',
     templateUrl: './databinded-text.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./databinded-text.component.scss'],
-    imports: [FaIconComponent],
+    imports: [FaIconComponent, ContextMenuComponent, ContextMenuItemDirective],
 })
 export class DatabindedTextComponent implements OnInit, AfterViewInit {
-    private renderer = inject(Renderer2);
+    private readonly renderer = inject(Renderer2);
+    private readonly contextMenuService = inject(ContextMenuService);
 
     faAngleDown = faAngleDown;
 
@@ -36,6 +41,7 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
     readonly isCollapsed = signal<boolean>(false);
 
     readonly contentElement = viewChild<ElementRef>('content');
+    public readonly contextMenu = viewChild(ContextMenuComponent);
 
     readonly accountSelected = output<string>();
     readonly hashtagSelected = output<string>();
@@ -120,6 +126,22 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
         event.preventDefault();
         event.stopPropagation();
         this.isCollapsed.set(false);
+        return false;
+    }
+
+    copyLink(executeEvent: ContextMenuItemExecuteEvent): boolean {
+        const selBox = document.createElement('textarea');
+        selBox.style.position = 'fixed';
+        selBox.style.left = '0';
+        selBox.style.top = '0';
+        selBox.style.opacity = '0';
+        selBox.value = executeEvent.item;
+        document.body.appendChild(selBox);
+        selBox.focus();
+        selBox.select();
+        document.execCommand('copy');
+        document.body.removeChild(selBox);
+
         return false;
     }
 
@@ -352,6 +374,17 @@ export class DatabindedTextComponent implements OnInit, AfterViewInit {
                     event.preventDefault();
                     event.stopImmediatePropagation();
                     window.open(sanitizedLink, '_blank', 'noopener');
+                    return false;
+                });
+
+                this.renderer.listen(el, 'contextmenu', (event) => {
+                    this.contextMenuService.show.next({
+                        contextMenu: this.contextMenu(),
+                        event: event,
+                        item: sanitizedLink,
+                    });
+                    event.preventDefault();
+                    event.stopPropagation();
                     return false;
                 });
 
