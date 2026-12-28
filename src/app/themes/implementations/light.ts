@@ -30,6 +30,8 @@ export const lightTheme: Theme = {
         '--update-color': '#95e470',
         '--favorite-color': '#ffc16f',
         '--bookmarked-color': '#ff5050',
+        '--quote-notification-color': '#5098eb',
+        '--quote-edited-color': '#95e470',
 
         '--button-color': '#b3b3b3',
         '--button-color-hover': 'white',

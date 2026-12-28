@@ -283,6 +283,14 @@
     color: $favorite-color;
 }
 
+.quote {
+    color: $quote-notification-color;
+}
+
+.quote-edited {
+    color: $quote-edited-color;
+}
+
 .pinned {
     &__icon {
         position: absolute;

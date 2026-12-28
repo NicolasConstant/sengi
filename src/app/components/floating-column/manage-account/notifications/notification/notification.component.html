@@ -121,7 +121,20 @@
         ></app-status>
     }
 
-    @if (notification.status && notification.type !== 'mention' && notification.type !== 'update') {
+    @if (notification.status && notification.type === 'quote') {
+        <app-status
+            class="stream__status"
+            [statusWrapper]="notification.status"
+            [notificationAccount]="notification.account"
+            [notificationType]="notification.type"
+            [context]="'notifications'"
+            (browseAccountEvent)="browseAccount($event)"
+            (browseHashtagEvent)="browseHashtag($event)"
+            (browseThreadEvent)="browseThread($event)"
+        ></app-status>
+    }
+
+    @if (notification.status && notification.type !== 'mention' && notification.type !== 'update' && notification.type !== 'quote') {
         <app-status
             class="stream__status"
             [statusWrapper]="notification.status"

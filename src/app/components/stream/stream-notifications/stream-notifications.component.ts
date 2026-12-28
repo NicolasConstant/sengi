@@ -250,7 +250,7 @@ export class StreamNotificationsComponent extends BrowseBase implements OnInit, 
         this.mastodonService
             .getNotifications(
                 this.account,
-                ['follow', 'favourite', 'reblog', 'poll', 'follow_request', 'move', 'update'],
+                ['follow', 'favourite', 'reblog', 'poll', 'follow_request', 'move', 'update', 'quote', 'quoted_update'],
                 this.lastMentionId,
             )
             .then((result: Notification[]) => {
