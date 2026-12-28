@@ -51,8 +51,8 @@ You MUST update the `/src/sass/_variables.scss` file accordingly, when updating 
 
 ## Code Style
 
-- **Formatting**: Prettier (`.prettierrc`): 4-space indent, single quotes. The codebase was formatted at `printWidth: 140`, but the config was later set to `printWidth: 10000` to stop line wrapping — most files still carry 140-width formatting.
-- **Never run repo-wide `npm run format`**: with the current config it would collapse existing multi-line expressions across the codebase. Make targeted edits matching the surrounding file's style instead. `npm run format:check` is equally unusable — on a Windows checkout (`core.autocrlf=true`) it flags every file due to CRLF vs Prettier's LF default.
+- **Formatting**: Prettier (`.prettierrc`): 4-space indent, single quotes, `printWidth: 140`. Run `npm run format` to fix and `npm run format:check` to verify — both are safe repo-wide. Generated files (`src/environments/version.ts`, `src/app/tools/emoji-one.ts`), `src/assets/`, `docs/` and build outputs are excluded via `.prettierignore`.
+- **Line endings**: `endOfLine: "auto"` in `.prettierrc` — on Windows (`core.autocrlf=true`) the working tree is CRLF while the index is LF; this is expected. Never hand-normalize line endings.
 - **Equality/declarations**: `===`/`!==` (allow `== null`), prefer `const`
 - **Naming**: Components `PascalCaseComponent` / files kebab-case; CSS selectors `app-` prefix, kebab-case; enums `PascalCaseEnum` suffix
 - **Injected services**: mark `private readonly`

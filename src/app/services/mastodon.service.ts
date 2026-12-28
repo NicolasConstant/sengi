@@ -3,7 +3,25 @@ import { HttpHeaders, HttpClient, HttpResponse } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 
 import { ApiRoutes } from './models/api.settings';
-import { Account, Status, Results, Context, Relationship, Instance, Attachment, Notification, List, Poll, Emoji, Conversation, ScheduledStatus, Tag, Instancev2, Instancev1, Translation } from './models/mastodon.interfaces';
+import {
+    Account,
+    Status,
+    Results,
+    Context,
+    Relationship,
+    Instance,
+    Attachment,
+    Notification,
+    List,
+    Poll,
+    Emoji,
+    Conversation,
+    ScheduledStatus,
+    Tag,
+    Instancev2,
+    Instancev1,
+    Translation,
+} from './models/mastodon.interfaces';
 import { AccountInfo } from '../states/accounts.state';
 import { StreamTypeEnum, StreamElement } from '../states/streams.state';
 
@@ -30,16 +48,32 @@ export class MastodonService {
 
     retrieveAccountDetails(account: AccountInfo): Promise<Account> {
         const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
-        return lastValueFrom(this.httpClient.get<Account>('https://' + account.instance + this.apiRoutes.getCurrentAccount, { headers: headers }));
+        return lastValueFrom(
+            this.httpClient.get<Account>('https://' + account.instance + this.apiRoutes.getCurrentAccount, { headers: headers }),
+        );
     }
 
-    getTimeline(account: AccountInfo, type: StreamTypeEnum, max_id: string = null, since_id: string = null, limit: number = 20, tag: string = null, listId: string = null): Promise<Status[]> {
+    getTimeline(
+        account: AccountInfo,
+        type: StreamTypeEnum,
+        max_id: string = null,
+        since_id: string = null,
+        limit: number = 20,
+        tag: string = null,
+        listId: string = null,
+    ): Promise<Status[]> {
         const route = `https://${account.instance}${this.getTimelineRoute(type, max_id, since_id, limit, tag, listId)}`;
         const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<Status[]>(route, { headers: headers }));
     }
 
-    getConversations(account: AccountInfo, max_id: string = null, since_id: string = null, min_id = null, limit: number = 20): Promise<Conversation[]> {
+    getConversations(
+        account: AccountInfo,
+        max_id: string = null,
+        since_id: string = null,
+        min_id = null,
+        limit: number = 20,
+    ): Promise<Conversation[]> {
         let params = `?limit=${limit}`;
         if (max_id) params += `&max_id=${max_id}`;
         if (since_id) params += `&since_id=${since_id}`;
@@ -95,7 +129,17 @@ export class MastodonService {
         return origString.replace(regEx, '');
     }
 
-    postNewStatus(account: AccountInfo, status: string, visibility: VisibilityEnum, spoiler: string = null, in_reply_to_id: string = null, mediaIds: string[], poll: PollParameters = null, scheduled_at: string = null, lang: string = null): Promise<Status> {
+    postNewStatus(
+        account: AccountInfo,
+        status: string,
+        visibility: VisibilityEnum,
+        spoiler: string = null,
+        in_reply_to_id: string = null,
+        mediaIds: string[],
+        poll: PollParameters = null,
+        scheduled_at: string = null,
+        lang: string = null,
+    ): Promise<Status> {
         const url = `https://${account.instance}${this.apiRoutes.postNewStatus}`;
 
         const statusData = new StatusData();
@@ -145,7 +189,18 @@ export class MastodonService {
         return lastValueFrom(this.httpClient.post<Status>(url, statusData, { headers: headers }));
     }
 
-    editStatus(account: AccountInfo, statusId: string, status: string, visibility: VisibilityEnum, spoiler: string = null, in_reply_to_id: string = null, attachements: Attachment[], poll: PollParameters = null, scheduled_at: string = null, lang: string = null): Promise<Status> {
+    editStatus(
+        account: AccountInfo,
+        statusId: string,
+        status: string,
+        visibility: VisibilityEnum,
+        spoiler: string = null,
+        in_reply_to_id: string = null,
+        attachements: Attachment[],
+        poll: PollParameters = null,
+        scheduled_at: string = null,
+        lang: string = null,
+    ): Promise<Status> {
         const url = `https://${account.instance}${this.apiRoutes.editStatus.replace('{0}', statusId)}`;
 
         const statusData = new StatusData();
@@ -221,7 +276,16 @@ export class MastodonService {
         });
     }
 
-    getAccountStatuses(account: AccountInfo, targetAccountId: number, onlyMedia: boolean, onlyPinned: boolean, excludeReplies: boolean, maxId: string, sinceId: string, limit: number = 20): Promise<Status[]> {
+    getAccountStatuses(
+        account: AccountInfo,
+        targetAccountId: number,
+        onlyMedia: boolean,
+        onlyPinned: boolean,
+        excludeReplies: boolean,
+        maxId: string,
+        sinceId: string,
+        limit: number = 20,
+    ): Promise<Status[]> {
         const route = `https://${account.instance}${this.apiRoutes.getAccountStatuses}`.replace('{0}', targetAccountId.toString());
         let params = `?only_media=${onlyMedia}&pinned=${onlyPinned}&exclude_replies=${excludeReplies}&limit=${limit}`;
 
@@ -425,7 +489,15 @@ export class MastodonService {
         return lastValueFrom(this.httpClient.put<Attachment>(route, input, { headers: headers }));
     }
 
-    getNotifications(account: AccountInfo, excludeTypes: ('follow' | 'favourite' | 'reblog' | 'mention' | 'poll' | 'follow_request' | 'move' | 'update' | 'quote' | 'quoted_update')[] = null, maxId: string = null, sinceId: string = null, limit: number = 15): Promise<Notification[]> {
+    getNotifications(
+        account: AccountInfo,
+        excludeTypes: (
+            'follow' | 'favourite' | 'reblog' | 'mention' | 'poll' | 'follow_request' | 'move' | 'update' | 'quote' | 'quoted_update'
+        )[] = null,
+        maxId: string = null,
+        sinceId: string = null,
+        limit: number = 15,
+    ): Promise<Notification[]> {
         let route = `https://${account.instance}${this.apiRoutes.getNotifications}?limit=${limit}`;
 
         if (maxId) {
@@ -631,7 +703,13 @@ export class MastodonService {
         return lastValueFrom(this.httpClient.delete<ScheduledStatus>(route, { headers: headers }));
     }
 
-    getFollowers(account: AccountInfo, targetAccountId: number, maxId: string, sinceId: string, limit: number = 40): Promise<FollowingResult> {
+    getFollowers(
+        account: AccountInfo,
+        targetAccountId: number,
+        maxId: string,
+        sinceId: string,
+        limit: number = 40,
+    ): Promise<FollowingResult> {
         const route = `https://${account.instance}${this.apiRoutes.getFollowers}`.replace('{0}', targetAccountId.toString());
 
         let params = `?limit=${limit}`;
@@ -639,20 +717,28 @@ export class MastodonService {
         if (sinceId) params += `&since_id=${sinceId}`;
 
         const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
-        return lastValueFrom(this.httpClient.get<Account[]>(route + params, { headers: headers, observe: 'response' })).then((res: HttpResponse<Account[]>) => {
-            const link = res.headers.get('Link');
-            let lastId = null;
-            if (link) {
-                const maxId = link.split('max_id=')[1];
-                if (maxId) {
-                    lastId = maxId.split('>;')[0];
+        return lastValueFrom(this.httpClient.get<Account[]>(route + params, { headers: headers, observe: 'response' })).then(
+            (res: HttpResponse<Account[]>) => {
+                const link = res.headers.get('Link');
+                let lastId = null;
+                if (link) {
+                    const maxId = link.split('max_id=')[1];
+                    if (maxId) {
+                        lastId = maxId.split('>;')[0];
+                    }
                 }
-            }
-            return new FollowingResult(lastId, res.body);
-        });
+                return new FollowingResult(lastId, res.body);
+            },
+        );
     }
 
-    getFollowing(account: AccountInfo, targetAccountId: number, maxId: string, sinceId: string, limit: number = 40): Promise<FollowingResult> {
+    getFollowing(
+        account: AccountInfo,
+        targetAccountId: number,
+        maxId: string,
+        sinceId: string,
+        limit: number = 40,
+    ): Promise<FollowingResult> {
         const route = `https://${account.instance}${this.apiRoutes.getFollowing}`.replace('{0}', targetAccountId.toString());
 
         let params = `?limit=${limit}`;
@@ -660,17 +746,19 @@ export class MastodonService {
         if (sinceId) params += `&since_id=${sinceId}`;
 
         const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
-        return lastValueFrom(this.httpClient.get<Account[]>(route + params, { headers: headers, observe: 'response' })).then((res: HttpResponse<Account[]>) => {
-            const link = res.headers.get('Link');
-            let lastId = null;
-            if (link) {
-                const maxId = link.split('max_id=')[1];
-                if (maxId) {
-                    lastId = maxId.split('>;')[0];
+        return lastValueFrom(this.httpClient.get<Account[]>(route + params, { headers: headers, observe: 'response' })).then(
+            (res: HttpResponse<Account[]>) => {
+                const link = res.headers.get('Link');
+                let lastId = null;
+                if (link) {
+                    const maxId = link.split('max_id=')[1];
+                    if (maxId) {
+                        lastId = maxId.split('>;')[0];
+                    }
                 }
-            }
-            return new FollowingResult(lastId, res.body);
-        });
+                return new FollowingResult(lastId, res.body);
+            },
+        );
     }
 
     authorizeFollowRequest(account: AccountInfo, id: number): Promise<Relationship> {
@@ -688,7 +776,9 @@ export class MastodonService {
     }
 
     revokeQuote(account: AccountInfo, quotedStatusId: string, quotingStatusId: string): Promise<Status> {
-        const route = `https://${account.instance}${this.apiRoutes.revokeQuote}`.replace('{0}', quotedStatusId).replace('{1}', quotingStatusId);
+        const route = `https://${account.instance}${this.apiRoutes.revokeQuote}`
+            .replace('{0}', quotedStatusId)
+            .replace('{1}', quotingStatusId);
 
         const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.post<Status>(route, null, { headers: headers }));

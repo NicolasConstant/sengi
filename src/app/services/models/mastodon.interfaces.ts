@@ -220,12 +220,30 @@ export interface FilterResult {
 }
 
 export interface Quote {
-    state: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
+    state:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'revoked'
+        | 'deleted'
+        | 'unauthorized'
+        | 'blocked_account'
+        | 'blocked_domain'
+        | 'muted_account';
     quoted_status: Status;
 }
 
 export interface ShallowQuote {
-    state: 'pending' | 'accepted' | 'rejected' | 'revoked' | 'deleted' | 'unauthorized' | 'blocked_account' | 'blocked_domain' | 'muted_account';
+    state:
+        | 'pending'
+        | 'accepted'
+        | 'rejected'
+        | 'revoked'
+        | 'deleted'
+        | 'unauthorized'
+        | 'blocked_account'
+        | 'blocked_domain'
+        | 'muted_account';
     quoted_status_id: string;
 }
 

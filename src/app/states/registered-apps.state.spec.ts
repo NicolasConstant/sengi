@@ -30,7 +30,9 @@ describe('RegisteredAppsState', () => {
     }
 
     it('removes only the app matching the given instance', async () => {
-        await firstValueFrom(store.dispatch([new AddRegisteredApp(createAppInfo('instance.one')), new AddRegisteredApp(createAppInfo('instance.two'))]));
+        await firstValueFrom(
+            store.dispatch([new AddRegisteredApp(createAppInfo('instance.one')), new AddRegisteredApp(createAppInfo('instance.two'))]),
+        );
 
         await firstValueFrom(store.dispatch([new RemoveRegisteredApp('instance.one')]));
 

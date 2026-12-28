@@ -125,7 +125,15 @@ export class SettingsArchiveService {
         }
 
         const encryption = envelope.encryption;
-        const isEncryptionValid = encryption.cipher === 'aes-256-gcm' && encryption.kdf === 'scrypt' && !!encryption.N && !!encryption.r && !!encryption.p && !!encryption.salt && !!encryption.iv && !!envelope.payload;
+        const isEncryptionValid =
+            encryption.cipher === 'aes-256-gcm' &&
+            encryption.kdf === 'scrypt' &&
+            !!encryption.N &&
+            !!encryption.r &&
+            !!encryption.p &&
+            !!encryption.salt &&
+            !!encryption.iv &&
+            !!envelope.payload;
 
         if (!isEncryptionValid) {
             throw new UnsupportedArchiveError('The archive contains unsupported encryption parameters.');

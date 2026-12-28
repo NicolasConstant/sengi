@@ -20,7 +20,8 @@
                     <span class="add-to-list__target--display-name">{{ targetAccount().display_name }}</span>
                     <span class="add-to-list__target--acct">@{{ targetAccount().acct }}</span>
                     @if (note()) {
-                        <app-databinded-text class="add-to-list__target--note" [textIsSelectable]="false" [text]="note()"> </app-databinded-text>
+                        <app-databinded-text class="add-to-list__target--note" [textIsSelectable]="false" [text]="note()">
+                        </app-databinded-text>
                     }
                 </div>
             </div>

@@ -35,7 +35,9 @@ describe('MastodonService', () => {
     it('fetches notifications excluding quote types', async () => {
         const promise = service.getNotifications(account, ['quote', 'quoted_update']);
 
-        const req = backend.expectOne((request) => request.url.startsWith('https://test.social/api/v1/notifications') && request.method === 'GET');
+        const req = backend.expectOne(
+            (request) => request.url.startsWith('https://test.social/api/v1/notifications') && request.method === 'GET',
+        );
 
         expect(req.request.url).toContain('limit=15');
         expect(req.request.url).toContain('exclude_types[]=quote');

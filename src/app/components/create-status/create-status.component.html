@@ -30,7 +30,11 @@
             href
             (click)="onAccountContextMenu($event)"
         >
-            <img class="status-editor__account--avatar" src="{{ selectedAccountAvatar() || 'assets/img/avatar-not-found.png' }}" alt="posting account avatar" />
+            <img
+                class="status-editor__account--avatar"
+                src="{{ selectedAccountAvatar() || 'assets/img/avatar-not-found.png' }}"
+                alt="posting account avatar"
+            />
         </a>
     }
 
@@ -181,7 +185,11 @@
         <ng-template appContextMenuItem passive="true">
             @for (a of accounts(); track a.id) {
                 <a class="context-menu-account" (click)="selectAccount(a); accountContextMenu.closeAll()">
-                    <img class="context-menu-account__avatar" src="{{ accountAvatars()[a.id] || 'assets/img/avatar-not-found.png' }}" alt="" />
+                    <img
+                        class="context-menu-account__avatar"
+                        src="{{ accountAvatars()[a.id] || 'assets/img/avatar-not-found.png' }}"
+                        alt=""
+                    />
                     {{ a.username }}@{{ a.instance }}
                 </a>
             }

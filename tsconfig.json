@@ -18,8 +18,5 @@
         "baseUrl": "./"
     },
     "files": [],
-    "references": [
-        { "path": "./src/tsconfig.app.json" },
-        { "path": "./src/tsconfig.spec.json" }
-    ]
+    "references": [{ "path": "./src/tsconfig.app.json" }, { "path": "./src/tsconfig.spec.json" }]
 }

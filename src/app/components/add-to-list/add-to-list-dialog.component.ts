@@ -132,7 +132,9 @@ export class AddToListDialogComponent implements OnInit, OnDestroy {
         const isMemberAfterToggle = !listWrapper.isMember;
         actionPromise
             .then(() => {
-                this.lists.update((arr) => arr.map((x) => (x.list.listId === listWrapper.list.listId ? { ...x, isMember: isMemberAfterToggle } : x)));
+                this.lists.update((arr) =>
+                    arr.map((x) => (x.list.listId === listWrapper.list.listId ? { ...x, isMember: isMemberAfterToggle } : x)),
+                );
                 //this.notificationService.notify(null, 200, isMemberAfterToggle ? 'Added to list' : 'Removed from list', false);
             })
             .catch((err) => {
@@ -215,7 +217,9 @@ export class AddToListDialogComponent implements OnInit, OnDestroy {
         return this.mastodonService.getRelationships(account, [target]).then((relationships: Relationship[]) => {
             const relationship = relationships.find((x) => x.id === target.id);
             if (!relationship || relationship.following) return Promise.resolve(true);
-            return this.mastodonService.follow(account, target).then(() => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1500)));
+            return this.mastodonService
+                .follow(account, target)
+                .then(() => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), 1500)));
         });
     }
 

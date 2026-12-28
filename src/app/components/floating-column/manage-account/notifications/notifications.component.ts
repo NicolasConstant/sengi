@@ -63,10 +63,12 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
         this.notifications.set([]);
         this.userNotificationService.markNotificationAsRead(this.account.info);
 
-        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
-            this.processNewNotifications(userNotifications);
-            if (this.notifications().length < 20) this.scrolledToBottom();
-        });
+        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe(
+            (userNotifications: UserNotification[]) => {
+                this.processNewNotifications(userNotifications);
+                if (this.notifications().length < 20) this.scrolledToBottom();
+            },
+        );
     }
 
     private processNewNotifications(userNotifications: UserNotification[]) {

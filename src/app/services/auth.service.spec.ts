@@ -63,7 +63,9 @@ describe('AuthService', () => {
         expect(req.request.method).toBe('POST');
         expect(req.request.urlWithParams).toBe('https://instance.test/oauth/token');
         expect(req.request.detectContentTypeHeader()).toBe('application/x-www-form-urlencoded;charset=UTF-8');
-        expect(req.request.body.toString()).toBe('client_id=client-id&client_secret=client-secret&grant_type=client_credentials&scope=read');
+        expect(req.request.body.toString()).toBe(
+            'client_id=client-id&client_secret=client-secret&grant_type=client_credentials&scope=read',
+        );
 
         req.flush({ access_token: 'app-level-access' } as TokenData);
 

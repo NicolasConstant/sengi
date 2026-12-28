@@ -111,7 +111,10 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     }
 
     private isSelectedAccount(selectedAccount: AccountInfo, account: Account): boolean {
-        return selectedAccount.username.toLowerCase() === account.username.toLowerCase() && selectedAccount.instance.toLowerCase() === account.url.replace('https://', '').split('/')[0].toLowerCase();
+        return (
+            selectedAccount.username.toLowerCase() === account.username.toLowerCase() &&
+            selectedAccount.instance.toLowerCase() === account.url.replace('https://', '').split('/')[0].toLowerCase()
+        );
     }
 
     private checkQuoteRevocation(selectedAccount: AccountInfo): void {
@@ -335,7 +338,9 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     }
 
     blockDomain(): boolean {
-        const response = confirm(`Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`);
+        const response = confirm(
+            `Are you really sure you want to block the entire ${this.domain()} domain? You will not see content from that domain in any public timelines or your notifications. Your followers from that domain will be removed.`,
+        );
 
         if (response) {
             const acc = this.toolsService.getSelectedAccounts()[0];
@@ -488,9 +493,17 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
                 return false;
             }
 
-            revokePromise = Promise.all([this.resolveStatusForAccount(selectedAccount, displayedQuotingStatus), this.searchStatusByUrl(selectedAccount, quotedStatusUrl)]).then(([quotingStatus, quotedStatus]: [Status, Status]) => {
+            revokePromise = Promise.all([
+                this.resolveStatusForAccount(selectedAccount, displayedQuotingStatus),
+                this.searchStatusByUrl(selectedAccount, quotedStatusUrl),
+            ]).then(([quotingStatus, quotedStatus]: [Status, Status]) => {
                 if (!quotingStatus || !quotedStatus) {
-                    this.notificationService.notify(null, null, 'Revoke quote failed: the statuses cannot be resolved for the selected account.', true);
+                    this.notificationService.notify(
+                        null,
+                        null,
+                        'Revoke quote failed: the statuses cannot be resolved for the selected account.',
+                        true,
+                    );
                     return null;
                 }
                 return this.mastodonService.revokeQuote(selectedAccount, quotedStatus.id, quotingStatus.id);

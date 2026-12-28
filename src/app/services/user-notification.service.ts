@@ -59,7 +59,13 @@ export class UserNotificationService {
 
     private startFetchingNotifications(account: AccountInfo) {
         const getMentionsPromise = this.mastodonService
-            .getNotifications(account, ['favourite', 'follow', 'reblog', 'poll', 'follow_request', 'move', 'update', 'quote', 'quoted_update'], null, null, 10)
+            .getNotifications(
+                account,
+                ['favourite', 'follow', 'reblog', 'poll', 'follow_request', 'move', 'update', 'quote', 'quoted_update'],
+                null,
+                null,
+                10,
+            )
             .then((notifications: Notification[]) => {
                 notifications = notifications.filter((x) => x.status !== null);
 
@@ -80,7 +86,15 @@ export class UserNotificationService {
 
         Promise.all([getMentionsPromise, getNotificationPromise])
             .then(() => {
-                const streamElement = new StreamElement(StreamTypeEnum.personnal, 'activity', account.id, null, null, null, account.instance);
+                const streamElement = new StreamElement(
+                    StreamTypeEnum.personnal,
+                    'activity',
+                    account.id,
+                    null,
+                    null,
+                    null,
+                    account.instance,
+                );
 
                 const streaming = this.streamingService.getStreaming(account, streamElement);
                 streaming.statusUpdateSubjet.subscribe((notification: StatusUpdate) => {
@@ -174,7 +188,12 @@ export class UserNotificationService {
         return new Date(lastNotification.created_at) > new Date(lastCreationDate);
     }
 
-    private analyseNotifications(account: AccountInfo, userNotification: UserNotification, newNotifications: Notification[], type: NotificationTypeEnum): UserNotification {
+    private analyseNotifications(
+        account: AccountInfo,
+        userNotification: UserNotification,
+        newNotifications: Notification[],
+        type: NotificationTypeEnum,
+    ): UserNotification {
         const lastNotificationId = newNotifications[newNotifications.length - 1].id;
 
         const accountSettings = this.settingsService.getAccountSettings(account);
@@ -183,11 +202,17 @@ export class UserNotificationService {
             userNotification.lastMentionsId = lastNotificationId;
             // let status = newNotifications.map(x => x.status);
             userNotification.mentions = [...newNotifications, ...userNotification.mentions];
-            userNotification.hasNewMentions = this.hasNewNotifications(userNotification.mentions[0], accountSettings.lastMentionCreationDate);
+            userNotification.hasNewMentions = this.hasNewNotifications(
+                userNotification.mentions[0],
+                accountSettings.lastMentionCreationDate,
+            );
         } else {
             userNotification.lastNotificationsId = lastNotificationId;
             userNotification.notifications = [...newNotifications, ...userNotification.notifications];
-            userNotification.hasNewNotifications = this.hasNewNotifications(userNotification.notifications[0], accountSettings.lastNotificationCreationDate);
+            userNotification.hasNewNotifications = this.hasNewNotifications(
+                userNotification.notifications[0],
+                accountSettings.lastNotificationCreationDate,
+            );
         }
 
         // Set settings if needed
@@ -196,7 +221,11 @@ export class UserNotificationService {
             this.settingsService.saveAccountSettings(accountSettings);
         }
 
-        if (type === NotificationTypeEnum.UserNotification && !accountSettings.lastNotificationCreationDate && newNotifications.length > 0) {
+        if (
+            type === NotificationTypeEnum.UserNotification &&
+            !accountSettings.lastNotificationCreationDate &&
+            newNotifications.length > 0
+        ) {
             accountSettings.lastNotificationCreationDate = newNotifications[0].created_at;
             this.settingsService.saveAccountSettings(accountSettings);
         }
@@ -243,7 +272,12 @@ export class UserNotificationService {
     }
 
     getAllNotificationSounds(): NotificationSoundDefinition[] {
-        const defs: NotificationSoundDefinition[] = [new NotificationSoundDefinition('0', 'assets/audio/all-eyes-on-me.mp3', 'All eyes on me'), new NotificationSoundDefinition('1', 'assets/audio/exquisite.mp3', 'Exquisite'), new NotificationSoundDefinition('2', 'assets/audio/appointed.mp3', 'Appointed'), new NotificationSoundDefinition('3', 'assets/audio/boop.mp3', 'Mastodon boop')];
+        const defs: NotificationSoundDefinition[] = [
+            new NotificationSoundDefinition('0', 'assets/audio/all-eyes-on-me.mp3', 'All eyes on me'),
+            new NotificationSoundDefinition('1', 'assets/audio/exquisite.mp3', 'Exquisite'),
+            new NotificationSoundDefinition('2', 'assets/audio/appointed.mp3', 'Appointed'),
+            new NotificationSoundDefinition('3', 'assets/audio/boop.mp3', 'Mastodon boop'),
+        ];
         return defs;
     }
 }

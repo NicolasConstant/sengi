@@ -26,7 +26,14 @@ describe('AddToListDialogComponent', () => {
         display_name: 'Sengi',
         note: '<p>a multi-account Mastodon/Pleroma desktop client :sengi:</p>',
         avatar: '',
-        emojis: [{ shortcode: 'sengi', url: 'https://sengi.social/sengi.png', static_url: 'https://sengi.social/sengi.png', visible_in_picker: true }],
+        emojis: [
+            {
+                shortcode: 'sengi',
+                url: 'https://sengi.social/sengi.png',
+                static_url: 'https://sengi.social/sengi.png',
+                visible_in_picker: true,
+            },
+        ],
     } as unknown as Account;
 
     beforeEach(async () => {

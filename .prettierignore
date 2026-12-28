@@ -1,6 +1,11 @@
 node_modules/
 dist/
 release/
+coverage/
 .angular/
+.opencode/
 docs/
+src/assets/
+src/environments/version.ts
+src/app/tools/emoji-one.ts
 package-lock.json
