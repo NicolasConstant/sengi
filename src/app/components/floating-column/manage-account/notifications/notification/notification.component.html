@@ -121,7 +121,33 @@
         ></app-status>
     }
 
-    @if (notification.status && notification.type !== 'mention' && notification.type !== 'update') {
+    @if (notification.status && notification.type === 'quote') {
+        <app-status
+            class="stream__status"
+            [statusWrapper]="notification.status"
+            [notificationAccount]="notification.account"
+            [notificationType]="notification.type"
+            [context]="'notifications'"
+            (browseAccountEvent)="browseAccount($event)"
+            (browseHashtagEvent)="browseHashtag($event)"
+            (browseThreadEvent)="browseThread($event)"
+        ></app-status>
+        @if (!quoteRevoked()) {
+            <div class="quote-revocation">
+                <a
+                    href
+                    title="Revoke quote"
+                    class="quote-revocation__link"
+                    [class.quote-revocation__link--working]="quoteRevocationWorking()"
+                    (click)="revokeQuote()"
+                >
+                    <fa-icon class="quote-revocation__icon" [icon]="faBan"></fa-icon>
+                </a>
+            </div>
+        }
+    }
+
+    @if (notification.status && notification.type !== 'mention' && notification.type !== 'update' && notification.type !== 'quote') {
         <app-status
             class="stream__status"
             [statusWrapper]="notification.status"

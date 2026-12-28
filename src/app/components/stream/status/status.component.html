@@ -86,6 +86,42 @@
                 <div class="notification--label">A poll you have voted in has ended</div>
             </div>
         }
+        @if (notificationType() === 'quote') {
+            <div>
+                <div class="notification--icon">
+                    <fa-icon class="quote" [icon]="faQuoteRight"></fa-icon>
+                </div>
+                <div class="notification--label">
+                    <a
+                        href
+                        class="notification--link"
+                        title="{{ notificationAccount.acct }}"
+                        (click)="openAccount(notificationAccount)"
+                        (auxclick)="openUrl(notificationAccount.url)"
+                        innerHTML="{{ notificationAccount | accountEmoji }}"
+                    ></a>
+                    quoted your status
+                </div>
+            </div>
+        }
+        @if (notificationType() === 'quoted_update') {
+            <div>
+                <div class="notification--icon">
+                    <fa-icon class="quote-edited" [icon]="faQuoteLeft"></fa-icon>
+                </div>
+                <div class="notification--label">
+                    <a
+                        href
+                        class="notification--link"
+                        title="{{ notificationAccount.acct }}"
+                        (click)="openAccount(notificationAccount)"
+                        (auxclick)="openUrl(notificationAccount.url)"
+                        innerHTML="{{ notificationAccount | accountEmoji }}"
+                    ></a>
+                    edited the status you quoted
+                </div>
+            </div>
+        }
         <div class="status">
             <a href class="status__navigation" title="open status" (click)="textSelected()"> </a>
             <div [ngClass]="{ 'notification--status': notificationAccount }">

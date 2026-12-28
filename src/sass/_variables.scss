@@ -17,6 +17,8 @@
     --update-color: #95e470;
     --favorite-color: #ffc16f;
     --bookmarked-color: #ff5050;
+    --quote-notification-color: #5098eb;
+    --quote-edited-color: #95e470;
     --button-color: #b3b3b3;
     --button-color-hover: white;
     --button-border-color: #303957;
@@ -315,6 +317,8 @@ $boost-color: var(--boost-color);
 $update-color: var(--update-color);
 $favorite-color: var(--favorite-color);
 $bookmarked-color: var(--bookmarked-color);
+$quote-notification-color: var(--quote-notification-color);
+$quote-edited-color: var(--quote-edited-color);
 
 // Block dispositions
 $scroll-bar-width: 8px;

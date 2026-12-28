@@ -63,12 +63,10 @@ export class NotificationsComponent extends BrowseBase implements OnInit, OnDest
         this.notifications.set([]);
         this.userNotificationService.markNotificationAsRead(this.account.info);
 
-        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe(
-            (userNotifications: UserNotification[]) => {
-                this.processNewNotifications(userNotifications);
-                if (this.notifications().length < 20) this.scrolledToBottom();
-            },
-        );
+        this.userNotificationServiceSub = this.userNotificationService.userNotifications.subscribe((userNotifications: UserNotification[]) => {
+            this.processNewNotifications(userNotifications);
+            if (this.notifications().length < 20) this.scrolledToBottom();
+        });
     }
 
     private processNewNotifications(userNotifications: UserNotification[]) {
@@ -155,6 +153,8 @@ export class NotificationWrapper {
             case 'favourite':
             case 'poll':
             case 'update':
+            case 'quote':
+            case 'quoted_update':
                 this.status = new StatusWrapper(notification.status, provider, applyCw, hideStatus);
                 break;
         }
@@ -171,5 +171,5 @@ export class NotificationWrapper {
     account: Account;
     target: Account;
     status: StatusWrapper;
-    type: 'mention' | 'reblog' | 'favourite' | 'follow' | 'poll' | 'follow_request' | 'move' | 'update';
+    type: 'mention' | 'reblog' | 'favourite' | 'follow' | 'poll' | 'follow_request' | 'move' | 'update' | 'quote' | 'quoted_update';
 }
