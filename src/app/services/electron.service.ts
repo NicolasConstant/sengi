@@ -22,8 +22,6 @@ export class MyElectronService {
         } catch (err) {
             console.error(err);
         }
-
-        this.detectLang('ceci est une phrase');
     }
 
     setLang(lang: string) {
