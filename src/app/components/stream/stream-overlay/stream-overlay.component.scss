@@ -20,7 +20,7 @@ $header-content-height: 40px;
     }
 
     &__content-wrapper {
-        transition: all 0.2s;
+        transition: opacity 0.2s;
         position: absolute;
         inset: $header-content-height 0 0 0;
         z-index: 1;

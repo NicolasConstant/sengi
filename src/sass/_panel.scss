@@ -20,17 +20,16 @@
 }
 
 .sliding-column {
-    transition: all 0.25s;
+    transition: transform 0.25s;
     transition-timing-function: ease-out;
     width: calc(2 * #{$stream-column-width});
     height: calc(100%);
     position: relative;
-    left: 0;
+    will-change: transform;
 
     &__right-display {
         transition-timing-function: ease-out;
-        position: relative;
-        left: -$stream-column-width;
+        transform: translateX(-$stream-column-width);
     }
 }
 
