@@ -119,6 +119,28 @@ $link-hover-color: rgb(250, 164, 36);;
             background-color: $link-hover-color;
         }
     }
+
+    &__flatpak {
+        display: inline-block;
+        width: 34px;
+        height: 38px;
+        vertical-align: middle;
+        position: relative;
+        top: -3px;
+    }
+
+    &--arch {
+        position: relative;
+    }
+
+    &__arch-tag {
+        position: absolute;
+        right: 4px;
+        bottom: 3px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1;
+    }
 }
 
 .fa-apple {

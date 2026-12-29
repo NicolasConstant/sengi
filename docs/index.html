@@ -48,8 +48,15 @@
                                 <a id="windows" href class="download-button" title="download client for windows">
                                     <i class="fab fa-windows"></i>
                                 </a>
-                                <a id="mac" href class="download-button" title="download client for mac">
+                                <a id="mac-x64" href class="download-button download-button--arch"
+                                    title="download client for mac (Intel)">
                                     <i class="fab fa-apple"></i>
+                                    <span class="download-button__arch-tag">x64</span>
+                                </a>
+                                <a id="mac-arm64" href class="download-button download-button--arch"
+                                    title="download client for mac (Apple Silicon)">
+                                    <i class="fab fa-apple"></i>
+                                    <span class="download-button__arch-tag">arm64</span>
                                 </a>
                                 <a id="deb" href class="download-button"
                                     title="download client for debian-based distrib">
@@ -58,6 +65,17 @@
                                 <a id="appimage" href class="download-button"
                                     title="download client for linux (AppImage)">
                                     <i class="fab fa-linux"></i>
+                                </a>
+                                <a id="flatpak" href class="download-button"
+                                    title="download client for linux (Flatpak)">
+                                    <svg class="download-button__flatpak" xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 44.148 50" fill="currentColor">
+                                        <path
+                                            d="M42.69 13.414v23.228L22.573 48.256V25.028z" />
+                                        <path d="M22.574 25.028V1.801L2.458 13.414z" />
+                                        <path
+                                            d="M3.358 10.056A6.709 6.709 0 000 15.873v18.31A6.709 6.709 0 003.358 40l15.858 9.155a6.71 6.71 0 006.716 0L41.79 40a6.709 6.709 0 003.358-5.816V15.873a6.709 6.709 0 00-3.358-5.817L25.932.901a6.71 6.71 0 00-6.716 0zM23.474 5.16l15.857 9.155c.555.32.9.919.9 1.559v18.31c0 .64-.345 1.24-.9 1.56l-15.857 9.155c-.555.32-1.246.32-1.8 0L5.816 35.742c-.554-.32-.9-.918-.9-1.558V15.873c0-.64.346-1.239.9-1.559L21.674 5.16a1.807 1.807 0 011.8 0z" />
+                                    </svg>
                                 </a>
                                 <a href="https://snapcraft.io/sengi" title="use Snap Store for linux">
                                     <img src="images/snap-store-white.png" />
@@ -264,9 +282,11 @@
             htmlElectronVersion.textContent = `(${electronVersion})`;
 
             document.getElementById('windows').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-win.exe`;
-            document.getElementById('mac').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-mac.dmg`;
+            document.getElementById('mac-x64').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-mac-x64.dmg`;
+            document.getElementById('mac-arm64').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-mac-arm64.dmg`;
             document.getElementById('deb').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-linux.deb`;
             document.getElementById('appimage').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-linux.AppImage`;
+            document.getElementById('flatpak').href = `https://github.com/NicolasConstant/sengi-electron/releases/download/${electronVersion}/Sengi-${electronVersion.replace('v', '')}-linux.flatpak`;
 
 
             let userOs = getOS();            
