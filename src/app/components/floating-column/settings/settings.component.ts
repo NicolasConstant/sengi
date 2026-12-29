@@ -17,6 +17,7 @@ import {
 import { NotificationService } from '../../../services/notification.service';
 import { NavigationService } from '../../../services/navigation.service';
 import { SettingsService } from '../../../services/settings.service';
+import { MyElectronService } from '../../../services/electron.service';
 import { LanguageService } from '../../../services/language.service';
 import { ThemeService } from '../../../themes/theme.service';
 import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
@@ -33,6 +34,7 @@ import { WaitingAnimationComponent } from '../../waiting-animation/waiting-anima
 export class SettingsComponent implements OnInit, OnDestroy {
     private readonly languageService = inject(LanguageService);
     private readonly settingsService = inject(SettingsService);
+    private readonly electronService = inject(MyElectronService);
     private readonly navigationService = inject(NavigationService);
     private formBuilder = inject(FormBuilder);
     private serviceWorkersService = inject(ServiceWorkerService);
@@ -59,6 +61,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     readonly enableFreezeAvatarEnabled = signal<boolean>(false);
     readonly disableGifsAutoplayEnabled = signal<boolean>(false);
     readonly version = signal<string | undefined>(undefined);
+    readonly electronVersion = signal<string | undefined>(undefined);
 
     readonly hasPleromaAccount = signal<boolean>(false);
     readonly autoFollowOnListEnabled = signal<boolean>(false);
@@ -121,6 +124,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
         });
 
         this.version.set(environment.VERSION);
+
+        this.electronService
+            .getVersion()
+            .then((v) => {
+                if (v) this.electronVersion.set(v);
+            })
+            .catch((err) => console.error(err));
 
         const settings = this.settingsService.getSettings();
 

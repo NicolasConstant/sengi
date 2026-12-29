@@ -18,6 +18,16 @@
     display: block;
     padding: 0 5px;
 
+    &__values {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        column-gap: 5px;
+    }
+
+    &__value {
+        padding-left: 5px;
+    }
+
     &__link {
         color: var(--floating-column-settings-version);
 

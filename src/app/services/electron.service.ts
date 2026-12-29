@@ -45,6 +45,17 @@ export class MyElectronService {
             console.error(err);
         }
     }
+
+    getVersion(): Promise<string | undefined> {
+        try {
+            if ((<any>window).api) {
+                return (<any>window).api.invoke('getVersion');
+            }
+        } catch (err) {
+            console.error(err);
+        }
+        return Promise.resolve(undefined);
+    }
 }
 
 export class DetectedLang {

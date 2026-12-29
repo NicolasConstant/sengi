@@ -470,7 +470,14 @@
 
         <h4 class="panel__subtitle">About</h4>
         <p class="version">
-            Sengi version: {{ version() }}<br />
+            <span class="version__values">
+                <span>Sengi version:</span>
+                <span class="version__value">{{ version() }}</span>
+                @if (electronVersion()) {
+                    <span>Sengi Electron version:</span>
+                    <span class="version__value">{{ electronVersion() }}</span>
+                }
+            </span>
             <a href class="version__link" (click)="openTutorial()">open tutorial</a><br />
             <a href="assets/docs/privacy.html" class="version__link" target="_blank">imprint & privacy</a><br />
             <a href class="version__link" (click)="checkForUpdates()">check for updates</a>
