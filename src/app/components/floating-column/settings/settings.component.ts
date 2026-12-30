@@ -18,6 +18,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { NavigationService } from '../../../services/navigation.service';
 import { SettingsService } from '../../../services/settings.service';
 import { MyElectronService } from '../../../services/electron.service';
+import { ElectronUpdateService } from '../../../services/electron-update.service';
 import { LanguageService } from '../../../services/language.service';
 import { ThemeService } from '../../../themes/theme.service';
 import { Theme, ThemeTypeEnum } from '../../../themes/theme-common';
@@ -35,6 +36,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     private readonly languageService = inject(LanguageService);
     private readonly settingsService = inject(SettingsService);
     private readonly electronService = inject(MyElectronService);
+    private readonly electronUpdateService = inject(ElectronUpdateService);
     private readonly navigationService = inject(NavigationService);
     private formBuilder = inject(FormBuilder);
     private serviceWorkersService = inject(ServiceWorkerService);
@@ -62,6 +64,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     readonly disableGifsAutoplayEnabled = signal<boolean>(false);
     readonly version = signal<string | undefined>(undefined);
     readonly electronVersion = signal<string | undefined>(undefined);
+    readonly isElectron = signal<boolean>(false);
+
+    readonly disableElectronUpdatesNotificationEnabled = signal<boolean>(false);
 
     readonly hasPleromaAccount = signal<boolean>(false);
     readonly autoFollowOnListEnabled = signal<boolean>(false);
@@ -124,6 +129,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         });
 
         this.version.set(environment.VERSION);
+        this.isElectron.set(this.electronService.isElectron());
 
         this.electronService
             .getVersion()
@@ -191,6 +197,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.enableAltLabelEnabled.set(settings.enableAltLabel);
         this.enableFreezeAvatarEnabled.set(settings.enableFreezeAvatar);
         this.disableGifsAutoplayEnabled.set(settings.disableGifsAutoplay);
+        this.disableElectronUpdatesNotificationEnabled.set(settings.disableElectronUpdatesNotification);
     }
 
     ngOnDestroy(): void {
@@ -350,6 +357,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.settingsService.saveSettings(settings);
     }
 
+    onDisableElectronUpdatesNotificationChanged() {
+        const settings = this.settingsService.getSettings();
+        settings.disableElectronUpdatesNotification = this.disableElectronUpdatesNotificationEnabled();
+        this.settingsService.saveSettings(settings);
+    }
+
     onEnableAltLabelChanged() {
         this.notifyRestartNeeded();
         const settings = this.settingsService.getSettings();
@@ -430,14 +443,25 @@ export class SettingsComponent implements OnInit, OnDestroy {
     readonly isCheckingUpdates = signal<boolean>(false);
     checkForUpdates(): boolean {
         this.isCheckingUpdates.set(true);
-        this.serviceWorkersService
-            .checkForUpdates()
-            .catch((err) => {
+
+        const updateChecks: Promise<unknown>[] = [
+            this.serviceWorkersService.checkForUpdates().catch((err) => {
                 console.error(err);
-            })
-            .then(() => {
-                this.isCheckingUpdates.set(false);
-            });
+            }),
+        ];
+
+        if (this.isElectron()) {
+            updateChecks.push(
+                this.electronUpdateService.checkForUpdates(true).catch((err) => {
+                    console.error(err);
+                }),
+            );
+        }
+
+        Promise.all(updateChecks).then(() => {
+            this.isCheckingUpdates.set(false);
+        });
+
         return false;
     }
 

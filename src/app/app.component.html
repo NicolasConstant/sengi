@@ -21,6 +21,21 @@
     </div>
 }
 
+@if (showClientUpdateNotification()) {
+    <div class="client-update" [class.client-update__activated]="clientUpdateAvailable()">
+        <div class="client-update__display">
+            <div class="client-update__display--text">New client update available!</div>
+            <div class="client-update__display--versions">
+                {{ clientUpdateInfo().currentVersion }} → {{ clientUpdateInfo().newVersion }}
+            </div>
+            <a [href]="clientUpdateInfo().releaseUrl" target="_blank" class="client-update__display--browse" title="open the release page"
+                >Browse and Install</a
+            >
+            <a href class="client-update__display--skip" (click)="skipClientUpdateVersion()" title="skip this version">Skip version</a>
+        </div>
+    </div>
+}
+
 @if (enhancedTutorialActive()) {
     <div class="enhanced-tutorial" [class.enhanced-tutorial__visible]="enhancedTutorialVisible()">
         <app-tutorial-enhanced class="enhanced-tutorial__content" (closeEvent)="closeTutorial()"></app-tutorial-enhanced>

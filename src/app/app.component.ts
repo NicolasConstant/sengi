@@ -17,6 +17,7 @@ import { AuthService, CurrentAuthProcess } from './services/auth.service';
 import { MastodonWrapperService } from './services/mastodon-wrapper.service';
 import { TokenData, Account } from './services/models/mastodon.interfaces';
 import { NotificationService } from './services/notification.service';
+import { ElectronUpdateService, ElectronUpdateInfo } from './services/electron-update.service';
 import { AppInfo, RegisteredAppsStateModel, RemoveRegisteredApp } from './states/registered-apps.state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgClass } from '@angular/common';
@@ -54,6 +55,7 @@ import { StreamsSelectionFooterComponent } from './components/streams-selection-
 export class AppComponent implements OnInit, OnDestroy {
     private readonly router = inject(Router);
     private readonly notificationService = inject(NotificationService);
+    private readonly electronUpdateService = inject(ElectronUpdateService);
     private readonly store = inject(Store);
     private readonly mastodonService = inject(MastodonWrapperService);
     private readonly authService = inject(AuthService);
@@ -75,6 +77,10 @@ export class AppComponent implements OnInit, OnDestroy {
     readonly restartNotificationAvailable = signal<boolean | undefined>(undefined);
     readonly showRestartNotification = signal<boolean | undefined>(undefined);
 
+    readonly clientUpdateInfo = signal<ElectronUpdateInfo | undefined>(undefined);
+    readonly showClientUpdateNotification = signal<boolean | undefined>(undefined);
+    readonly clientUpdateAvailable = signal<boolean | undefined>(undefined);
+
     private authStorageKey: string = 'tempAuth';
 
     private columnEditorSub: Subscription;
@@ -85,6 +91,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private dragoverSub: Subscription;
     private paramsSub: Subscription;
     private restartNotificationSub: Subscription;
+    private clientUpdateSub: Subscription;
 
     @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
 
@@ -207,10 +214,18 @@ export class AppComponent implements OnInit, OnDestroy {
         });
 
         this.restartNotificationSub = this.notificationService.restartNotificationStream.subscribe((label: string) => {
-            if (label) {
+            if (label && !this.showClientUpdateNotification()) {
                 this.displayRestartNotification(label);
             }
         });
+
+        this.clientUpdateSub = this.electronUpdateService.clientUpdateStream.subscribe((info: ElectronUpdateInfo) => {
+            this.displayClientUpdateNotification(info);
+        });
+
+        setTimeout(() => {
+            this.electronUpdateService.checkForUpdates().catch((err) => console.error(err));
+        }, 1000);
     }
 
     readonly enhancedTutorialActive = signal<boolean>(false);
@@ -245,6 +260,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.dragoverSub.unsubscribe();
         this.paramsSub.unsubscribe();
         this.restartNotificationSub.unsubscribe();
+        this.clientUpdateSub.unsubscribe();
     }
 
     closeMedia() {
@@ -312,6 +328,33 @@ export class AppComponent implements OnInit, OnDestroy {
             this.showRestartNotification.set(false);
         }, 250);
 
+        return false;
+    }
+
+    displayClientUpdateNotification(info: ElectronUpdateInfo): boolean {
+        if (this.showRestartNotification()) {
+            this.closeRestartNotification();
+        }
+
+        this.clientUpdateInfo.set(info);
+        this.showClientUpdateNotification.set(true);
+        setTimeout(() => {
+            this.clientUpdateAvailable.set(true);
+        }, 200);
+
+        return false;
+    }
+
+    private closeClientUpdateNotification() {
+        this.clientUpdateAvailable.set(false);
+        setTimeout(() => {
+            this.showClientUpdateNotification.set(false);
+        }, 250);
+    }
+
+    skipClientUpdateVersion(): boolean {
+        this.electronUpdateService.skipVersion(this.clientUpdateInfo().newVersion);
+        this.closeClientUpdateNotification();
         return false;
     }
 
