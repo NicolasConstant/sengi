@@ -51,6 +51,12 @@
             }
         }
 
+        &--drag {
+            float: right;
+            margin: 3px 5px;
+            cursor: grab;
+        }
+
         &:hover {
             color: var(--font-color-primary-darker-20);
         }

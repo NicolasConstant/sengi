@@ -17,6 +17,32 @@
 
         // border: 1px solid greenyellow;
     }
+
+    &__drag-preview {
+        display: block;
+        padding: 10px 16px;
+        background-color: $column-header-background-color;
+        border: 1px solid var(--stream-column-border);
+        border-left: 4px solid $draggable-accent;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px var(--streams-shadow);
+        color: $status-primary-color;
+        font-size: 0.8em;
+        white-space: nowrap;
+        max-width: $stream-column-width;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    &__drag-placeholder {
+        height: calc(100%);
+        width: calc(#{$stream-column-width} + #{$stream-column-separator});
+        display: inline-block;
+        box-sizing: border-box;
+        border: 1px dashed var(--stream-column-border);
+        background-color: $column-color;
+        opacity: 0.5;
+    }
 }
 
 .flexcroll {

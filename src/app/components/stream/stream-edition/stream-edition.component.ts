@@ -2,7 +2,8 @@ import { Component, OnInit, ElementRef, ChangeDetectionStrategy, inject, input, 
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngxs/store';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronLeft, faChevronRight, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { CdkDragHandle } from '@angular/cdk/drag-drop';
+import { faChevronLeft, faChevronRight, faTimes, faGripVertical } from '@fortawesome/free-solid-svg-icons';
 
 import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream } from '../../../states/streams.state';
 
@@ -11,7 +12,7 @@ import { StreamElement, RemoveStream, MoveStreamUp, MoveStreamDown, UpdateStream
     templateUrl: './stream-edition.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./stream-edition.component.scss'],
-    imports: [FormsModule, FaIconComponent],
+    imports: [FormsModule, FaIconComponent, CdkDragHandle],
     host: { '(document:click)': 'clickout($event)' },
 })
 export class StreamEditionComponent implements OnInit {
@@ -21,6 +22,7 @@ export class StreamEditionComponent implements OnInit {
     faChevronLeft = faChevronLeft;
     faChevronRight = faChevronRight;
     faTimes = faTimes;
+    faGripVertical = faGripVertical;
 
     readonly hideBoosts = signal<boolean>(false);
     readonly hideReplies = signal<boolean>(false);

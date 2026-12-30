@@ -1,6 +1,15 @@
-<div class="main-display flexcroll">
+<div
+    class="main-display flexcroll"
+    cdkDropList
+    cdkScrollable
+    cdkDropListOrientation="horizontal"
+    [cdkDropListData]="streamElements$ | async"
+    (cdkDropListDropped)="onDrop($event)"
+>
     @for (s of streamElements$ | async; track s) {
-        <div class="main-display__stream-column" #stream>
+        <div class="main-display__stream-column" #stream cdkDrag [cdkDragData]="s">
+            <div class="main-display__drag-preview" *cdkDragPreview>{{ s.name.toUpperCase() }}</div>
+            <div class="main-display__drag-placeholder" *cdkDragPlaceholder></div>
             <app-stream [streamElement]="s"></app-stream>
         </div>
     }

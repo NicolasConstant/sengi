@@ -31,6 +31,11 @@ export class MoveStreamDown {
     constructor(public streamId: string) {}
 }
 
+export class ReorderStreams {
+    static readonly type = '[Streams] Reorder streams';
+    constructor(public streams: StreamElement[]) {}
+}
+
 export interface StreamsStateModel {
     streams: StreamElement[];
 }
@@ -106,6 +111,13 @@ export class StreamsState {
 
         ctx.patchState({
             streams: streamsCopy,
+        });
+    }
+
+    @Action(ReorderStreams)
+    ReorderStreams(ctx: StateContext<StreamsStateModel>, action: ReorderStreams) {
+        ctx.patchState({
+            streams: [...action.streams],
         });
     }
 }

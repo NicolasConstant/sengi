@@ -49,6 +49,9 @@
         >
             <fa-icon [icon]="faChevronRight"></fa-icon>
         </a>
+        <div class="stream-edition__button stream-edition__button--drag" cdkDragHandle title="drag to reorder">
+            <fa-icon [icon]="faGripVertical"></fa-icon>
+        </div>
         <a href (click)="moveLeft()" class="stream-edition__button stream-edition__button--move" title="move left">
             <fa-icon [icon]="faChevronLeft"></fa-icon>
         </a>

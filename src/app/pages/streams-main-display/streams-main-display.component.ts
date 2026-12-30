@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { Observable, Subscription } from 'rxjs';
-import { Select } from '@ngxs/store';
+import { Select, Store } from '@ngxs/store';
+import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag, CdkDragPreview, CdkDragPlaceholder } from '@angular/cdk/drag-drop';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import scrollIntoView from 'smooth-scroll-into-view-if-needed';
 
-import { StreamElement } from '../../states/streams.state';
+import { StreamElement, ReorderStreams } from '../../states/streams.state';
 import { NavigationService } from '../../services/navigation.service';
 import { StreamComponent } from '../../components/stream/stream.component';
 
@@ -13,10 +15,11 @@ import { StreamComponent } from '../../components/stream/stream.component';
     templateUrl: './streams-main-display.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./streams-main-display.component.scss'],
-    imports: [StreamComponent, AsyncPipe],
+    imports: [StreamComponent, AsyncPipe, CdkDropList, CdkDrag, CdkDragPreview, CdkDragPlaceholder, CdkScrollable],
 })
 export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
     private readonly navigationService = inject(NavigationService);
+    private readonly store = inject(Store);
 
     private readonly streamComponents = viewChildren(StreamComponent);
     @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
@@ -44,6 +47,14 @@ export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
                     this.streamComponents()[columnIndex].focus();
                 });
             }, 0);
+        }
+    }
+
+    onDrop(event: CdkDragDrop<StreamElement[]>) {
+        if (event.previousContainer === event.container) {
+            const streams = [...event.container.data];
+            moveItemInArray(streams, event.previousIndex, event.currentIndex);
+            this.store.dispatch([new ReorderStreams(streams)]);
         }
     }
 }
