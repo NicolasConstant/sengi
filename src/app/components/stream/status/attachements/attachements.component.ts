@@ -6,13 +6,14 @@ import { Attachment, PleromaAttachment } from '../../../../services/models/masto
 import { NavigationService } from '../../../../services/navigation.service';
 import { OpenMediaEvent } from '../../../../models/common.model';
 import { AttachementImageComponent } from './attachement-image/attachement-image.component';
+import { FreezeVideoOffscreenDirective } from '../../../../directives/freeze-video-offscreen.directive';
 
 @Component({
     selector: 'app-attachements',
     templateUrl: './attachements.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./attachements.component.scss'],
-    imports: [AttachementImageComponent, FaIconComponent],
+    imports: [AttachementImageComponent, FaIconComponent, FreezeVideoOffscreenDirective],
 })
 export class AttachementsComponent implements OnInit {
     private readonly navigationService = inject(NavigationService);

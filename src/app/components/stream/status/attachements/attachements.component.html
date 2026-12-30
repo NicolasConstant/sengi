@@ -65,7 +65,7 @@
 
 @if (videoAttachments().length > 0) {
     <div class="galery galery__hover">
-        <video #videoPlayer class="galery__video" role="application" loop>
+        <video #videoPlayer class="galery__video" role="application" loop appFreezeVideoOffscreen>
             <source src="{{ videoAttachments()[0].url }}" type="video/mp4" />
         </video>
         <div class="galery__play-control">

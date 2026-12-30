@@ -7,13 +7,14 @@ import { Attachment } from '../../../../../services/models/mastodon.interfaces';
 import { StatusWrapper } from '../../../../../models/common.model';
 import { OpenThreadEvent } from '../../../../../services/tools.service';
 import { EnsureHttpsPipe } from '../../../../../pipes/ensure-https.pipe';
+import { FreezeVideoOffscreenDirective } from '../../../../../directives/freeze-video-offscreen.directive';
 
 @Component({
     selector: 'app-attachement-image',
     templateUrl: './attachement-image.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./attachement-image.component.scss'],
-    imports: [FaIconComponent, EnsureHttpsPipe],
+    imports: [FaIconComponent, EnsureHttpsPipe, FreezeVideoOffscreenDirective],
 })
 export class AttachementImageComponent implements OnInit {
     private readonly settingsService = inject(SettingsService);

@@ -119,8 +119,48 @@ describe('MediaViewerComponent', () => {
 
         expect(component.currentIndex()).toBe(0);
     });
+
+    it('should preload all image attachments while only rendering the active video', () => {
+        const mixedAttachments = [
+            fakeAttachment('10', 'image'),
+            fakeAttachment('11', 'gifv'),
+            fakeAttachment('12', 'image'),
+            fakeAttachment('13', 'gifv'),
+        ];
+        fixture.componentRef.setInput('openedMediaEvent', new OpenMediaEvent(1, mixedAttachments, null));
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelectorAll('img').length).toBe(2);
+        expect(fixture.nativeElement.querySelectorAll('video').length).toBe(1);
+
+        component.next(fakeEvent());
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelectorAll('img').length).toBe(2);
+        expect(fixture.nativeElement.querySelectorAll('video').length).toBe(0);
+
+        component.next(fakeEvent());
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.querySelectorAll('img').length).toBe(2);
+        expect(fixture.nativeElement.querySelectorAll('video').length).toBe(1);
+    });
 });
 
 function fakeEvent(): any {
     return { stopPropagation: () => {} };
+}
+
+function fakeAttachment(id: string, type: 'image' | 'gifv'): Attachment {
+    return {
+        id,
+        type,
+        url: `http://fake.url/${id}`,
+        preview_url: '',
+        remote_url: '',
+        text_url: '',
+        meta: null,
+        description: '',
+        pleroma: null,
+    };
 }

@@ -30,7 +30,10 @@
                 class="galery__image--link galery__image--1"
                 role="application"
                 loop
-                muted
+                [muted]="true"
+                preload="none"
+                appFreezeVideoOffscreen
+                [resumeOnVisible]="false"
                 poster="{{ attachment.preview_url | ensureHttps }}"
                 (click)="attachmentSelected()"
                 (mouseenter)="playGif()"
@@ -44,7 +47,9 @@
                 class="galery__image--link galery__image--1"
                 role="application"
                 loop
+                [muted]="true"
                 autoplay
+                appFreezeVideoOffscreen
                 (click)="attachmentSelected()"
                 title="{{ attachment.description }}"
             >
