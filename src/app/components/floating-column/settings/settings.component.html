@@ -457,6 +457,23 @@
             <label class="noselect sub-section__label" for="disableGifsAutoplay">disable GIFs auto-play (play on hover)</label>
             <br />
 
+            @if (isElectron()) {
+                <input
+                    class="sub-section__checkbox"
+                    [ngModel]="disableElectronUpdatesNotificationEnabled()"
+                    (ngModelChange)="disableElectronUpdatesNotificationEnabled.set($event)"
+                    (change)="onDisableElectronUpdatesNotificationChanged()"
+                    type="checkbox"
+                    name="disableElectronUpdatesNotification"
+                    value="disableElectronUpdatesNotification"
+                    id="disableElectronUpdatesNotification"
+                />
+                <label class="noselect sub-section__label" for="disableElectronUpdatesNotification"
+                    >never show Electron Client updates</label
+                >
+                <br />
+            }
+
             reorder account's icons:
             <a href class="toogle-lock-icon-menu" (click)="toogleLockIconMenu()">
                 @if (iconMenuLocked) {

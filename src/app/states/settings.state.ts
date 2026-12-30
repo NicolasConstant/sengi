@@ -92,6 +92,9 @@ export class GlobalSettings {
     enableFreezeAvatar: boolean;
     disableGifsAutoplay: boolean;
 
+    disableElectronUpdatesNotification: boolean = false;
+    skippedElectronVersion: string = '';
+
     selectedTheme: number = 0;
 }
 
@@ -197,6 +200,8 @@ export class SettingsState {
         newSettings.enableAltLabel = oldSettings.enableAltLabel;
         newSettings.enableFreezeAvatar = oldSettings.enableFreezeAvatar;
         newSettings.disableGifsAutoplay = oldSettings.disableGifsAutoplay;
+        newSettings.disableElectronUpdatesNotification = oldSettings.disableElectronUpdatesNotification;
+        newSettings.skippedElectronVersion = oldSettings.skippedElectronVersion;
         newSettings.selectedTheme = oldSettings.selectedTheme;
 
         return newSettings;

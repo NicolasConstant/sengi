@@ -44,6 +44,10 @@ export class MyElectronService {
         }
     }
 
+    isElectron(): boolean {
+        return !!(<any>window).api;
+    }
+
     getVersion(): Promise<string | undefined> {
         try {
             if ((<any>window).api) {

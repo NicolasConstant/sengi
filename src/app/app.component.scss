@@ -167,6 +167,78 @@ app-streams-selection-footer {
     }
 }
 
+.client-update {
+    transition: all 0.2s;
+    transition-timing-function: ease-in;
+    position: absolute;
+    height: 110px;
+    left: 0;
+    right: 0;
+    bottom: 40px;
+    opacity: 0;
+    z-index: 999999998;
+
+    &__activated {
+        transition: all 0.25s;
+        transition-timing-function: ease-out;
+        opacity: 1;
+        height: 130px;
+    }
+
+    &__display {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 300px;
+        margin: auto;
+        border-radius: 2px;
+        overflow: hidden;
+        color: var(--client-update-color);
+        background-color: var(--client-update-display-bg);
+        box-shadow: 0 0 10px var(--client-update-shadow);
+
+        &--text {
+            padding: 5px 10px;
+            text-align: center;
+            background: var(--client-update-text-background);
+        }
+
+        &--versions {
+            padding: 5px 10px;
+            text-align: center;
+            font-weight: bold;
+            background: var(--client-update-text-background);
+        }
+
+        &--browse {
+            transition: all 0.2s;
+            padding: 5px 10px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            color: var(--client-update-browse-color);
+            background-color: var(--client-update-browse-bg);
+
+            &:hover {
+                background-color: var(--client-update-browse-bg-hover);
+            }
+        }
+
+        &--skip {
+            transition: all 0.2s;
+            padding: 5px 10px;
+            text-decoration: none;
+            text-align: center;
+            color: var(--client-update-skip-color);
+            background-color: var(--client-update-skip-bg);
+
+            &:hover {
+                background-color: var(--client-update-skip-bg-hover);
+            }
+        }
+    }
+}
+
 .enhanced-tutorial {
     position: absolute;
     inset: 0;
