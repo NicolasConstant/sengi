@@ -50,17 +50,25 @@ export class MediaService {
     }
 
     loadMedia(attachments: Attachment[]) {
+        this.mediaSubject.next(this.createWrappers(attachments, true));
+    }
+
+    loadRedraftedMedia(attachments: Attachment[]) {
+        this.mediaSubject.next(this.createWrappers(attachments, false));
+    }
+
+    private createWrappers(attachments: Attachment[], isEdited: boolean): MediaWrapper[] {
         const wrappers: MediaWrapper[] = [];
 
         for (const att of attachments) {
             const uniqueId = `${att.id}${Math.random()}`;
             const wrapper = new MediaWrapper(uniqueId, null, att);
             wrapper.description = att.description;
-            wrapper.isEdited = true;
+            wrapper.isEdited = isEdited;
             wrappers.push(wrapper);
         }
 
-        this.mediaSubject.next(wrappers);
+        return wrappers;
     }
 
     update(account: AccountInfo, media: MediaWrapper): Promise<void> {
@@ -102,13 +110,6 @@ export class MediaService {
         return allMedia;
     }
 
-    addExistingMedia(media: MediaWrapper) {
-        if (!this.fileCache[media.attachment.url]) return;
-
-        media.file = this.fileCache[media.attachment.url];
-        this.mediaSubject.next([...this.mediaSubject.value, media]);
-    }
-
     remove(media: MediaWrapper) {
         const medias = this.mediaSubject.value;
         const filteredMedias = medias.filter((x) => x.id !== media.id);
@@ -130,14 +131,14 @@ export class MediaService {
     migrateMedias(account: AccountInfo) {
         const medias = this.mediaSubject.value;
         medias.forEach((media) => {
-            if (!media.isEdited) {
+            if (!media.isEdited && media.file) {
                 media.isMigrating = true;
             }
         });
-        this.mediaSubject.next(medias.map((x) => (x.isEdited ? x : this.cloneWrapper(x))));
+        this.mediaSubject.next(medias.map((x) => (x.isEdited || !x.file ? x : this.cloneWrapper(x))));
 
         for (const media of medias) {
-            if (media.isEdited) continue;
+            if (media.isEdited || !media.file) continue;
 
             this.mastodonService
                 .uploadMediaAttachment(account, media.file, media.description)

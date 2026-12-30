@@ -34,7 +34,7 @@ import { NotificationService } from '../../services/notification.service';
 import { StatusWrapper } from '../../models/common.model';
 import { AccountInfo, SelectAccount } from '../../states/accounts.state';
 import { InstancesInfoService } from '../../services/instances-info.service';
-import { MediaService, MediaWrapper } from '../../services/media.service';
+import { MediaService } from '../../services/media.service';
 import { AutosuggestSelection, AutosuggestUserActionEnum, AutosuggestComponent } from './autosuggest/autosuggest.component';
 import { EmojiPickerComponent } from './emoji-picker/emoji-picker.component';
 import { PollEditorComponent } from './poll-editor/poll-editor.component';
@@ -152,9 +152,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             this.statusLoaded = false;
 
             if (value.status && value.status.media_attachments) {
-                for (const m of value.status.media_attachments) {
-                    this.mediaService.addExistingMedia(new MediaWrapper(m.id, null, m));
-                }
+                this.mediaService.loadRedraftedMedia(value.status.media_attachments);
             }
 
             const newLine = String.fromCharCode(13, 10);
