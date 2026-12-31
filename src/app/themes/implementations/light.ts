@@ -63,6 +63,8 @@ export const lightTheme: Theme = {
         '--status-editor-footer-counter-color': '#ffffff', //e8eaf3
         '--status-editor-footer-send-button-color': '#ffffff', //e8eaf3
         '--selected-status': '#f2f5f8',
+        '--selected-status-25-opacity': '#f2f5f83a',
+        '--selected-status-50-opacity': '#f2f5f883',
         '--status-content-warning-border': '#c0cad4',
         '--status-content-warning-color': '#080b1b',
 

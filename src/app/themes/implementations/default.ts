@@ -57,6 +57,8 @@ export const defaultTheme: Theme = {
         '--status-editor-footer-counter-color': '#e8eaf3',
         '--status-editor-footer-send-button-color': '#e8eaf3',
         '--selected-status': '#1e2734',
+        '--selected-status-25-opacity': '#1e27343a',
+        '--selected-status-50-opacity': '#1e273483',
         '--status-content-warning-border': '#4e5572',
         '--status-content-warning-color': 'whitesmoke',
 

@@ -50,11 +50,11 @@ $expand-color: $column-color;
         &--selected {
             background-image: linear-gradient(
                 to bottom,
-                rgb(0 0 0 / 0%),
-                rgba($selected-status, 0.25),
-                rgba($selected-status, 0.5),
-                $selected-status,
-                $selected-status
+                #0000,
+                var(--selected-status-25-opacity),
+                var(--selected-status-50-opacity),
+                var(--selected-status),
+                var(--selected-status)
             );
         }
     }
