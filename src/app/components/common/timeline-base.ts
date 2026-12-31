@@ -118,7 +118,11 @@ export abstract class TimelineBase extends BrowseBase {
 
         const stream = this.statustream().nativeElement as HTMLElement;
         setTimeout(() => {
-            scrollToTopAnimated(stream);
+            if (stream.scrollTop === 0) {
+                this.scrolledToTop();
+            } else {
+                scrollToTopAnimated(stream);
+            }
         }, 0);
         return false;
     }

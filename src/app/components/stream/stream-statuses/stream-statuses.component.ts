@@ -88,6 +88,14 @@ export class StreamStatusesComponent extends TimelineBase implements OnInit, OnD
             ) {
                 this.streamElement = updatedStream;
             }
+
+            // Ensure clean state on drag&drop
+            setTimeout(() => {
+                const element = this.statustream()?.nativeElement as HTMLElement | undefined;
+                if (element && element.scrollTop === 0 && !this.streamPositionnedAtTop) {
+                    this.scrolledToTop();
+                }
+            });
         });
 
         this.hideAccountSubscription = this.notificationService.hideAccountUrlStream.subscribe((accountUrl: string) => {
