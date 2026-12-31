@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, inject, viewChild, signal } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, inject, viewChild, signal, output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -38,6 +38,8 @@ export class StreamComponent implements OnInit {
     readonly avatar = signal<string | undefined>(undefined);
 
     readonly displayingNotifications = signal<boolean>(false);
+
+    readonly editionPanelChanged = output<boolean>();
 
     goToTopSubject: Subject<void> = new Subject<void>();
 
@@ -135,11 +137,13 @@ export class StreamComponent implements OnInit {
     editionPanelIsOpen: boolean;
     openEditionMenu(): boolean {
         this.editionPanelIsOpen = !this.editionPanelIsOpen;
+        this.editionPanelChanged.emit(this.editionPanelIsOpen);
         return false;
     }
 
     streamEditionClosed(): boolean {
         this.editionPanelIsOpen = false;
+        this.editionPanelChanged.emit(false);
         return false;
     }
 }

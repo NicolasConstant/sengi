@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ChangeDetectionStrategy, inject, viewChildren, signal } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { Observable, Subscription } from 'rxjs';
 import { Select, Store } from '@ngxs/store';
@@ -25,6 +25,8 @@ export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
     @Select((state) => state.streamsstatemodel.streams) streamElements$: Observable<StreamElement[]>;
     private columnSelectedSub: Subscription;
 
+    protected readonly openEditionStreamId = signal<string | null>(null);
+
     ngOnInit() {
         this.columnSelectedSub = this.navigationService.columnSelectedSubject.subscribe((columnIndex: number) => {
             this.focusOnColumn(columnIndex);
@@ -47,6 +49,14 @@ export class StreamsMainDisplayComponent implements OnInit, OnDestroy {
                     this.streamComponents()[columnIndex].focus();
                 });
             }, 0);
+        }
+    }
+
+    onEditionPanelChanged(stream: StreamElement, isOpen: boolean): void {
+        if (isOpen) {
+            this.openEditionStreamId.set(stream.id);
+        } else if (this.openEditionStreamId() === stream.id) {
+            this.openEditionStreamId.set(null);
         }
     }
 
