@@ -139,6 +139,7 @@ export class MastodonService {
         poll: PollParameters = null,
         scheduled_at: string = null,
         lang: string = null,
+        quoted_status_id: string = null,
     ): Promise<Status> {
         const url = `https://${account.instance}${this.apiRoutes.postNewStatus}`;
 
@@ -156,6 +157,10 @@ export class MastodonService {
 
         if (in_reply_to_id) {
             statusData.in_reply_to_id = in_reply_to_id;
+        }
+
+        if (quoted_status_id) {
+            statusData.quoted_status_id = quoted_status_id;
         }
 
         if (spoiler) {
@@ -809,6 +814,7 @@ class ListAccountData {
 class StatusData {
     status: string;
     in_reply_to_id: string;
+    quoted_status_id: string;
     media_ids: string[];
     media_attributes: MediaAttributes[];
 

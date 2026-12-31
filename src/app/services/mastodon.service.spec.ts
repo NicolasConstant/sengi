@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 
-import { MastodonService } from './mastodon.service';
+import { MastodonService, VisibilityEnum } from './mastodon.service';
 import { AccountInfo } from '../states/accounts.state';
 import { Status } from './models/mastodon.interfaces';
 
@@ -58,5 +58,31 @@ describe('MastodonService', () => {
         req.flush({ id: 'quoting-id' } as Status);
 
         expect(await promise).toEqual({ id: 'quoting-id' } as Status);
+    });
+
+    it('posts a new status quoting another status', async () => {
+        const promise = service.postNewStatus(account, 'my quote', VisibilityEnum.Public, null, null, [], null, null, null, 'quoted-id');
+
+        const req = backend.expectOne((request) => request.url === 'https://test.social/api/v1/statuses' && request.method === 'POST');
+
+        expect(req.request.body.status).toBe('my quote');
+        expect(req.request.body.quoted_status_id).toBe('quoted-id');
+        expect(req.request.body.visibility).toBe('public');
+
+        req.flush({ id: 'new-status-id' } as Status);
+
+        expect(await promise).toEqual({ id: 'new-status-id' } as Status);
+    });
+
+    it('posts a new status without quoted_status_id when not quoting', async () => {
+        const promise = service.postNewStatus(account, 'my status', VisibilityEnum.Public, null, null, []);
+
+        const req = backend.expectOne((request) => request.url === 'https://test.social/api/v1/statuses' && request.method === 'POST');
+
+        expect(req.request.body.quoted_status_id).toBeUndefined();
+
+        req.flush({ id: 'new-status-id' } as Status);
+
+        expect(await promise).toEqual({ id: 'new-status-id' } as Status);
     });
 });

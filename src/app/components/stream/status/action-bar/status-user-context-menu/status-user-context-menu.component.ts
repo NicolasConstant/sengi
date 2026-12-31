@@ -1,4 +1,16 @@
-import { Component, OnInit, Input, OnDestroy, ChangeDetectionStrategy, inject, input, output, viewChild, signal } from '@angular/core';
+import {
+    Component,
+    OnInit,
+    Input,
+    OnDestroy,
+    ChangeDetectionStrategy,
+    inject,
+    input,
+    output,
+    viewChild,
+    signal,
+    computed,
+} from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEllipsisH } from '@fortawesome/free-solid-svg-icons';
 import { ContextMenuComponent } from '../../../../common/context-menu/context-menu.component';
@@ -6,7 +18,15 @@ import { ContextMenuService } from '../../../../common/context-menu/context-menu
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngxs/store';
 
-import { Status, Account, Results, Relationship, Quote, ShallowQuote } from '../../../../../services/models/mastodon.interfaces';
+import {
+    Status,
+    Account,
+    Results,
+    Relationship,
+    Quote,
+    ShallowQuote,
+    QuoteApproval,
+} from '../../../../../services/models/mastodon.interfaces';
 import { ToolsService, OpenThreadEvent, InstanceInfo } from '../../../../../services/tools.service';
 import { StatusWrapper } from '../../../../../models/common.model';
 import { NavigationService } from '../../../../../services/navigation.service';
@@ -41,6 +61,11 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
 
     readonly isEditingAvailable = signal<boolean>(false);
     readonly canRevokeQuote = signal<boolean>(false);
+    readonly canQuoteStatus = signal<boolean>(false);
+    readonly isQuoteResolving = signal<boolean>(false);
+    readonly quoteLabel = signal<string>('Quote status');
+    readonly quoteDisabledTitle = signal<string | undefined>(undefined);
+    readonly quoteMenuLabel = computed(() => (this.isQuoteResolving() ? `${this.quoteLabel()} (loading...)` : this.quoteLabel()));
 
     readonly statusWrapper = input<StatusWrapper>();
     readonly displayedAccount = input<Account>();
@@ -146,11 +171,93 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
         this.canRevokeQuote.set(false);
     }
 
+    private checkQuoteAvailability(selectedAccount: AccountInfo): void {
+        const status = this.displayedStatus();
+        if (!status) {
+            this.disableQuote("Quoting isn't available for this status.");
+            return;
+        }
+
+        if (status.visibility === 'direct') {
+            this.disableQuote('Private mentions cannot be quoted.');
+            return;
+        }
+
+        this.startQuoteResolving();
+
+        const statusPromise =
+            selectedAccount.id === this.statusWrapper().provider.id
+                ? this.mastodonService.getStatus(selectedAccount, status.id)
+                : this.resolveStatusForAccount(selectedAccount, status);
+
+        statusPromise
+            .then((resolvedStatus: Status) => {
+                if (!resolvedStatus) {
+                    this.disableQuote('This post could not be found on your instance.');
+                    return;
+                }
+
+                this.evaluateQuoteApproval(resolvedStatus.quote_approval);
+            })
+            .catch(() => {
+                this.disableQuote('This post could not be found on your instance.');
+            });
+    }
+
+    private evaluateQuoteApproval(quoteApproval: QuoteApproval): void {
+        if (!quoteApproval) {
+            this.disableQuote("Quoting isn't supported by your instance.");
+            return;
+        }
+
+        switch (quoteApproval.current_user) {
+            case 'automatic':
+                this.enableQuote('Quote status');
+                return;
+            case 'manual':
+                this.enableQuote('Request to quote status');
+                return;
+            case 'denied':
+            case 'unknown':
+            default: {
+                const followersOnly =
+                    (quoteApproval.automatic && quoteApproval.automatic.includes('followers')) ||
+                    (quoteApproval.manual && quoteApproval.manual.includes('followers'));
+                this.disableQuote(followersOnly ? 'Only followers can quote this post.' : 'You are not allowed to quote this post.');
+                return;
+            }
+        }
+    }
+
+    private startQuoteResolving(): void {
+        this.canQuoteStatus.set(false);
+        this.quoteDisabledTitle.set(undefined);
+        this.isQuoteResolving.set(true);
+    }
+
+    private enableQuote(label: string): void {
+        this.isQuoteResolving.set(false);
+        this.quoteLabel.set(label);
+        this.quoteDisabledTitle.set(undefined);
+        this.canQuoteStatus.set(true);
+    }
+
+    private disableQuote(title: string): void {
+        this.isQuoteResolving.set(false);
+        this.canQuoteStatus.set(false);
+        this.quoteDisabledTitle.set(title);
+    }
+
     ngOnDestroy(): void {
         if (this.accountSub) this.accountSub.unsubscribe();
     }
 
     public onContextMenu($event: MouseEvent): void {
+        const selectedAccount = (this.loadedAccounts || []).find((x) => x.isSelected);
+        if (this.statusWrapper() && selectedAccount) {
+            this.checkQuoteAvailability(selectedAccount);
+        }
+
         this.contextMenuService.show.next({
             // Optional - if unspecified, all context menu components will open
             contextMenu: this.contextMenu(),
@@ -164,6 +271,17 @@ export class StatusUserContextMenuComponent implements OnInit, OnDestroy {
     expandStatus(): boolean {
         const openThread = new OpenThreadEvent(this.displayedStatus()!, this.statusWrapper().provider);
         this.browseThreadEvent.emit(openThread);
+        return false;
+    }
+
+    quoteStatus(): boolean {
+        const statusWrapper = this.statusWrapper();
+        const displayedStatus = this.displayedStatus()!;
+
+        const wrapperToQuote = new StatusWrapper(displayedStatus, statusWrapper.provider, statusWrapper.applyCw, statusWrapper.hide);
+        wrapperToQuote.isRemote = statusWrapper.isRemote;
+
+        this.navigationService.quote(wrapperToQuote);
         return false;
     }
 

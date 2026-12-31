@@ -166,6 +166,7 @@ export class MastodonWrapperService {
         poll: PollParameters = null,
         scheduled_at: string = null,
         lang: string = null,
+        quoted_status_id: string = null,
     ): Promise<Status> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.postNewStatus(
@@ -178,6 +179,7 @@ export class MastodonWrapperService {
                 poll,
                 scheduled_at,
                 lang,
+                quoted_status_id,
             );
         });
     }

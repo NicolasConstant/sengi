@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircle } from '@fortawesome/free-solid-svg-icons';
+import { faCircle, faTimes } from '@fortawesome/free-solid-svg-icons';
 
 import { Status, Account, Quote, ShallowQuote } from '../../../../services/models/mastodon.interfaces';
 import { EmojiConverter, EmojiTypeEnum } from '../../../../tools/emoji.tools';
@@ -29,6 +29,7 @@ export class QuoteComponent implements OnInit {
 
     private emojiConverter = new EmojiConverter();
     faCircle = faCircle;
+    faTimes = faTimes;
 
     readonly displayStatus = signal<Status | undefined>(undefined);
     readonly displayStatusWrapper = signal<StatusWrapper | undefined>(undefined);
@@ -52,8 +53,10 @@ export class QuoteComponent implements OnInit {
     readonly browseAccountEvent = output<string>();
     readonly browseHashtagEvent = output<string>();
     readonly browseThreadEvent = output<OpenThreadEvent>();
+    readonly removed = output<void>();
 
     readonly accountInfo = input<AccountInfo>();
+    readonly removable = input(false);
 
     @Input('quote')
     set setQuote(value: Quote | ShallowQuote) {
@@ -179,6 +182,15 @@ export class QuoteComponent implements OnInit {
         const openThread = new OpenThreadEvent(status, accountInfo);
         this.browseThreadEvent.emit(openThread);
         return false;
+    }
+
+    quoteButtonSelected(): boolean {
+        if (this.removable()) {
+            this.removed.emit();
+            return false;
+        }
+
+        return this.textSelected();
     }
 
     getAvatar(acc: Account): string {

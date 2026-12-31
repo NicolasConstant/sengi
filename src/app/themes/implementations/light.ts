@@ -44,6 +44,7 @@ export const lightTheme: Theme = {
         '--context-menu-background': '#ffffff',
         '--context-menu-background-hover': '#d7dfeb',
         '--context-menu-font-color': '#000000',
+        '--context-menu-font-color-disabled': '#808080',
         '--context-menu-border-color': '#cbd3df',
         '--context-menu-link-profile-color': '#262731',
         '--context-menu-link-profile-color-hover': '#4f525f',

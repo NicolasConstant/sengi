@@ -28,7 +28,7 @@ import { ContextMenuComponent } from '../common/context-menu/context-menu.compon
 
 import { VisibilityEnum, PollParameters } from '../../services/mastodon.service';
 import { MastodonWrapperService } from '../../services/mastodon-wrapper.service';
-import { Status, Attachment, Poll } from '../../services/models/mastodon.interfaces';
+import { Status, Attachment, Poll, Quote } from '../../services/models/mastodon.interfaces';
 import { ToolsService, InstanceInfo, InstanceType } from '../../services/tools.service';
 import { NotificationService } from '../../services/notification.service';
 import { StatusWrapper } from '../../models/common.model';
@@ -48,6 +48,7 @@ import { LeftPanelType, NavigationService } from '../../services/navigation.serv
 import { WaitingAnimationComponent } from '../waiting-animation/waiting-animation.component';
 import { ContextMenuItemDirective } from '../common/context-menu/context-menu-item.directive';
 import { MediaComponent } from './media/media.component';
+import { QuoteComponent } from '../stream/status/quote/quote.component';
 
 @Component({
     selector: 'app-create-status',
@@ -65,6 +66,7 @@ import { MediaComponent } from './media/media.component';
         ContextMenuComponent,
         ContextMenuItemDirective,
         MediaComponent,
+        QuoteComponent,
     ],
 })
 export class CreateStatusComponent implements OnInit, OnDestroy {
@@ -138,6 +140,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     @Input()
     set statusToEdit(value: StatusWrapper) {
         if (value) {
+            this.removeQuotedStatus();
             this.isEditing.set(true);
             this.editingStatusId = value.status.id;
             this.redraftedStatus = value;
@@ -146,8 +149,30 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     @Input()
+    set statusToQuote(value: StatusWrapper) {
+        if (value) {
+            this.isEditing.set(false);
+            this.editingStatusId = null;
+            this.isRedrafting = false;
+
+            this.quotedStatusWrapper = value;
+            this.mediaService.clearMedia();
+            const quotedStatus = value.status.reblog ?? value.status;
+            this.quotedQuote.set({ state: 'accepted', quoted_status: quotedStatus });
+            this.quotedStatusProvider.set(value.provider);
+        }
+    }
+
+    removeQuotedStatus(): void {
+        this.quotedStatusWrapper = null;
+        this.quotedQuote.set(undefined);
+        this.quotedStatusProvider.set(undefined);
+    }
+
+    @Input()
     set redraftedStatus(value: StatusWrapper) {
         if (value) {
+            this.removeQuotedStatus();
             this.isRedrafting = true;
             this.statusLoaded = false;
 
@@ -221,6 +246,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     readonly oldPoll = signal<Poll | undefined>(undefined);
+    readonly quotedQuote = signal<Quote | undefined>(undefined);
+    readonly quotedStatusProvider = signal<AccountInfo | undefined>(undefined);
 
     private maxCharLength: number;
     readonly charCountLeft = signal<number | undefined>(undefined);
@@ -277,6 +304,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     private statusReplyingTo: Status;
+    private quotedStatusWrapper: StatusWrapper;
 
     readonly selectedPrivacy = signal<string>('Public');
     private selectedPrivacySetByRedraft = false;
@@ -377,6 +405,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     onPaste(e: any) {
+        if (this.quotedStatusWrapper) return;
+
         const items = (e.clipboardData || e.originalEvent.clipboardData).items;
         const blobs: File[] = [];
         for (const item of items) {
@@ -394,6 +424,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     }
 
     addMedia(): boolean {
+        if (this.quotedStatusWrapper) return false;
+
         this.fileInputElement().nativeElement.click();
         return false;
     }
@@ -708,6 +740,13 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             usableStatus = Promise.resolve(null);
         }
 
+        let usableQuotedStatus: Promise<Status>;
+        if (this.quotedStatusWrapper) {
+            usableQuotedStatus = this.toolsService.getStatusUsableByAccount(acc, this.quotedStatusWrapper);
+        } else {
+            usableQuotedStatus = Promise.resolve(null);
+        }
+
         let poll: PollParameters = null;
         if (this.pollIsActive()) {
             poll = this.pollEditor().getPollParameters();
@@ -722,14 +761,25 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             }
         }
 
-        usableStatus
-            .then((status: Status) => {
+        Promise.all([usableStatus, usableQuotedStatus])
+            .then(([status, quotedStatus]: [Status, Status]) => {
+                if (this.quotedStatusWrapper && !quotedStatus) {
+                    this.notificationService.notify(
+                        null,
+                        null,
+                        'Quote failed: the quoted status cannot be resolved on your instance.',
+                        true,
+                    );
+                    return null;
+                }
+
                 return this.sendStatus(
                     acc,
                     this.status,
                     visibility,
                     this.title,
                     status,
+                    quotedStatus,
                     mediaAttachments,
                     poll,
                     scheduledTime,
@@ -737,6 +787,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                 );
             })
             .then((res: Status) => {
+                if (!res) return;
+
                 this.title = '';
                 this.status = '';
                 this.onClose.emit();
@@ -775,6 +827,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         visibility: VisibilityEnum,
         title: string,
         previousStatus: Status,
+        quotedStatus: Status,
         attachments: Attachment[],
         poll: PollParameters,
         scheduledAt: string,
@@ -819,6 +872,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                                 poll,
                                 scheduledAt,
                                 this.currentLang(),
+                                quotedStatus ? quotedStatus.id : null,
                             );
                         }
 
@@ -1199,6 +1253,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     readonly pollIsActive = signal<boolean>(false);
     addPoll(): boolean {
+        if (this.quotedStatusWrapper) return false;
+
         this.pollIsActive.update((v) => !v);
         return false;
     }

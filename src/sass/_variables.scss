@@ -27,6 +27,7 @@
     --context-menu-background: #fff;
     --context-menu-background-hover: #d7dfeb;
     --context-menu-font-color: #000;
+    --context-menu-font-color-disabled: #808080;
     --context-menu-border-color: #cbd3df;
     --direct-message-background: #090a0f;
     --status-editor-title-background: #ebebeb;
@@ -357,6 +358,7 @@ $card-border-color: var(--card-border-color);
 $context-menu-background: var(--context-menu-background);
 $context-menu-background-hover: var(--context-menu-background-hover);
 $context-menu-font-color: var(--context-menu-font-color);
+$context-menu-font-color-disabled: var(--context-menu-font-color-disabled);
 $context-menu-border-color: var(--context-menu-border-color);
 $direct-message-background: var(--direct-message-background);
 $status-editor-title-background: var(--status-editor-title-background);

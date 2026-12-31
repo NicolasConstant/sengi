@@ -247,10 +247,14 @@ export interface ShallowQuote {
     quoted_status_id: string;
 }
 
+export type QuoteApprovalAudience = 'public' | 'followers' | 'following' | 'unsupported_policy';
+
+export type QuoteApprovalDecision = 'automatic' | 'manual' | 'denied' | 'unknown';
+
 export interface QuoteApproval {
-    automatic: 'public' | 'followers' | 'following' | 'unsupported_policy'[];
-    manual: 'public' | 'followers' | 'following' | 'unsupported_policy'[];
-    current_user: 'manual' | 'denied' | 'unknown';
+    automatic: QuoteApprovalAudience[];
+    manual: QuoteApprovalAudience[];
+    current_user: QuoteApprovalDecision;
 }
 
 export interface Status {

@@ -1,3 +1,14 @@
+@if (quotedQuote()) {
+    <div class="status-editor__quote">
+        <app-quote
+            [quote]="quotedQuote()"
+            [accountInfo]="quotedStatusProvider()"
+            [removable]="true"
+            (removed)="removeQuotedStatus()"
+        ></app-quote>
+    </div>
+}
+
 <form class="status-editor" (ngSubmit)="onSubmit()">
     <input
         #mytitle
@@ -99,8 +110,11 @@
         }
         @if (!statusReplyingToWrapper) {
             <button type="submit" title="post" class="status-editor__footer--send-button">
-                @if (!isSending() && !scheduleIsActive() && !isEditing()) {
+                @if (!isSending() && !scheduleIsActive() && !isEditing() && !quotedQuote()) {
                     <span>POST!</span>
+                }
+                @if (!isSending() && !scheduleIsActive() && !isEditing() && quotedQuote()) {
+                    <span>QUOTE!</span>
                 }
                 @if (!isSending() && scheduleIsActive() && !isEditing()) {
                     <span>PLAN!</span>
@@ -118,7 +132,12 @@
             <div class="status-editor__footer__counter--count" title="chars left">{{ charCountLeft() }}</div>
         </div>
 
-        <a href class="status-editor__footer--link" title="add media" (click)="addMedia()">
+        <a
+            href
+            class="status-editor__footer--link"
+            [title]="quotedQuote() ? 'quotes cannot include media' : 'add media'"
+            (click)="addMedia()"
+        >
             <fa-icon [icon]="faPaperclip"></fa-icon>
         </a>
         <input #fileInput type="file" id="file" style="display: none" (change)="handleFileInput($event.target.files)" />
@@ -139,7 +158,12 @@
         </a>
 
         @if (instanceSupportsPoll()) {
-            <a href class="status-editor__footer--link status-editor__footer--add-poll" title="add poll" (click)="addPoll()">
+            <a
+                href
+                class="status-editor__footer--link status-editor__footer--add-poll"
+                [title]="quotedQuote() ? 'quotes cannot include a poll' : 'add poll'"
+                (click)="addPoll()"
+            >
                 <fa-icon [icon]="faPollH"></fa-icon>
             </a>
         }

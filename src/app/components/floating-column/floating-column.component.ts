@@ -46,6 +46,7 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
     readonly userHandle = signal<string | undefined>(undefined);
     readonly redraftedStatus = signal<StatusWrapper | undefined>(undefined);
     readonly statusToEdit = signal<StatusWrapper | undefined>(undefined);
+    readonly quotedStatus = signal<StatusWrapper | undefined>(undefined);
 
     readonly openPanel = signal<string>('');
 
@@ -69,14 +70,15 @@ export class FloatingColumnComponent implements OnInit, OnDestroy {
                     break;
                 case LeftPanelType.CreateNewStatus:
                 case LeftPanelType.EditStatus:
-                    if (this.openPanel() === 'createNewStatus' && !event.userHandle) {
+                    if (this.openPanel() === 'createNewStatus' && !event.userHandle && !event.status) {
                         this.closePanel();
                     } else {
                         this.isDirectMention.set(event.action === LeftPanelAction.DM);
                         this.userHandle.set(event.userHandle);
+                        this.quotedStatus.set(event.action === LeftPanelAction.Quote ? event.status : null);
 
                         if (event.type === LeftPanelType.CreateNewStatus) {
-                            this.redraftedStatus.set(event.status);
+                            this.redraftedStatus.set(event.action === LeftPanelAction.Redraft ? event.status : null);
                             this.statusToEdit.set(null);
                         } else {
                             this.redraftedStatus.set(null);

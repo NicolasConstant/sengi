@@ -50,6 +50,11 @@ export class NavigationService {
         this.activatedPanelSubject.next(newEvent);
     }
 
+    quote(status: StatusWrapper) {
+        const newEvent = new OpenLeftPanelEvent(LeftPanelType.CreateNewStatus, LeftPanelAction.Quote, null, status);
+        this.activatedPanelSubject.next(newEvent);
+    }
+
     edit(status: StatusWrapper) {
         const newEvent = new OpenLeftPanelEvent(LeftPanelType.EditStatus, LeftPanelAction.Edit, null, status);
         this.activatedPanelSubject.next(newEvent);
@@ -91,6 +96,7 @@ export enum LeftPanelAction {
     Mention = 2,
     Redraft = 3,
     Edit = 4,
+    Quote = 5,
 }
 
 export enum LeftPanelType {

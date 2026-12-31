@@ -15,10 +15,13 @@ import { StreamsState } from '../../states/streams.state';
 import { NavigationService } from '../../services/navigation.service';
 import { NotificationService } from '../../services/notification.service';
 import { MastodonService, VisibilityEnum } from '../../services/mastodon.service';
+import { MastodonWrapperService } from '../../services/mastodon-wrapper.service';
 import { AuthService } from '../../services/auth.service';
 import { SettingsState } from '../../states/settings.state';
 import { ToolsService, InstanceInfo, InstanceType } from '../../services/tools.service';
 import { InstancesInfoService } from '../../services/instances-info.service';
+import { StatusWrapper } from '../../models/common.model';
+import { Status } from '../../services/models/mastodon.interfaces';
 
 describe('CreateStatusComponent', () => {
     let component: CreateStatusComponent;
@@ -427,4 +430,138 @@ describe('CreateStatusComponent', () => {
         getMaxStatusCharsSpy.mockRestore();
         getDefaultPrivacySpy.mockRestore();
     });
+
+    it('should load the quoted status when quoting', () => {
+        const quotedStatus = createQuotedStatus('quoted-id');
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(quotedStatus, provider, false, false);
+
+        expect((<any>component).quotedQuote()).toBeTruthy();
+        expect((<any>component).quotedQuote().quoted_status).toBe(quotedStatus);
+        expect((<any>component).quotedStatusProvider()).toBe(provider);
+    });
+
+    it('should load the reblogged status itself when quoting a boost', () => {
+        const rebloggedStatus = createQuotedStatus('reblogged-id');
+        const reblogWrapperStatus = { id: 'boost-id', reblog: rebloggedStatus } as unknown as Status;
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(reblogWrapperStatus, provider, false, false);
+
+        expect((<any>component).quotedQuote().quoted_status).toBe(rebloggedStatus);
+    });
+
+    it('should not allow media nor polls when quoting', () => {
+        const quotedStatus = createQuotedStatus('quoted-id');
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(quotedStatus, provider, false, false);
+
+        expect(component.addMedia()).toBe(false);
+        expect(component.addPoll()).toBe(false);
+        expect((<any>component).pollIsActive()).toBe(false);
+    });
+
+    it('should revert to a plain post when the quoted status is removed', () => {
+        const quotedStatus = createQuotedStatus('quoted-id');
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(quotedStatus, provider, false, false);
+        expect((<any>component).quotedQuote()).toBeTruthy();
+
+        component.removeQuotedStatus();
+
+        expect((<any>component).quotedQuote()).toBeUndefined();
+        expect((<any>component).quotedStatusProvider()).toBeUndefined();
+
+        component.addPoll();
+        expect((<any>component).pollIsActive()).toBe(true);
+    });
+
+    it('should clear the editing state when a quoted status is loaded', () => {
+        const provider = createProviderAccount();
+        component.statusToEdit = new StatusWrapper(createQuotedStatus('edit-id'), provider, false, false);
+        expect((<any>component).isEditing()).toBe(true);
+
+        component.statusToQuote = new StatusWrapper(createQuotedStatus('quoted-id'), provider, false, false);
+
+        expect((<any>component).isEditing()).toBe(false);
+        expect((<any>component).editingStatusId).toBeNull();
+        expect((<any>component).quotedQuote()).toBeTruthy();
+    });
+
+    it('should clear the quoted status when an edit is loaded', () => {
+        const provider = createProviderAccount();
+        component.statusToQuote = new StatusWrapper(createQuotedStatus('quoted-id'), provider, false, false);
+        expect((<any>component).quotedQuote()).toBeTruthy();
+
+        component.statusToEdit = new StatusWrapper(createQuotedStatus('edit-id'), provider, false, false);
+
+        expect((<any>component).quotedQuote()).toBeUndefined();
+        expect((<any>component).isEditing()).toBe(true);
+    });
+
+    it('should clear the quoted status when a redraft is loaded', () => {
+        const provider = createProviderAccount();
+        component.statusToQuote = new StatusWrapper(createQuotedStatus('quoted-id'), provider, false, false);
+        expect((<any>component).quotedQuote()).toBeTruthy();
+
+        component.redraftedStatus = new StatusWrapper(createQuotedStatus('redraft-id'), provider, false, false);
+
+        expect((<any>component).quotedQuote()).toBeUndefined();
+    });
+
+    it('should send quoted_status_id when posting a quote', async () => {
+        const postSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'postNewStatus');
+        postSpy.mockResolvedValue({ id: 'new-id' } as Status);
+
+        const account = new AccountInfo();
+        const quotedStatus = createQuotedStatus('quoted-id');
+
+        const result = await (<any>component).sendStatus(
+            account,
+            'my quote',
+            VisibilityEnum.Public,
+            null,
+            null,
+            quotedStatus,
+            [],
+            null,
+            null,
+            null,
+        );
+
+        expect(postSpy).toHaveBeenCalledOnce();
+        expect(postSpy.mock.calls[0][9]).toBe('quoted-id');
+        expect(result).toEqual({ id: 'new-id' } as Status);
+
+        postSpy.mockRestore();
+    });
+
+    it('should not send quoted_status_id when not quoting', async () => {
+        const postSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'postNewStatus');
+        postSpy.mockResolvedValue({ id: 'new-id' } as Status);
+
+        const account = new AccountInfo();
+
+        await (<any>component).sendStatus(account, 'my status', VisibilityEnum.Public, null, null, null, [], null, null, null);
+
+        expect(postSpy).toHaveBeenCalledOnce();
+        expect(postSpy.mock.calls[0][9]).toBeNull();
+
+        postSpy.mockRestore();
+    });
+
+    function createProviderAccount(): AccountInfo {
+        const provider = new AccountInfo();
+        provider.id = 'test@test.social';
+        provider.username = 'user';
+        provider.instance = 'test.social';
+        return provider;
+    }
+
+    function createQuotedStatus(id: string): Status {
+        return { id: id, content: '', mentions: [], media_attachments: [] } as unknown as Status;
+    }
 });
