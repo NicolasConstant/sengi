@@ -71,6 +71,7 @@
 
     &__image {
         z-index: 10;
+        position: relative;
 
         @media screen and (min-width: $screen-break) {
             max-width: 85%;

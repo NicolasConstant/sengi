@@ -1,3 +1,14 @@
+@if (quotedQuote()) {
+    <div class="status-editor__quote">
+        <app-quote
+            [quote]="quotedQuote()"
+            [accountInfo]="quotedStatusProvider()"
+            [removable]="true"
+            (removed)="removeQuotedStatus()"
+        ></app-quote>
+    </div>
+}
+
 <form class="status-editor" (ngSubmit)="onSubmit()">
     <input
         #mytitle
@@ -99,8 +110,11 @@
         }
         @if (!statusReplyingToWrapper) {
             <button type="submit" title="post" class="status-editor__footer--send-button">
-                @if (!isSending() && !scheduleIsActive() && !isEditing()) {
+                @if (!isSending() && !scheduleIsActive() && !isEditing() && !quotedQuote()) {
                     <span>POST!</span>
+                }
+                @if (!isSending() && !scheduleIsActive() && !isEditing() && quotedQuote()) {
+                    <span>QUOTE!</span>
                 }
                 @if (!isSending() && scheduleIsActive() && !isEditing()) {
                     <span>PLAN!</span>
@@ -115,15 +129,20 @@
         }
         <div class="status-editor__footer__counter">
             <div class="status-editor__footer__counter--posts" title="number of statuses">{{ postCounts() - 1 }}/{{ postCounts() }}</div>
-            <div class="status-editor__footer__counter--count" title="chars left">{{ charCountLeft() }}</div>
+            <div class="status-editor__footer__counter--count" [title]="'chars left: ' + charCountLeft()">{{ charCountLeftDisplay() }}</div>
         </div>
 
-        <a href class="status-editor__footer--link" title="add media" (click)="addMedia()">
+        <a
+            href
+            class="status-editor__footer--link"
+            [title]="quotedQuote() ? 'quotes cannot include media' : 'add media'"
+            (click)="addMedia()"
+        >
             <fa-icon [icon]="faPaperclip"></fa-icon>
         </a>
         <input #fileInput type="file" id="file" style="display: none" (change)="handleFileInput($event.target.files)" />
 
-        <a href class="status-editor__footer--link" title="{{ selectedPrivacy() }}" (click)="onContextMenu($event)">
+        <a href class="status-editor__footer--link" title="{{ selectedPrivacy() }}" (click)="openVisibilitySettings($event)">
             @if (selectedPrivacy() === 'Public') {
                 <fa-icon [icon]="faGlobeAmericas"></fa-icon>
             }
@@ -139,7 +158,12 @@
         </a>
 
         @if (instanceSupportsPoll()) {
-            <a href class="status-editor__footer--link status-editor__footer--add-poll" title="add poll" (click)="addPoll()">
+            <a
+                href
+                class="status-editor__footer--link status-editor__footer--add-poll"
+                [title]="quotedQuote() ? 'quotes cannot include a poll' : 'add poll'"
+                (click)="addPoll()"
+            >
                 <fa-icon [icon]="faPollH"></fa-icon>
             </a>
         }
@@ -157,21 +181,6 @@
             <a href class="language-warning__link" (click)="onNavigateToSettings()">go in the settings</a> to provide it.
         </div>
     }
-
-    <app-context-menu #contextMenu>
-        <ng-template appContextMenuItem (execute)="changePrivacy('Public')">
-            <fa-icon [icon]="faGlobeAmericas" class="context-menu-icon"></fa-icon> Public
-        </ng-template>
-        <ng-template appContextMenuItem (execute)="changePrivacy('Unlisted')">
-            <fa-icon [icon]="faLockOpen" class="context-menu-icon"></fa-icon> Unlisted
-        </ng-template>
-        <ng-template appContextMenuItem (execute)="changePrivacy('Follows-only')">
-            <fa-icon [icon]="faLock" class="context-menu-icon"></fa-icon> Followers-only
-        </ng-template>
-        <ng-template appContextMenuItem (execute)="changePrivacy('DM')">
-            <fa-icon [icon]="faEnvelope" class="context-menu-icon"></fa-icon> Direct
-        </ng-template>
-    </app-context-menu>
 
     <app-context-menu #langContextMenu>
         <ng-template appContextMenuItem passive="true">

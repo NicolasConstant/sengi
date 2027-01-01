@@ -44,6 +44,7 @@ export const lightTheme: Theme = {
         '--context-menu-background': '#ffffff',
         '--context-menu-background-hover': '#d7dfeb',
         '--context-menu-font-color': '#000000',
+        '--context-menu-font-color-disabled': '#808080',
         '--context-menu-border-color': '#cbd3df',
         '--context-menu-link-profile-color': '#262731',
         '--context-menu-link-profile-color-hover': '#4f525f',
@@ -63,6 +64,8 @@ export const lightTheme: Theme = {
         '--status-editor-footer-counter-color': '#ffffff', //e8eaf3
         '--status-editor-footer-send-button-color': '#ffffff', //e8eaf3
         '--selected-status': '#f2f5f8',
+        '--selected-status-25-opacity': '#f2f5f83a',
+        '--selected-status-50-opacity': '#f2f5f883',
         '--status-content-warning-border': '#c0cad4',
         '--status-content-warning-color': '#080b1b',
 

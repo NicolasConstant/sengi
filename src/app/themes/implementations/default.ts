@@ -38,6 +38,7 @@ export const defaultTheme: Theme = {
         '--context-menu-background': '#ffffff',
         '--context-menu-background-hover': '#d7dfeb',
         '--context-menu-font-color': '#000000',
+        '--context-menu-font-color-disabled': '#808080',
         '--context-menu-border-color': '#cbd3df',
         '--context-menu-link-profile-color': 'whitesmoke',
         '--context-menu-link-profile-color-hover': '#c0c0c0',
@@ -57,6 +58,8 @@ export const defaultTheme: Theme = {
         '--status-editor-footer-counter-color': '#e8eaf3',
         '--status-editor-footer-send-button-color': '#e8eaf3',
         '--selected-status': '#1e2734',
+        '--selected-status-25-opacity': '#1e27343a',
+        '--selected-status-50-opacity': '#1e273483',
         '--status-content-warning-border': '#4e5572',
         '--status-content-warning-color': 'whitesmoke',
 

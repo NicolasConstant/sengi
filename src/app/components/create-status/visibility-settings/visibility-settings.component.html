@@ -1,0 +1,30 @@
+<div class="visibility-settings">
+    <div class="visibility-settings__setting">
+        <div class="visibility-settings__label">Visibility</div>
+        <select class="visibility-settings__select" [value]="privacy()" (change)="onPrivacyChange($event)" title="visibility">
+            <option value="Public">Public</option>
+            <option value="Unlisted">Unlisted</option>
+            <option value="Follows-only">Followers-only</option>
+            <option value="DM">Direct</option>
+        </select>
+    </div>
+    @if (quotePolicyAvailable()) {
+        <div class="visibility-settings__setting">
+            <div class="visibility-settings__label">Who can quote</div>
+            <select
+                class="visibility-settings__select"
+                [disabled]="quotePolicyDisabled()"
+                [value]="quotePolicy()"
+                (change)="onQuotePolicyChange($event)"
+                title="who can quote"
+            >
+                <option value="public">Anyone</option>
+                <option value="followers">Followers only</option>
+                <option value="nobody">Nobody</option>
+            </select>
+            @if (quotePolicyDisabled()) {
+                <div class="visibility-settings__hint">followers-only and direct posts can't be quoted</div>
+            }
+        </div>
+    }
+</div>

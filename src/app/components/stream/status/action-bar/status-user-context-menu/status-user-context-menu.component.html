@@ -11,6 +11,9 @@
 <app-context-menu #contextMenu>
     @if (statusWrapper()) {
         <ng-template appContextMenuItem (execute)="expandStatus()"> Expand status </ng-template>
+        <ng-template appContextMenuItem (execute)="quoteStatus()" [enabled]="canQuoteStatus()">
+            <span [attr.title]="quoteDisabledTitle()">{{ quoteMenuLabel() }}</span>
+        </ng-template>
         <ng-template appContextMenuItem (execute)="copyStatusLink()"> Copy link to status </ng-template>
         <ng-template appContextMenuItem (execute)="copyAllData()"> Copy all data </ng-template>
         @if (statusWrapper() && canRevokeQuote()) {

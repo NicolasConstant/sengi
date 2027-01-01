@@ -15,10 +15,13 @@ import { StreamsState } from '../../states/streams.state';
 import { NavigationService } from '../../services/navigation.service';
 import { NotificationService } from '../../services/notification.service';
 import { MastodonService, VisibilityEnum } from '../../services/mastodon.service';
+import { MastodonWrapperService } from '../../services/mastodon-wrapper.service';
 import { AuthService } from '../../services/auth.service';
 import { SettingsState } from '../../states/settings.state';
 import { ToolsService, InstanceInfo, InstanceType } from '../../services/tools.service';
 import { InstancesInfoService } from '../../services/instances-info.service';
+import { StatusWrapper } from '../../models/common.model';
+import { Status } from '../../services/models/mastodon.interfaces';
 
 describe('CreateStatusComponent', () => {
     let component: CreateStatusComponent;
@@ -112,6 +115,26 @@ describe('CreateStatusComponent', () => {
         const result = <string[]>(<any>component).parseStatus(status);
         expect(result.length).toBe(1);
         expect(result[0]).toBe(status);
+    });
+
+    it('should display count as-is when below 1000', () => {
+        (<any>component).charCountLeft.set(999);
+        expect((<any>component).charCountLeftDisplay()).toBe('999');
+    });
+
+    it('should display count with k notation when above 999', () => {
+        (<any>component).charCountLeft.set(2000);
+        expect((<any>component).charCountLeftDisplay()).toBe('2k');
+    });
+
+    it('should keep one decimal in k notation', () => {
+        (<any>component).charCountLeft.set(1500);
+        expect((<any>component).charCountLeftDisplay()).toBe('1.5k');
+    });
+
+    it('should use k notation for negative counts too', () => {
+        (<any>component).charCountLeft.set(-1200);
+        expect((<any>component).charCountLeftDisplay()).toBe('-1.2k');
     });
 
     it('should parse small status in two', () => {
@@ -427,4 +450,223 @@ describe('CreateStatusComponent', () => {
         getMaxStatusCharsSpy.mockRestore();
         getDefaultPrivacySpy.mockRestore();
     });
+
+    it('should load the quoted status when quoting', () => {
+        const quotedStatus = createQuotedStatus('quoted-id');
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(quotedStatus, provider, false, false);
+
+        expect((<any>component).quotedQuote()).toBeTruthy();
+        expect((<any>component).quotedQuote().quoted_status).toBe(quotedStatus);
+        expect((<any>component).quotedStatusProvider()).toBe(provider);
+    });
+
+    it('should load the reblogged status itself when quoting a boost', () => {
+        const rebloggedStatus = createQuotedStatus('reblogged-id');
+        const reblogWrapperStatus = { id: 'boost-id', reblog: rebloggedStatus } as unknown as Status;
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(reblogWrapperStatus, provider, false, false);
+
+        expect((<any>component).quotedQuote().quoted_status).toBe(rebloggedStatus);
+    });
+
+    it('should not allow media nor polls when quoting', () => {
+        const quotedStatus = createQuotedStatus('quoted-id');
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(quotedStatus, provider, false, false);
+
+        expect(component.addMedia()).toBe(false);
+        expect(component.addPoll()).toBe(false);
+        expect((<any>component).pollIsActive()).toBe(false);
+    });
+
+    it('should revert to a plain post when the quoted status is removed', () => {
+        const quotedStatus = createQuotedStatus('quoted-id');
+        const provider = createProviderAccount();
+
+        component.statusToQuote = new StatusWrapper(quotedStatus, provider, false, false);
+        expect((<any>component).quotedQuote()).toBeTruthy();
+
+        component.removeQuotedStatus();
+
+        expect((<any>component).quotedQuote()).toBeUndefined();
+        expect((<any>component).quotedStatusProvider()).toBeUndefined();
+
+        component.addPoll();
+        expect((<any>component).pollIsActive()).toBe(true);
+    });
+
+    it('should clear the editing state when a quoted status is loaded', () => {
+        const provider = createProviderAccount();
+        component.statusToEdit = new StatusWrapper(createQuotedStatus('edit-id'), provider, false, false);
+        expect((<any>component).isEditing()).toBe(true);
+
+        component.statusToQuote = new StatusWrapper(createQuotedStatus('quoted-id'), provider, false, false);
+
+        expect((<any>component).isEditing()).toBe(false);
+        expect((<any>component).editingStatusId).toBeNull();
+        expect((<any>component).quotedQuote()).toBeTruthy();
+    });
+
+    it('should clear the quoted status when an edit is loaded', () => {
+        const provider = createProviderAccount();
+        component.statusToQuote = new StatusWrapper(createQuotedStatus('quoted-id'), provider, false, false);
+        expect((<any>component).quotedQuote()).toBeTruthy();
+
+        component.statusToEdit = new StatusWrapper(createQuotedStatus('edit-id'), provider, false, false);
+
+        expect((<any>component).quotedQuote()).toBeUndefined();
+        expect((<any>component).isEditing()).toBe(true);
+    });
+
+    it('should clear the quoted status when a redraft is loaded', () => {
+        const provider = createProviderAccount();
+        component.statusToQuote = new StatusWrapper(createQuotedStatus('quoted-id'), provider, false, false);
+        expect((<any>component).quotedQuote()).toBeTruthy();
+
+        component.redraftedStatus = new StatusWrapper(createQuotedStatus('redraft-id'), provider, false, false);
+
+        expect((<any>component).quotedQuote()).toBeUndefined();
+    });
+
+    it('should send quoted_status_id when posting a quote', async () => {
+        const postSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'postNewStatus');
+        postSpy.mockResolvedValue({ id: 'new-id' } as Status);
+
+        const account = new AccountInfo();
+        const quotedStatus = createQuotedStatus('quoted-id');
+
+        const result = await (<any>component).sendStatus(
+            account,
+            'my quote',
+            VisibilityEnum.Public,
+            null,
+            null,
+            quotedStatus,
+            [],
+            null,
+            null,
+            null,
+        );
+
+        expect(postSpy).toHaveBeenCalledOnce();
+        expect(postSpy.mock.calls[0][9]).toBe('quoted-id');
+        expect(result).toEqual({ id: 'new-id' } as Status);
+
+        postSpy.mockRestore();
+    });
+
+    it('should not send quoted_status_id when not quoting', async () => {
+        const postSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'postNewStatus');
+        postSpy.mockResolvedValue({ id: 'new-id' } as Status);
+
+        const account = new AccountInfo();
+
+        await (<any>component).sendStatus(account, 'my status', VisibilityEnum.Public, null, null, null, [], null, null, null);
+
+        expect(postSpy).toHaveBeenCalledOnce();
+        expect(postSpy.mock.calls[0][9]).toBeNull();
+
+        postSpy.mockRestore();
+    });
+
+    it('should send quote_approval_policy when the instance supports quotes and the post is quotable', async () => {
+        const postSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'postNewStatus');
+        postSpy.mockResolvedValue({ id: 'new-id' } as Status);
+
+        (<any>component).instanceSupportsQuotes.set(true);
+        (<any>component).selectedQuotePolicy.set('followers');
+
+        const account = new AccountInfo();
+        await (<any>component).sendStatus(account, 'my status', VisibilityEnum.Public, null, null, null, [], null, null, null, 'followers');
+
+        expect(postSpy).toHaveBeenCalledOnce();
+        expect(postSpy.mock.calls[0][10]).toBe('followers');
+
+        postSpy.mockRestore();
+    });
+
+    it('should compute quote_approval_policy from instance support and visibility', () => {
+        (<any>component).instanceSupportsQuotes.set(true);
+        (<any>component).selectedQuotePolicy.set('nobody');
+
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Public)).toBe('nobody');
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Unlisted)).toBe('nobody');
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Private)).toBeNull();
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Direct)).toBeNull();
+
+        (<any>component).instanceSupportsQuotes.set(false);
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Public)).toBeNull();
+    });
+
+    it('should infer the quote policy from the redrafted status quote approval', () => {
+        (<any>component).setQuotePolicyFromStatus({
+            quote_approval: { automatic: ['followers'], manual: [], current_user: 'automatic' },
+        } as any);
+        expect((<any>component).selectedQuotePolicy()).toBe('followers');
+
+        (<any>component).setQuotePolicyFromStatus({
+            quote_approval: { automatic: ['public'], manual: [], current_user: 'automatic' },
+        } as any);
+        expect((<any>component).selectedQuotePolicy()).toBe('public');
+
+        (<any>component).setQuotePolicyFromStatus({ quote_approval: { automatic: [], manual: [], current_user: 'denied' } } as any);
+        expect((<any>component).selectedQuotePolicy()).toBe('nobody');
+    });
+
+    it('should load the default quote policy from the account preferences', async () => {
+        const getPreferencesSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'getPreferences');
+        getPreferencesSpy.mockResolvedValue({ 'posting:default:quote_policy': 'nobody' });
+
+        (<any>component).instanceSupportsQuotes.set(true);
+        await (<any>component).getDefaultQuotePolicy();
+
+        expect(getPreferencesSpy).toHaveBeenCalledOnce();
+        expect((<any>component).selectedQuotePolicy()).toBe('nobody');
+
+        getPreferencesSpy.mockRestore();
+    });
+
+    it('should keep the default quote policy when preferences omit it', async () => {
+        const getPreferencesSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'getPreferences');
+        getPreferencesSpy.mockResolvedValue({ 'posting:default:visibility': 'public' });
+
+        (<any>component).instanceSupportsQuotes.set(true);
+        await (<any>component).getDefaultQuotePolicy();
+
+        expect((<any>component).selectedQuotePolicy()).toBe('public');
+
+        getPreferencesSpy.mockRestore();
+    });
+
+    it('should not override the quote policy inferred from a status with the account default', async () => {
+        const getPreferencesSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'getPreferences');
+        getPreferencesSpy.mockResolvedValue({ 'posting:default:quote_policy': 'nobody' });
+
+        (<any>component).setQuotePolicyFromStatus({
+            quote_approval: { automatic: ['public'], manual: [], current_user: 'automatic' },
+        } as any);
+        (<any>component).instanceSupportsQuotes.set(true);
+        await (<any>component).getDefaultQuotePolicy();
+
+        expect(getPreferencesSpy).not.toHaveBeenCalled();
+        expect((<any>component).selectedQuotePolicy()).toBe('public');
+
+        getPreferencesSpy.mockRestore();
+    });
+
+    function createProviderAccount(): AccountInfo {
+        const provider = new AccountInfo();
+        provider.id = 'test@test.social';
+        provider.username = 'user';
+        provider.instance = 'test.social';
+        return provider;
+    }
+
+    function createQuotedStatus(id: string): Status {
+        return { id: id, content: '', mentions: [], media_attachments: [] } as unknown as Status;
+    }
 });

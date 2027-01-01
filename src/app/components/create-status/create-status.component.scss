@@ -29,6 +29,14 @@ $counter-width: 90px;
     }
 }
 
+.status-editor__quote {
+    margin: 0 5px 5px;
+
+    ::ng-deep .quote {
+        margin: 0;
+    }
+}
+
 .status-editor {
     position: relative;
     font-size: $default-font-size;

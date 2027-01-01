@@ -35,6 +35,11 @@
         &:hover {
             color: var(--status-secondary-color-lighten-20);
         }
+
+        &--removable {
+            font-size: 10px;
+            padding: 5px;
+        }
     }
 
     &__profile-link {

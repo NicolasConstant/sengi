@@ -53,6 +53,16 @@
         }
     }
 
+    & li.disabled a {
+        color: $context-menu-font-color-disabled;
+        cursor: default;
+
+        &:hover {
+            color: $context-menu-font-color-disabled;
+            background-color: transparent;
+        }
+    }
+
     & .divider {
         border-top: solid 1px $context-menu-border-color;
     }

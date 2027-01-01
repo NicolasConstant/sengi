@@ -18,6 +18,7 @@ export class AddNewStatusComponent implements OnInit {
     readonly userHandle = input<string>();
     readonly redraftedStatus = input<StatusWrapper>();
     readonly statusToEdit = input<StatusWrapper>();
+    readonly quotedStatus = input<StatusWrapper>();
 
     ngOnInit() {}
 
