@@ -129,7 +129,7 @@
         }
         <div class="status-editor__footer__counter">
             <div class="status-editor__footer__counter--posts" title="number of statuses">{{ postCounts() - 1 }}/{{ postCounts() }}</div>
-            <div class="status-editor__footer__counter--count" title="chars left">{{ charCountLeft() }}</div>
+            <div class="status-editor__footer__counter--count" [title]="'chars left: ' + charCountLeft()">{{ charCountLeftDisplay() }}</div>
         </div>
 
         <a

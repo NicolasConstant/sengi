@@ -117,6 +117,26 @@ describe('CreateStatusComponent', () => {
         expect(result[0]).toBe(status);
     });
 
+    it('should display count as-is when below 1000', () => {
+        (<any>component).charCountLeft.set(999);
+        expect((<any>component).charCountLeftDisplay()).toBe('999');
+    });
+
+    it('should display count with k notation when above 999', () => {
+        (<any>component).charCountLeft.set(2000);
+        expect((<any>component).charCountLeftDisplay()).toBe('2k');
+    });
+
+    it('should keep one decimal in k notation', () => {
+        (<any>component).charCountLeft.set(1500);
+        expect((<any>component).charCountLeftDisplay()).toBe('1.5k');
+    });
+
+    it('should use k notation for negative counts too', () => {
+        (<any>component).charCountLeft.set(-1200);
+        expect((<any>component).charCountLeftDisplay()).toBe('-1.2k');
+    });
+
     it('should parse small status in two', () => {
         const status = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris sed ante id dolor vulputate pulvinar.';
         (<any>component).maxCharLength = 66;

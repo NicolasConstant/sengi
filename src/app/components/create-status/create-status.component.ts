@@ -8,6 +8,7 @@ import {
     ChangeDetectionStrategy,
     inject,
     signal,
+    computed,
     output,
     viewChild,
     OutputRefSubscription,
@@ -251,6 +252,13 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     private maxCharLength: number;
     readonly charCountLeft = signal<number | undefined>(undefined);
+    readonly charCountLeftDisplay = computed(() => {
+        const count = this.charCountLeft();
+        if (count === undefined) return undefined;
+        if (Math.abs(count) <= 999) return count.toString();
+        const compact = Number((count / 1000).toFixed(1));
+        return `${compact}k`;
+    });
     readonly postCounts = signal(1);
     readonly isSending = signal<boolean>(false);
     readonly mentionTooFarAwayError = signal<boolean>(false);
