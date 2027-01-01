@@ -27,9 +27,9 @@ import { faClock, faWindowClose as faWindowCloseRegular } from '@fortawesome/fre
 import { ContextMenuService } from '../common/context-menu/context-menu.service';
 import { ContextMenuComponent } from '../common/context-menu/context-menu.component';
 
-import { VisibilityEnum, PollParameters } from '../../services/mastodon.service';
+import { VisibilityEnum, PollParameters, QuotePolicyEnum } from '../../services/mastodon.service';
 import { MastodonWrapperService } from '../../services/mastodon-wrapper.service';
-import { Status, Attachment, Poll, Quote } from '../../services/models/mastodon.interfaces';
+import { Status, Attachment, Poll, Quote, Preferences } from '../../services/models/mastodon.interfaces';
 import { ToolsService, InstanceInfo, InstanceType } from '../../services/tools.service';
 import { NotificationService } from '../../services/notification.service';
 import { StatusWrapper } from '../../models/common.model';
@@ -50,6 +50,7 @@ import { WaitingAnimationComponent } from '../waiting-animation/waiting-animatio
 import { ContextMenuItemDirective } from '../common/context-menu/context-menu-item.directive';
 import { MediaComponent } from './media/media.component';
 import { QuoteComponent } from '../stream/status/quote/quote.component';
+import { VisibilitySettingsComponent } from './visibility-settings/visibility-settings.component';
 
 @Component({
     selector: 'app-create-status',
@@ -217,6 +218,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             }
 
             this.setVisibilityFromStatus(value.status);
+            this.setQuotePolicyFromStatus(value.status);
             this.title = value.status.spoiler_text;
             this.statusLoaded = true;
 
@@ -265,6 +267,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     readonly autosuggestData = signal<string | null>(null);
     readonly instanceSupportsPoll = signal(true);
     readonly instanceSupportsScheduling = signal(true);
+    readonly instanceSupportsQuotes = signal(false);
     readonly isEditing = signal<boolean>(false);
     editingStatusId: string;
     readonly configuredLanguages = signal<ILanguage[]>([]);
@@ -281,7 +284,6 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
     readonly replyElement = viewChild<ElementRef>('reply');
     readonly fileInputElement = viewChild<ElementRef>('fileInput');
     readonly footerElement = viewChild<ElementRef>('footer');
-    public readonly contextMenu = viewChild(ContextMenuComponent);
     public readonly langContextMenu = viewChild<ContextMenuComponent>('langContextMenu');
     public readonly accountContextMenu = viewChild<ContextMenuComponent>('accountContextMenu');
     readonly pollEditor = viewChild(PollEditorComponent);
@@ -316,6 +318,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
 
     readonly selectedPrivacy = signal<string>('Public');
     private selectedPrivacySetByRedraft = false;
+    readonly selectedQuotePolicy = signal<QuotePolicyEnum>(QuotePolicyEnum.Public);
+    private selectedQuotePolicySetByStatus = false;
 
     private accounts$: Observable<AccountInfo[]>;
     private accountSub: Subscription;
@@ -402,6 +406,10 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
             this.statusesStateService.resetStatusContent(null);
         }
 
+        if (this.visibilitySettingsOverlayRef) {
+            this.closeVisibilitySettings();
+        }
+
         this.accountSub.unsubscribe();
         this.langSub.unsubscribe();
         this.selectLangSub.unsubscribe();
@@ -426,9 +434,72 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         this.handleFileInput(blobs);
     }
 
-    changePrivacy(value: string): boolean {
-        this.selectedPrivacy.set(value);
+    private visibilitySettingsOverlayRef: OverlayRef;
+    private visibilitySettingsCloseSub: OutputRefSubscription;
+    private visibilitySettingsPrivacySub: OutputRefSubscription;
+    private visibilitySettingsQuotePolicySub: OutputRefSubscription;
+
+    public openVisibilitySettings(e: MouseEvent): boolean {
+        if (this.visibilitySettingsOverlayRef) return false;
+
+        const anchorElement = new ElementRef({
+            getBoundingClientRect: (): any => ({
+                bottom: e.clientY,
+                height: 0,
+                left: e.clientX,
+                right: e.clientX,
+                top: e.clientY,
+                width: 0,
+            }),
+        } as any);
+
+        const positionStrategy = this.overlay
+            .position()
+            .flexibleConnectedTo(anchorElement)
+            .withFlexibleDimensions(false)
+            .withPush(true)
+            .withViewportMargin(10)
+            .withPositions([
+                { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+                { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+                { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+                { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+                { originX: 'end', originY: 'center', overlayX: 'end', overlayY: 'center' },
+                { originX: 'start', originY: 'center', overlayX: 'start', overlayY: 'center' },
+            ]);
+
+        const config = new OverlayConfig();
+        config.positionStrategy = positionStrategy;
+        config.scrollStrategy = this.overlay.scrollStrategies.reposition();
+
+        this.visibilitySettingsOverlayRef = this.overlay.create(config);
+
+        const comp = new ComponentPortal(VisibilitySettingsComponent);
+        const compRef: ComponentRef<VisibilitySettingsComponent> = this.visibilitySettingsOverlayRef.attach(comp);
+        compRef.setInput('initialPrivacy', this.selectedPrivacy());
+        compRef.setInput('initialQuotePolicy', this.selectedQuotePolicy());
+        compRef.setInput('quotePolicyAvailable', this.instanceSupportsQuotes());
+
+        this.visibilitySettingsPrivacySub = compRef.instance.privacySelectedEvent.subscribe((privacy: string) => {
+            this.selectedPrivacy.set(privacy);
+        });
+        this.visibilitySettingsQuotePolicySub = compRef.instance.quotePolicySelectedEvent.subscribe((policy: string) => {
+            this.selectedQuotePolicy.set(this.toQuotePolicy(policy));
+        });
+        this.visibilitySettingsCloseSub = compRef.instance.closedEvent.subscribe(() => {
+            this.closeVisibilitySettings();
+        });
+
         return false;
+    }
+
+    private closeVisibilitySettings() {
+        if (this.visibilitySettingsCloseSub) this.visibilitySettingsCloseSub.unsubscribe();
+        if (this.visibilitySettingsPrivacySub) this.visibilitySettingsPrivacySub.unsubscribe();
+        if (this.visibilitySettingsQuotePolicySub) this.visibilitySettingsQuotePolicySub.unsubscribe();
+        if (this.visibilitySettingsOverlayRef) this.visibilitySettingsOverlayRef.dispose();
+        this.visibilitySettingsOverlayRef = null;
+        if (this.replyElement()) this.focus();
     }
 
     addMedia(): boolean {
@@ -568,6 +639,11 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                     this.instanceSupportsPoll.set(true);
                     this.instanceSupportsScheduling.set(true);
                 }
+
+                this.instanceSupportsQuotes.set(this.instanceSupportsQuotesPolicy(instance));
+                if (this.instanceSupportsQuotes()) {
+                    this.getDefaultQuotePolicy();
+                }
             });
         }
     }
@@ -641,6 +717,59 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                 this.selectedPrivacy.set('DM');
                 break;
         }
+    }
+
+    private instanceSupportsQuotesPolicy(instance: InstanceInfo): boolean {
+        const isMastodonBased =
+            instance.type === InstanceType.Mastodon || instance.type === InstanceType.GlitchSoc || instance.type === InstanceType.Florence;
+        return isMastodonBased && (instance.major > 4 || (instance.major === 4 && instance.minor >= 5));
+    }
+
+    private getDefaultQuotePolicy() {
+        if (this.selectedQuotePolicySetByStatus) return;
+
+        this.mastodonService
+            .getPreferences(this.selectedAccount)
+            .then((preferences: Preferences) => {
+                const defaultQuotePolicy = preferences['posting:default:quote_policy'];
+                if (typeof defaultQuotePolicy === 'string' && defaultQuotePolicy) {
+                    this.selectedQuotePolicy.set(this.toQuotePolicy(defaultQuotePolicy));
+                }
+            })
+            .catch((err: HttpErrorResponse) => {
+                this.notificationService.notifyHttpError(err, this.selectedAccount);
+            });
+    }
+
+    private setQuotePolicyFromStatus(status: Status): void {
+        this.selectedQuotePolicySetByStatus = true;
+
+        const automatic = status.quote_approval?.automatic;
+        if (automatic?.includes('public')) {
+            this.selectedQuotePolicy.set(QuotePolicyEnum.Public);
+        } else if (automatic?.includes('followers')) {
+            this.selectedQuotePolicy.set(QuotePolicyEnum.Followers);
+        } else {
+            this.selectedQuotePolicy.set(QuotePolicyEnum.Nobody);
+        }
+    }
+
+    private toQuotePolicy(value: string): QuotePolicyEnum {
+        switch (value) {
+            case QuotePolicyEnum.Followers:
+                return QuotePolicyEnum.Followers;
+            case QuotePolicyEnum.Nobody:
+                return QuotePolicyEnum.Nobody;
+            default:
+                return QuotePolicyEnum.Public;
+        }
+    }
+
+    private getQuoteApprovalPolicy(visibility: VisibilityEnum): QuotePolicyEnum {
+        if (!this.instanceSupportsQuotes() || visibility === VisibilityEnum.Private || visibility === VisibilityEnum.Direct) {
+            return null;
+        }
+        return this.selectedQuotePolicy();
     }
 
     private countStatusChar(status: string) {
@@ -792,6 +921,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                     poll,
                     scheduledTime,
                     this.editingStatusId,
+                    this.getQuoteApprovalPolicy(visibility),
                 );
             })
             .then((res: Status) => {
@@ -840,6 +970,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         poll: PollParameters,
         scheduledAt: string,
         editingStatusId: string,
+        quoteApprovalPolicy: string = null,
     ): Promise<Status> {
         const parsedStatus = this.parseStatus(status);
         let resultPromise = Promise.resolve(previousStatus);
@@ -868,6 +999,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                                 poll,
                                 scheduledAt,
                                 this.currentLang(),
+                                quoteApprovalPolicy,
                             );
                         } else {
                             postPromise = this.mastodonService.postNewStatus(
@@ -881,6 +1013,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                                 scheduledAt,
                                 this.currentLang(),
                                 quotedStatus ? quotedStatus.id : null,
+                                quoteApprovalPolicy,
                             );
                         }
 
@@ -901,6 +1034,7 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                                 null,
                                 scheduledAt,
                                 this.currentLang(),
+                                quoteApprovalPolicy,
                             );
                         } else {
                             return this.mastodonService.postNewStatus(
@@ -913,6 +1047,8 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
                                 null,
                                 scheduledAt,
                                 this.currentLang(),
+                                null,
+                                quoteApprovalPolicy,
                             );
                         }
                     }
@@ -1146,17 +1282,6 @@ export class CreateStatusComponent implements OnInit, OnDestroy {
         const rect = elm.getBoundingClientRect();
         const viewHeight = Math.max(document.documentElement.clientHeight, window.innerHeight);
         return !(rect.bottom < 0 || rect.top - viewHeight >= 0);
-    }
-
-    public onContextMenu($event: MouseEvent): void {
-        this.contextMenuService.show.next({
-            // Optional - if unspecified, all context menu components will open
-            contextMenu: this.contextMenu(),
-            event: $event,
-            item: null,
-        });
-        $event.preventDefault();
-        $event.stopPropagation();
     }
 
     public onLangContextMenu($event: MouseEvent): void {

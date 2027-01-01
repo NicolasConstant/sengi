@@ -257,6 +257,10 @@ export interface QuoteApproval {
     current_user: QuoteApprovalDecision;
 }
 
+export interface Preferences {
+    [name: string]: string | boolean | null;
+}
+
 export interface Status {
     id: string;
     uri: string;

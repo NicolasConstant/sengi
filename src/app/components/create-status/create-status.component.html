@@ -142,7 +142,7 @@
         </a>
         <input #fileInput type="file" id="file" style="display: none" (change)="handleFileInput($event.target.files)" />
 
-        <a href class="status-editor__footer--link" title="{{ selectedPrivacy() }}" (click)="onContextMenu($event)">
+        <a href class="status-editor__footer--link" title="{{ selectedPrivacy() }}" (click)="openVisibilitySettings($event)">
             @if (selectedPrivacy() === 'Public') {
                 <fa-icon [icon]="faGlobeAmericas"></fa-icon>
             }
@@ -181,21 +181,6 @@
             <a href class="language-warning__link" (click)="onNavigateToSettings()">go in the settings</a> to provide it.
         </div>
     }
-
-    <app-context-menu #contextMenu>
-        <ng-template appContextMenuItem (execute)="changePrivacy('Public')">
-            <fa-icon [icon]="faGlobeAmericas" class="context-menu-icon"></fa-icon> Public
-        </ng-template>
-        <ng-template appContextMenuItem (execute)="changePrivacy('Unlisted')">
-            <fa-icon [icon]="faLockOpen" class="context-menu-icon"></fa-icon> Unlisted
-        </ng-template>
-        <ng-template appContextMenuItem (execute)="changePrivacy('Follows-only')">
-            <fa-icon [icon]="faLock" class="context-menu-icon"></fa-icon> Followers-only
-        </ng-template>
-        <ng-template appContextMenuItem (execute)="changePrivacy('DM')">
-            <fa-icon [icon]="faEnvelope" class="context-menu-icon"></fa-icon> Direct
-        </ng-template>
-    </app-context-menu>
 
     <app-context-menu #langContextMenu>
         <ng-template appContextMenuItem passive="true">

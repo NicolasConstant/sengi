@@ -37,6 +37,7 @@ export class ApiRoutes {
     search = '/api/v1/search';
     searchV2 = '/api/v2/search';
     getStatus = '/api/v1/statuses/{0}';
+    getPreferences = '/api/v1/preferences';
     getStatusContext = '/api/v1/statuses/{0}/context';
     getStatusCard = '/api/v1/statuses/{0}/card';
     getStatusRebloggedBy = '/api/v1/statuses/{0}/reblogged_by';

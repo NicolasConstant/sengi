@@ -573,6 +573,91 @@ describe('CreateStatusComponent', () => {
         postSpy.mockRestore();
     });
 
+    it('should send quote_approval_policy when the instance supports quotes and the post is quotable', async () => {
+        const postSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'postNewStatus');
+        postSpy.mockResolvedValue({ id: 'new-id' } as Status);
+
+        (<any>component).instanceSupportsQuotes.set(true);
+        (<any>component).selectedQuotePolicy.set('followers');
+
+        const account = new AccountInfo();
+        await (<any>component).sendStatus(account, 'my status', VisibilityEnum.Public, null, null, null, [], null, null, null, 'followers');
+
+        expect(postSpy).toHaveBeenCalledOnce();
+        expect(postSpy.mock.calls[0][10]).toBe('followers');
+
+        postSpy.mockRestore();
+    });
+
+    it('should compute quote_approval_policy from instance support and visibility', () => {
+        (<any>component).instanceSupportsQuotes.set(true);
+        (<any>component).selectedQuotePolicy.set('nobody');
+
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Public)).toBe('nobody');
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Unlisted)).toBe('nobody');
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Private)).toBeNull();
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Direct)).toBeNull();
+
+        (<any>component).instanceSupportsQuotes.set(false);
+        expect((<any>component).getQuoteApprovalPolicy(VisibilityEnum.Public)).toBeNull();
+    });
+
+    it('should infer the quote policy from the redrafted status quote approval', () => {
+        (<any>component).setQuotePolicyFromStatus({
+            quote_approval: { automatic: ['followers'], manual: [], current_user: 'automatic' },
+        } as any);
+        expect((<any>component).selectedQuotePolicy()).toBe('followers');
+
+        (<any>component).setQuotePolicyFromStatus({
+            quote_approval: { automatic: ['public'], manual: [], current_user: 'automatic' },
+        } as any);
+        expect((<any>component).selectedQuotePolicy()).toBe('public');
+
+        (<any>component).setQuotePolicyFromStatus({ quote_approval: { automatic: [], manual: [], current_user: 'denied' } } as any);
+        expect((<any>component).selectedQuotePolicy()).toBe('nobody');
+    });
+
+    it('should load the default quote policy from the account preferences', async () => {
+        const getPreferencesSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'getPreferences');
+        getPreferencesSpy.mockResolvedValue({ 'posting:default:quote_policy': 'nobody' });
+
+        (<any>component).instanceSupportsQuotes.set(true);
+        await (<any>component).getDefaultQuotePolicy();
+
+        expect(getPreferencesSpy).toHaveBeenCalledOnce();
+        expect((<any>component).selectedQuotePolicy()).toBe('nobody');
+
+        getPreferencesSpy.mockRestore();
+    });
+
+    it('should keep the default quote policy when preferences omit it', async () => {
+        const getPreferencesSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'getPreferences');
+        getPreferencesSpy.mockResolvedValue({ 'posting:default:visibility': 'public' });
+
+        (<any>component).instanceSupportsQuotes.set(true);
+        await (<any>component).getDefaultQuotePolicy();
+
+        expect((<any>component).selectedQuotePolicy()).toBe('public');
+
+        getPreferencesSpy.mockRestore();
+    });
+
+    it('should not override the quote policy inferred from a status with the account default', async () => {
+        const getPreferencesSpy = vi.spyOn(TestBed.inject(MastodonWrapperService), 'getPreferences');
+        getPreferencesSpy.mockResolvedValue({ 'posting:default:quote_policy': 'nobody' });
+
+        (<any>component).setQuotePolicyFromStatus({
+            quote_approval: { automatic: ['public'], manual: [], current_user: 'automatic' },
+        } as any);
+        (<any>component).instanceSupportsQuotes.set(true);
+        await (<any>component).getDefaultQuotePolicy();
+
+        expect(getPreferencesSpy).not.toHaveBeenCalled();
+        expect((<any>component).selectedQuotePolicy()).toBe('public');
+
+        getPreferencesSpy.mockRestore();
+    });
+
     function createProviderAccount(): AccountInfo {
         const provider = new AccountInfo();
         provider.id = 'test@test.social';

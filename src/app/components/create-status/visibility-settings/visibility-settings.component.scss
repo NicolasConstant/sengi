@@ -1,0 +1,43 @@
+@import 'variables';
+
+:host {
+    display: block;
+}
+
+.visibility-settings {
+    width: 260px;
+    padding: 0 10px 10px;
+    background-color: $context-menu-background;
+    border-radius: 7px;
+    box-shadow: 0 0 10px var(--context-menu-shadow);
+
+    &__setting {
+        &:not(:last-child) {
+            margin-bottom: 10px;
+        }
+    }
+
+    &__label {
+        color: $context-menu-font-color;
+        font-size: $small-font-size;
+        margin-bottom: 3px;
+    }
+
+    &__select {
+        width: 100%;
+        padding: 3px 5px;
+        color: $context-menu-font-color;
+        background-color: $context-menu-background;
+        border: 1px solid $context-menu-border-color;
+
+        &:disabled {
+            color: $context-menu-font-color-disabled;
+        }
+    }
+
+    &__hint {
+        color: $context-menu-font-color-disabled;
+        font-size: $small-font-size;
+        margin-top: 3px;
+    }
+}

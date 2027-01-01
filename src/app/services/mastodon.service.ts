@@ -21,6 +21,7 @@ import {
     Instancev2,
     Instancev1,
     Translation,
+    Preferences,
 } from './models/mastodon.interfaces';
 import { AccountInfo } from '../states/accounts.state';
 import { StreamTypeEnum, StreamElement } from '../states/streams.state';
@@ -140,6 +141,7 @@ export class MastodonService {
         scheduled_at: string = null,
         lang: string = null,
         quoted_status_id: string = null,
+        quote_approval_policy: string = null,
     ): Promise<Status> {
         const url = `https://${account.instance}${this.apiRoutes.postNewStatus}`;
 
@@ -161,6 +163,10 @@ export class MastodonService {
 
         if (quoted_status_id) {
             statusData.quoted_status_id = quoted_status_id;
+        }
+
+        if (quote_approval_policy) {
+            statusData.quote_approval_policy = quote_approval_policy;
         }
 
         if (spoiler) {
@@ -205,6 +211,7 @@ export class MastodonService {
         poll: PollParameters = null,
         scheduled_at: string = null,
         lang: string = null,
+        quote_approval_policy: string = null,
     ): Promise<Status> {
         const url = `https://${account.instance}${this.apiRoutes.editStatus.replace('{0}', statusId)}`;
 
@@ -223,6 +230,10 @@ export class MastodonService {
 
         if (in_reply_to_id) {
             statusData.in_reply_to_id = in_reply_to_id;
+        }
+
+        if (quote_approval_policy) {
+            statusData.quote_approval_policy = quote_approval_policy;
         }
 
         if (spoiler) {
@@ -260,6 +271,12 @@ export class MastodonService {
         const route = `https://${account.instance}${this.apiRoutes.getStatus.replace('{0}', statusId)}`;
         const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
         return lastValueFrom(this.httpClient.get<Status>(route, { headers: headers }));
+    }
+
+    getPreferences(account: AccountInfo): Promise<Preferences> {
+        const route = `https://${account.instance}${this.apiRoutes.getPreferences}`;
+        const headers = new HttpHeaders({ Authorization: `Bearer ${account.token.access_token}` });
+        return lastValueFrom(this.httpClient.get<Preferences>(route, { headers: headers }));
     }
 
     search(account: AccountInfo, query: string, version: 'v1' | 'v2', resolve: boolean = false): Promise<Results> {
@@ -798,6 +815,12 @@ export enum VisibilityEnum {
     Direct = 4,
 }
 
+export enum QuotePolicyEnum {
+    Public = 'public',
+    Followers = 'followers',
+    Nobody = 'nobody',
+}
+
 class PollData {
     choices: number[];
 }
@@ -815,6 +838,7 @@ class StatusData {
     status: string;
     in_reply_to_id: string;
     quoted_status_id: string;
+    quote_approval_policy: string;
     media_ids: string[];
     media_attributes: MediaAttributes[];
 

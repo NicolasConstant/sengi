@@ -19,6 +19,7 @@ import {
     TokenData,
     Tag,
     Translation,
+    Preferences,
 } from './models/mastodon.interfaces';
 import { AccountInfo, UpdateAccount } from '../states/accounts.state';
 import { StreamTypeEnum, StreamElement } from '../states/streams.state';
@@ -167,6 +168,7 @@ export class MastodonWrapperService {
         scheduled_at: string = null,
         lang: string = null,
         quoted_status_id: string = null,
+        quote_approval_policy: string = null,
     ): Promise<Status> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.postNewStatus(
@@ -180,6 +182,7 @@ export class MastodonWrapperService {
                 scheduled_at,
                 lang,
                 quoted_status_id,
+                quote_approval_policy,
             );
         });
     }
@@ -195,6 +198,7 @@ export class MastodonWrapperService {
         poll: PollParameters = null,
         scheduled_at: string = null,
         lang: string = null,
+        quote_approval_policy: string = null,
     ): Promise<Status> {
         return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
             return this.mastodonService.editStatus(
@@ -208,7 +212,14 @@ export class MastodonWrapperService {
                 poll,
                 scheduled_at,
                 lang,
+                quote_approval_policy,
             );
+        });
+    }
+
+    getPreferences(account: AccountInfo): Promise<Preferences> {
+        return this.refreshAccountIfNeeded(account).then((refreshedAccount: AccountInfo) => {
+            return this.mastodonService.getPreferences(refreshedAccount);
         });
     }
 
